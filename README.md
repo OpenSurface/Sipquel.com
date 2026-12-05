@@ -20,7 +20,10 @@ npm run docs:build    # output in docs/.vitepress/dist
 | `docs/guide/` | The guide pages |
 | `docs/.vitepress/config.mts` | Navigation, sidebar, share card and meta tags |
 | `docs/.vitepress/theme/site.ts` | **`BETA_URL`**: the Discord invite every beta button opens |
-| `docs/.vitepress/theme/custom.css` | The Sipquel look (colours, type, layout) |
+| `docs/.vitepress/theme/custom.css` | The Sipquel dashboard look: light canvas, white cards, one blue accent (shared with the panel and sipquel.local) |
+| `docs/install.md`, `theme/Installer.vue` | The browser installer for a new panel (ESP Web Tools, pinned) |
+| `docs/public/firmware/p4_7inch/` | Signed over-the-air images and `manifest.json`; `web/` holds the installer manifest, regenerated per release (see `web/README.md`) |
+| `docs/public/screens/` | Captures of the current firmware (1024 × 600, WebP) |
 | `docs/public/` | Images, logo, favicon, share card, CNAME |
 
 The Sipquel firmware itself lives in a separate, private repository.

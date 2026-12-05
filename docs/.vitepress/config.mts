@@ -13,37 +13,44 @@ export default defineConfig({
   // Served from the custom domain root (docs/public/CNAME = sipquel.com).
   base: '/',
   cleanUrls: true,
+  // Notes beside static files (e.g. firmware/p4_7inch/web/README.md) are not pages.
+  srcExclude: ['public/**'],
   lastUpdated: true,
-  appearance: 'force-dark',
+  // The light dashboard look is the only theme; there is no dark toggle.
+  appearance: false,
+
+  // ESP Web Tools renders <esp-web-install-button>, a custom element.
+  vue: { template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('esp-') } } },
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
-    ['meta', { name: 'theme-color', content: '#0e0b08' }],
+    ['meta', { name: 'theme-color', content: '#f6f6f7' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Sipquel' }],
     ['meta', { property: 'og:url', content: SITE + '/' }],
-    ['meta', { property: 'og:title', content: 'Sipquel - your coffee bar, orchestrated' }],
+    ['meta', { property: 'og:title', content: 'Sipquel - from bag to cup without thinking' }],
     ['meta', { property: 'og:description', content: DESCRIPTION }],
     ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'The Sipquel touchscreen during a shot: 22.9 g of 36.4 g, 7.5 bar and the live extraction chart.' }],
+    ['meta', { property: 'og:image:alt', content: 'The Sipquel 7-inch panel on Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out, and Start brew.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'Sipquel - your coffee bar, orchestrated' }],
+    ['meta', { name: 'twitter:title', content: 'Sipquel - from bag to cup without thinking' }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
     ['meta', { name: 'twitter:image', content: SITE + '/og-card.png' }],
   ],
 
   themeConfig: {
     // The approved cup-and-steam mark, then the lowercase wordmark.
-    logo: { src: '/brand/sipquel-icon-night.svg', alt: '' },
+    logo: { src: '/brand/sipquel-mark.svg', alt: '' },
     siteTitle: 'sipquel',
 
     nav: [
       { text: 'Features', link: '/#features' },
+      { text: 'Guide', link: '/guide/what-is-sipquel', activeMatch: '^/guide/(what-is|how-it|hardware)' },
       { text: 'Devices', link: '/guide/devices' },
-      { text: 'How it works', link: '/guide/how-it-works' },
       { text: 'FAQ', link: '/guide/faq' },
+      { text: 'Install', link: '/install' },
       { text: 'Join the beta', link: betaLink(), target: '_blank', rel: 'noopener' },
     ],
 
@@ -56,6 +63,7 @@ export default defineConfig({
             { text: 'How it works', link: '/guide/how-it-works' },
             { text: 'Supported devices', link: '/guide/devices' },
             { text: 'Hardware', link: '/guide/hardware' },
+            { text: 'Install', link: '/install' },
           ],
         },
         {

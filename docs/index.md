@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Sipquel - your coffee bar, orchestrated
+title: Sipquel - from bag to cup without thinking
 sidebar: false
 aside: false
 footer: false

@@ -1,8 +1,16 @@
 # FAQ
 
-## When can I get it?
+## How do I get it?
 
-The beta opens soon. [Join the Sipquel Discord](https://discord.gg/mCAuV6bRP) to be among the first.
+Install it on a new panel from the browser with the [web installer](/install), and [join the Sipquel Discord](https://discord.gg/mCAuV6bRP) for help and release notes.
+
+## I already run Sipquel. How do I update?
+
+On the panel, open **Settings → Updates**. Updates arrive over the air, replace only the app and keep your journal, coffees, recipes and settings. Don't use the web installer on a panel you brew with: it replaces everything.
+
+## What hardware do I need?
+
+A GUITION JC1060P470C, the 7-inch ESP32-P4 touch panel (1024 × 600). See [Hardware](/guide/hardware).
 
 ## Do I need a phone or an account?
 

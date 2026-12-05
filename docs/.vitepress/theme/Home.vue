@@ -1,518 +1,506 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref } from 'vue'
 import DeviceArt from './DeviceArt.vue'
-import ScaleList from './ScaleList.vue'
 import BetaButton from './BetaButton.vue'
 import { BETA_URL, GITHUB_URL } from './site'
 
-// Screens show the production panel UI, including captures rendered with sample data.
-const img = (id: string, day = false) => `/screens/${id}${day ? '-day' : ''}.webp`
+// Every screen is a capture of the current firmware, rendered by the panel's
+// own LVGL code in the fixture runner (1024 x 600, Day and Night themes).
+const shot = (id: string) => `/screens/${id}.webp`
 
-const story = [
-  {
-    id: 'dose', n: '01', title: 'Dose', head: 'Weigh to the notch.',
-    text: 'Pour beans onto your scale and watch the dial fill to the recipe\'s dose. Hold still and it locks. It also shows what is left in the bag.',
-    stats: [['18.2', 'g', 'dose target'], ['142', 'g', 'left in the bag']],
-    alt: 'Weighing beans: the dose dial at 14.7 g of 18.2 g with the recipe targets alongside.',
-  },
-  {
-    id: 'grind', n: '02', title: 'Grind', head: 'Ground to the recipe.',
-    text: 'Your grinder gets the recipe\'s burr speed and feeder. Sipquel times the grind and learns how long this coffee takes.',
-    stats: [['465', 'µm', 'collar'], ['1000', 'rpm', 'burr speed']],
-    alt: 'Grinding: a 5.1 s timer, the Motto80 collar at 465 µm, burr 1000 rpm and feeder 30 rpm.',
-  },
-  {
-    id: 'brew', n: '03', title: 'Brew', head: 'Every second, on one chart.',
-    text: 'Yield fills the dial; pressure, pump flow and boiler draw live with the targets dashed. Running slow? It says so while there is still time to act.',
-    stats: [['7.5', 'bar', 'pressure'], ['2.3', 'ml/s', 'pump flow']],
-    alt: 'A live shot: 22.9 g of 36.4 g, 23.2 s, 7.5 bar, 2.3 ml/s and the extraction chart.',
-  },
-  {
-    id: 'done', n: '04', title: 'Remember', head: 'Saved before you sip.',
-    text: 'Ratio, time, first drip, peak pressure and the whole curve land in your journal. Tap a star, pull it again, or keep it as a recipe.',
-    stats: [['1:2.00', '', 'ratio'], ['29.6', 's', 'on time']],
-    alt: 'Shot complete: ratio 1:2.00, 29.6 s, first drip 7.0 s, peak 9.2 bar and the pressure curve.',
-  },
-]
-const cur = ref(0)
+const theme = ref<'day' | 'night'>('day')
 
-const benchSets = [
-  { art: 'gaggia', name: 'Espresso machine', text: 'Gets the recipe\'s profile, brew temperature and stop weight.' },
-  { art: 'motto80', name: 'Grinder', text: 'Gets the burr speed, feeder speed and preset. The burr collar is yours to turn: the target is shown and you confirm it.' },
-  { art: 'themis', name: 'Scale', text: 'Checked that it is connected and reading, ready for the dose.' },
-]
-
-const manifesto = [
-  ...'Weigh the beans. Set the grinder. Watch the shot.'.split(' ').map((w) => ({ w, g: false })),
-  ...'Sipquel remembers the rest.'.split(' ').map((w) => ({ w, g: true })),
-]
-const lit = ref(manifesto.length)
-
-const wall = [
-  { id: 'recipe', title: 'Recipes that carry everything', text: 'Dose, yield, ratio, time, temperature and grind for each coffee, with the machine profile and grinder speeds that go with it.',
-    alt: 'An espresso recipe for Guji Hambela: 18.2 g in, 36.4 g out, 1:2.00, 28 s, 93 °C, 465 µm, with the Turbo bloom profile.' },
-  { id: 'bag', title: 'Know every bag', text: 'Roaster, origin, process, roast date and tasting notes, with the grams left counted down as you brew.',
-    alt: 'Editing a coffee bag: Guji Hambela from Square Mile, washed, light roast, 142 g left of 250 g, notes of bergamot, peach and floral.' },
-  { id: 'grinder', title: 'Your grinder, on screen', text: 'Grind size in microns, burr speed, feeder and presets, live from the grinder and set from the recipe.',
-    alt: 'The Motto80 grinder page: grind size 110 µm, burr speed 1200 rpm, feeder 60 rpm, and 147 lifetime grinds.' },
-  { id: 'steep', title: 'Immersion brews too', text: 'AeroPress and French press get their own guide: steep, swirl, settle and press, each with its time.',
-    alt: 'An AeroPress steep: 0:50 left, then swirl at 2:00, with the steps Pour, Plunger in, Steep, Swirl, Settle and Press.' },
-]
-const simpleHome = [
-  { id: 'simple-home-espresso', title: 'Espresso', alt: 'Simple Home in Espresso mode, with the recipe, coffee, profile, brew temperature, stop weight and grinder target.' },
-  { id: 'simple-home-v60', title: 'V60', alt: 'Simple Home with the Better 1-Cup V60 recipe, showing dose, water, kettle temperature and grind size.' },
-  { id: 'simple-home-aeropress', title: 'AeroPress', alt: 'Simple Home with the Ultimate AeroPress recipe, showing dose, water, kettle temperature and grind size.' },
-]
-
-type Screenshot = Pick<typeof wall[number], 'id' | 'title' | 'alt'>
-const zoom = ref<Screenshot>(wall[0])
-const box = ref<HTMLDialogElement | null>(null)
-function openBox(screen: Screenshot) { zoom.value = screen; box.value?.showModal() }
-
-const compare = [
-  { id: 'home', label: 'Home' },
-  { id: 'brew', label: 'Brewing' },
-  { id: 'done', label: 'Done' },
-  { id: 'pour', label: 'Pour-over' },
-]
-const cmp = ref('home')
-const split = ref(50)
-const touched = ref(false)
-const cmpEl = ref<HTMLElement | null>(null)
-
-const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const ICON: Record<string, string> = {
-  journal: svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'),
-  replay: svg('<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><path d="M10 9l5 3-5 3z"/>'),
-  taste: svg('<path d="M12 3c3.5 4.2 6 7.4 6 10.5A6 6 0 0 1 6 13.5C6 10.4 8.5 7.2 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>'),
-  phone: svg('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'),
-  list: svg('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'),
+  bench: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+  gauge: svg('<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l3.5-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/>'),
+  pour: svg('<path d="M5 8h12l-2 11H7z"/><path d="M9 4c-.6.8-.6 1.7 0 2.5M13 4c-.6.8-.6 1.7 0 2.5"/>'),
+  journal: svg('<path d="M5 4h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>'),
+  bean: svg('<ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(35 12 12)"/><path d="M8.5 6.5c3.5 3 3 8 7 11"/>'),
+  clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   lock: svg('<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
-  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  phone: svg('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'),
+  shield: svg('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+  usb: svg('<path d="M12 3v14"/><path d="M9 6l3-3 3 3"/><path d="M12 13l-4-2V8M12 15l4-2v-3"/><circle cx="12" cy="19" r="2"/>'),
 }
 
-// Close-ups cut from the real screens, shown at their native size.
-const tiles = [
-  { img: 'c-last', w: 248, h: 144, wide: false, title: 'A journal that writes itself', text: 'Every shot and pour is saved with its ratio, time and curve the moment it ends.' },
-  { img: 'c-rate', w: 584, h: 104, wide: true, title: 'Rate it with one tap', text: 'Tap a star and it is saved. Add taste notes if you want: sour to bitter, acidity, sweetness, body.' },
-  { img: 'c-slow', w: 600, h: 64, wide: true, title: 'It speaks up while there is still time', text: 'If a shot is running past the recipe\'s time, the screen says so during the shot, not after.' },
-  { img: 'c-fresh', w: 248, h: 144, wide: false, title: 'Knows how fresh your coffee is', text: 'Days since roast against the rest, best and past windows, and the grams left in the bag.' },
-  { img: 'c-grind', w: 248, h: 144, wide: false, title: 'The grinder, against the recipe', text: 'The current grind size sits on Home, with how far it is from the recipe.' },
-  { img: 'c-week', w: 248, h: 144, wide: false, title: 'Your week at a glance', text: 'Brews, grams of coffee and your average rating for the week.' },
-  { img: 'c-again', w: 360, h: 56, wide: false, title: 'Pull it again', text: 'Repeat a brew you loved, or keep it as a recipe. The grinder and machine are set the same way.' },
-]
-const extras = [
-  { icon: 'list', title: 'Prep, step by step', text: 'A short checklist before each brew: heat the kettle, weigh, grind, rinse, tare.' },
-  { icon: 'phone', title: 'On your phone too', text: 'Open sipquel.local on the same Wi-Fi for the same bench and journal from the sofa.' },
-  { icon: 'lock', title: 'Yours, on your counter', text: 'No account, no cloud, no subscription. Your coffees and journal stay on the panel.' },
+const features = [
+  { icon: 'bench', title: 'One tap sets the bench', text: 'Pick a recipe and tap Set the bench. Your machine gets the profile, brew temperature and stop weight; your grinder its preset and speeds. Each device reports back.' },
+  { icon: 'gauge', title: 'Numbers you can read from the sink', text: 'Weight, time, pressure and flow fill the screen during a shot, with the extraction drawn live against the recipe\'s targets.' },
+  { icon: 'pour', title: 'Guided pour-over and immersion', text: 'Bloom, pour, swirl and press step by step. Your scale fills each step live, and the finished brew is laid over the plan.' },
+  { icon: 'journal', title: 'A journal that writes itself', text: 'Every shot and pour is saved with its ratio, time and curve the moment it ends. Rate it with a tap and pull it again.' },
+  { icon: 'bean', title: 'Knows every bag', text: 'Roast date, rest window, grams left and the best recipe for each coffee. Home tells you when it is at its peak.' },
+  { icon: 'clock', title: 'Calm when you are not brewing', text: 'A large standby clock with the coffee on the bench and the next thing due. One touch wakes it to the right place.' },
 ]
 
+const stats = [
+  { n: '7', u: 'in', label: '1024 × 600 touch panel' },
+  { n: '4', u: '', label: 'devices on one bench' },
+  { n: '1', u: 'tap', label: 'to set machine and grinder' },
+  { n: '0', u: '', label: 'accounts, clouds or subscriptions' },
+]
+
+type Step = { id: string; title: string; text: string; alt: string }
+type Journey = { id: string; label: string; head: string; steps: Step[] }
+const journeys: Journey[] = [
+  {
+    id: 'espresso', label: 'Morning espresso', head: 'Wake it, brew, and it remembers.',
+    steps: [
+      { id: 'home', title: 'Home shows the bench', text: 'The coffee and how fresh it is, the recipe\'s dose, yield, ratio and time, and one blue button: Start brew.',
+        alt: 'Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the last shot rated four stars and 142 g of beans left.' },
+      { id: 'shot', title: 'The shot, live', text: 'Cup weight in large numerals, first drip, pressure and flow, with every trace drawn against its target.',
+        alt: 'A live shot at 18.3 g of 40 g, 13.0 s, 9.0 bar and 2.5 ml/s with the extraction chart.' },
+      { id: 'shot-done', title: 'Rate it and you are done', text: 'Ratio, time, first drip and peak pressure are saved before you sip. Tap the stars, pull it again or keep it as a recipe.',
+        alt: 'Shot complete: ratio 1:2.22, 28.0 s, first drip 4.0 s, peak 9.0 bar, rated four stars.' },
+    ],
+  },
+  {
+    id: 'pour', label: 'Pour-over', head: 'Every pour, against the plan.',
+    steps: [
+      { id: 'brewers', title: 'Choose the brewer', text: 'V60, Kalita, Chemex, Origami, AeroPress and more, each with its own recipes.',
+        alt: 'Choose a brewer: V60, Kalita Wave, Chemex, Origami, April, Stagg, Melitta, AeroPress, French press and Clever.' },
+      { id: 'pour', title: 'Follow each step', text: 'The target water and time for every pour, with your scale filling the step live.',
+        alt: 'A guided pour: a swirl step at 0:05, then pours to 100 g and 150 g, with the water plotted against the plan.' },
+      { id: 'pour-done', title: 'See where it drifted', text: 'The brew is laid over the plan, with a grind hint for next time.',
+        alt: 'Brew complete: 3:50, 251 g of water at 1:16.7, plotted against the plan, rated five stars.' },
+    ],
+  },
+  {
+    id: 'bag', label: 'New bag', head: 'Add a coffee once. It counts down as you brew.',
+    steps: [
+      { id: 'bag-new', title: 'Add the bag', text: 'Roaster, origin, roast level and date, weight and price, on the panel or from your phone.',
+        alt: 'The coffee editor with name, roaster, origin, roast level, roast date, bag weight and price.' },
+      { id: 'bag', title: 'Watch it rest and peak', text: 'Days since roast against the rest, best and past windows, the grams left and its recipes.',
+        alt: 'A coffee on day 12, in its window and best to day 28, with 142 g left and two recipes.' },
+      { id: 'home', title: 'Put it on the bench', text: 'Home picks it up with its recipe, ready for the next brew.',
+        alt: 'Home with the coffee at its peak and the house espresso ready to start.' },
+    ],
+  },
+  {
+    id: 'dial', label: 'Dial-in', head: 'Compare, adjust, and keep the best.',
+    steps: [
+      { id: 'compare', title: 'Compare two shots', text: 'Pressure and yield curves side by side, with dose, time, first drip and rating in a table.',
+        alt: 'Two shots compared: pressure and yield curves, and their dose, yield, time, first drip, peak and rating.' },
+      { id: 'recipe', title: 'Tune the recipe', text: 'Sweeter or brighter, lighter or stronger: the plan updates before you brew it.',
+        alt: 'The recipe tuner for the 4:6 method: 23.5 g of coffee, 351.7 g of water, 1:15.0, 92 °C and a brew plan.' },
+      { id: 'insights', title: 'See what is working', text: 'Brews, ratings and shot times by week, month or year, and your best brews.',
+        alt: 'Insights: 80 brews, average rating, shot time, a grind-against-time chart and the best-rated brews.' },
+    ],
+  },
+  {
+    id: 'standby', label: 'Standby', head: 'A clock worth leaving on.',
+    steps: [
+      { id: 'standby', title: 'The clock', text: 'Large and light, with the coffee in the hopper, the last shot and the next maintenance.',
+        alt: 'The standby clock at 07:42 with the coffee in the hopper, the last shot and next maintenance.' },
+      { id: 'standby-night', title: 'Night', text: 'The same layout, dark, for the early hours. Day and Night can follow the clock.',
+        alt: 'The standby clock in the Night theme.' },
+      { id: 'standby-news', title: 'Coffee news', text: 'Or a coffee story with its photo, and a code to read it on your phone.',
+        alt: 'The standby clock with a coffee news story, a photo and a QR code.' },
+    ],
+  },
+]
+const jIndex = ref(0)
+const sIndex = ref(0)
+const journey = computed(() => journeys[jIndex.value])
+function pickJourney(i: number) { jIndex.value = i; sIndex.value = 0 }
+
 const devices = [
-  { art: 'themis', name: 'BOOKOO Themis', kind: 'Scale', status: 'Supported' },
-  { art: 'motto80', name: 'BOOKOO Motto80', kind: 'Grinder', status: 'Supported' },
   { art: 'gaggia', name: 'Gaggiuino', kind: 'Espresso machine', status: 'Supported' },
-  { art: 'kettle', name: 'Fellow Stagg EKG', kind: 'Kettle', status: 'Experimental' },
+  { art: 'motto80', name: 'BOOKOO Motto80', kind: 'Grinder', status: 'Supported' },
+  { art: 'themis', name: 'BOOKOO Themis', kind: 'Scale', status: 'Supported' },
   { art: 'gaggia', name: 'GaggiMate', kind: 'Espresso machine', status: 'Experimental' },
+  { art: 'kettle', name: 'Fellow Stagg EKG', kind: 'Kettle', status: 'Experimental' },
   { art: 'decent', name: 'Decent Espresso', kind: 'Espresso machine', status: 'Coming' },
+]
+const pill = (s: string) => s === 'Supported' ? 'is-good' : s === 'Experimental' ? 'is-warn' : 'is-grey'
+
+const gallery = [
+  { id: 'devices', title: 'Devices', alt: 'Devices: Themis scale weighing 18.2 g, Motto80 at 600 µm, a manual kettle at 100 °C and Gaggiuino ready at 93.4 °C.' },
+  { id: 'grinder', title: 'Grinder', alt: 'The Motto80 page: grind size 472 µm against the recipe target on a ruler, burr and feeder speeds.' },
+  { id: 'recipes', title: 'Recipes', alt: 'V60 recipes: Better 1-Cup, Ultimate V60, 4:6 method and Two pours + Rao spin.' },
+  { id: 'journal', title: 'Journal', alt: 'The journal: a day of shots with dose, yield, ratio, time and rating, and the selected brew.' },
+  { id: 'home-simple', title: 'Simple Home', alt: 'Simple Home: the Better 1-Cup V60 recipe with coffee, water, kettle and grind, and Prepare brew.' },
+  { id: 'settings', title: 'Settings', alt: 'Settings: display brightness, Night, Day or Auto theme, bench layout and standby layout.' },
+]
+const zoom = ref(gallery[0])
+const box = ref<HTMLDialogElement | null>(null)
+function openBox(g: typeof gallery[number]) { zoom.value = g; box.value?.showModal() }
+
+const trust = [
+  { icon: 'lock', title: 'Yours, on your counter', text: 'No account, no cloud, no subscription. Coffees, recipes and the journal stay on the panel or its SD card.' },
+  { icon: 'shield', title: 'Updates that keep your data', text: 'Updates arrive over the air, signed, and replace only the app. The previous version stays for rollback.' },
+  { icon: 'phone', title: 'Your phone, when you want it', text: 'Open sipquel.local on the same Wi-Fi to see the bench and edit coffees and recipes on a bigger screen.' },
 ]
 
 const faq = [
-  { q: 'When can I get it?', a: 'The beta opens soon. Join the Sipquel Discord to be among the first: builds, release notes and help all live there.' },
-  { q: 'What hardware do I need?', a: 'A 7-inch ESP32-P4 touchscreen panel (1024 × 600) and at least one supported scale, grinder or machine. The exact panel and where to buy it will be posted in the beta.' },
-  { q: 'Do I need a phone or an account?', a: 'No. Sipquel works on its own screen. Your phone is optional: open sipquel.local on the same Wi-Fi to use it as a second screen. There is no account and no subscription.' },
-  { q: 'Does it control my machine?', a: 'Sipquel reads your machine live and prepares it from a recipe or a past brew. Brewing itself stays in your hands: it never pulls a shot or heats water on its own.' },
-  { q: 'Where is my data kept?', a: 'On the panel, optionally on its SD card. Nothing is sent to a cloud.' },
+  { q: 'What hardware do I need?', a: 'A GUITION JC1060P470C: a 7-inch ESP32-P4 touch panel (1024 × 600) with 16 MB of flash. Add at least one supported scale, grinder or machine.' },
+  { q: 'Does it control my machine?', a: 'It prepares your machine and grinder from a recipe and reads them live. Brewing stays in your hands: Sipquel never pulls a shot or heats water on its own.' },
+  { q: 'How do I install it?', a: 'On a new panel, use the web installer in Chrome or Edge with a USB-C data cable. A panel already running Sipquel updates itself from Settings → Updates.' },
+  { q: 'Do I need a phone or an account?', a: 'No. Sipquel works on its own screen. Your phone is an optional second screen at sipquel.local.' },
 ]
-
-const root = ref<HTMLElement | null>(null)
-
-function goStep(i: number) {
-  root.value?.querySelector(`.sq-story-step[data-i="${i}"]`)?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' })
-}
-
-// The first time the comparison comes into view, the handle sweeps once so it reads as draggable.
-let hint: IntersectionObserver | null = null
-let raf = 0
-function sweep() {
-  const t0 = performance.now(), dur = 2200
-  const ease = (x: number) => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2
-  const tick = (now: number) => {
-    if (touched.value) return
-    const p = Math.min(1, (now - t0) / dur)
-    // 50 -> 28 -> 72 -> 50
-    const k = p < 1 / 3 ? 50 - 22 * ease(p * 3) : p < 2 / 3 ? 28 + 44 * ease((p - 1 / 3) * 3) : 72 - 22 * ease((p - 2 / 3) * 3)
-    split.value = Math.round(k * 10) / 10
-    if (p < 1) raf = requestAnimationFrame(tick)
-  }
-  raf = requestAnimationFrame(tick)
-}
-let reveal: IntersectionObserver | null = null
-let steps: IntersectionObserver | null = null
-const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// Scroll-linked: the hero panel tilts up to face you, and the manifesto lights word by word.
-const stage = ref<HTMLElement | null>(null)
-const words = ref<HTMLElement | null>(null)
-let ticking = false
-const clamp = (x: number) => Math.max(0, Math.min(1, x))
-const prog = ref(0)
-const floatOn = ref(false)
-const finalEl = ref<HTMLElement | null>(null)
-let motion = false
-function onScroll() {
-  if (ticking) return
-  ticking = true
-  requestAnimationFrame(() => {
-    ticking = false
-    const vh = window.innerHeight, doc = document.documentElement
-    prog.value = clamp(window.scrollY / Math.max(1, doc.scrollHeight - vh))
-    floatOn.value = window.scrollY > vh * .9 && (!finalEl.value || finalEl.value.getBoundingClientRect().top > vh * .8)
-    if (!motion) return
-    if (stage.value) stage.value.style.setProperty('--t', clamp((vh - stage.value.getBoundingClientRect().top) / (vh * .72)).toFixed(3))
-    if (words.value) {
-      const r = words.value.getBoundingClientRect()
-      lit.value = Math.round(clamp((vh * .82 - r.top) / (vh * .42 + r.height)) * manifesto.length)
-    }
-  })
-}
-
-onMounted(() => {
-  if (!root.value || !('IntersectionObserver' in window)) return
-  // The pinned screen follows whichever story step crosses the middle of the viewport.
-  steps = new IntersectionObserver((list) => {
-    for (const en of list) if (en.isIntersecting) cur.value = Number((en.target as HTMLElement).dataset.i)
-  }, { rootMargin: '-45% 0px -45% 0px' })
-  root.value.querySelectorAll('.sq-story-step').forEach((el) => steps!.observe(el))
-
-  motion = !still()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll, { passive: true })
-  onScroll()
-  if (!motion) return
-  if (cmpEl.value) {
-    hint = new IntersectionObserver((list) => {
-      if (list.some((en) => en.isIntersecting)) { hint?.disconnect(); setTimeout(() => { if (!touched.value) sweep() }, 500) }
-    }, { threshold: .6 })
-    hint.observe(cmpEl.value)
-  }
-  reveal = new IntersectionObserver((list) => {
-    for (const en of list) if (en.isIntersecting) { en.target.classList.add('in'); reveal?.unobserve(en.target) }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 })
-  root.value.querySelectorAll('.sq-rv').forEach((el) => reveal!.observe(el))
-  root.value.classList.add('sq-reveal')
-})
-onBeforeUnmount(() => { reveal?.disconnect(); steps?.disconnect(); hint?.disconnect(); cancelAnimationFrame(raf)
-  window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll)
-})
 </script>
 
 <template>
-  <div ref="root" class="sq">
-    <div class="sq-progress" aria-hidden="true" :style="{ transform: `scaleX(${prog})` }" />
-    <div class="sq-float" :class="{ show: floatOn }" :inert="!floatOn"><BetaButton /></div>
+  <div class="sqh">
     <!-- Hero -->
-    <section class="sq-hero">
-      <div class="sq-lamp" aria-hidden="true" />
-      <a class="sq-pill" :href="BETA_URL" target="_blank" rel="noopener">
-        <span class="sq-dot" />Beta opening soon<span class="sq-pill-sep" />Join us on Discord<span class="sq-pill-arrow" aria-hidden="true">→</span>
-      </a>
-      <h1><span class="ln">Your coffee bar,</span><em class="ln">orchestrated.</em></h1>
-      <p class="sq-lead">
-        A 7-inch touchscreen for your counter. Pick a recipe and tap Set the bench: your espresso
-        machine gets the profile, brew temperature and stop weight, your grinder its preset and speeds.
-        Then Sipquel follows every shot live and keeps a journal you never have to write.
-      </p>
-      <div class="sq-cta">
+    <section class="sqh-hero">
+      <p class="sqh-kicker"><span class="sq-pill is-accent">Beta</span> For the 7-inch ESP32-P4 touch panel</p>
+      <h1>From bag to cup<br>without thinking.</h1>
+      <p class="sqh-lead">Sipquel turns a 7-inch touchscreen into the dashboard of your coffee bench. It sets up your
+        espresso machine and grinder from a recipe, follows every brew live and keeps the journal for you.</p>
+      <div class="sqh-cta">
+        <a class="sq-btn sq-btn-primary" href="/install">Install on your panel
+          <svg class="sq-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <BetaButton />
-        <a class="sq-btn sq-btn-ghost" href="#bench">See how it works</a>
       </div>
 
-      <div ref="stage" class="sq-hero-stage">
-        <div class="sq-frame sq-frame-xl sq-tilt">
-          <img class="sq-ambient" src="/screens/bench.webp" alt="" aria-hidden="true">
-          <img src="/screens/bench.webp" width="1024" height="600" alt="The Sipquel Home screen: the boiler at 88.5 °C heading for 93, the next shot at 18.2 g in and 36 g out, the grinder at 472 µm, the coffee on day 12 with 142 g left, and the last brew rated four stars." fetchpriority="high">
-        </div>
-        <div class="sq-counter" aria-hidden="true" />
-      </div>
-      <p class="sq-trust">Works with <b>BOOKOO</b><i /><b>Gaggiuino</b><i /><b>Fellow</b> <span>experimental</span></p>
-    </section>
-
-    <section id="simple-home" class="sq-section" aria-labelledby="simple-home-title">
-      <header class="sq-head sq-rv">
-        <h2 id="simple-home-title">Simple Home</h2>
-        <p class="sq-sub">See your recipe and four key targets at a glance, then tap Prepare brew. Choose Simple under Settings &rarr; Display &rarr; Home layout on your panel.</p>
-      </header>
-      <div class="sq-wall sq-simple-home-grid">
-        <article v-for="screen in simpleHome" :key="screen.id" class="sq-wall-card sq-rv">
-          <button type="button" class="sq-frame sq-wall-shot" :aria-label="'Enlarge ' + screen.title + ' screen'" @click="openBox(screen)">
-            <img :src="img(screen.id)" width="1024" height="600" loading="lazy" :alt="screen.alt">
-          </button>
-          <h3>{{ screen.title }}</h3>
-        </article>
-      </div>
-    </section>
-
-    <!-- Manifesto -->
-    <section class="sq-manifesto">
-      <p ref="words"><template v-for="(m, i) in manifesto" :key="i"><span :class="{ lit: i < lit, g: m.g }">{{ m.w }}</span>{{ ' ' }}</template></p>
-    </section>
-
-    <!-- Set the bench -->
-    <section id="bench" class="sq-section">
-      <header class="sq-head sq-head-c sq-rv">
-        <p class="sq-kicker">Set the bench</p>
-        <h2>One tap. <em>Every device ready.</em></h2>
-        <p class="sq-sub">Choose a coffee and tap Set the bench. Sipquel sends the recipe to your machine and grinder, then checks that each one really took it.</p>
-      </header>
-      <div class="sq-bench">
-        <figure class="sq-rv">
-          <div class="sq-frame"><img src="/screens/setbench.webp" width="880" height="528" loading="lazy" alt="The Set the bench sheet: machine profile Turbo bloom, brew temperature 93.0 °C, stop weight 36.0 g, grinder targets 465 µm at 1000 / 30 rpm, and the Set it up button."></div>
-          <figcaption><span>1</span><div><b>Review the targets</b>Profile, temperature, stop weight and grinder settings come from the recipe. Adjust them here, then tap Set it up.</div></figcaption>
-        </figure>
-        <figure class="sq-rv" style="--d: 120ms">
-          <div class="sq-frame"><img src="/screens/benchcheck.webp" width="584" height="444" loading="lazy" alt="The bench checklist: machine profile Match, brew temperature and stop weight Confirmed, Motto80 speeds Match, collar Checked, boiler still heating, scale Match."></div>
-          <figcaption><span>2</span><div><b>See it confirmed</b>Each device reports back, line by line: match, confirmed, or still different. No guessing whether it took.</div></figcaption>
-        </figure>
-      </div>
-      <div class="sq-bench-sets">
-        <article v-for="(b, i) in benchSets" :key="b.name" class="sq-rv" :style="{ '--d': i * 70 + 'ms' }">
-          <DeviceArt :name="b.art" />
-          <div><h3>{{ b.name }}</h3><p>{{ b.text }}</p></div>
-        </article>
-      </div>
-      <p class="sq-bench-note sq-rv">Nothing is sent until you tap Set it up, and Sipquel never starts a shot or heats water on its own. For pour-over, the recipe's water temperature is shown beside your kettle; sending it to the kettle is not supported yet.</p>
-    </section>
-
-    <!-- Story: one espresso, start to finish -->
-    <section id="story" class="sq-section sq-story">
-      <header class="sq-head sq-head-c sq-rv">
-        <p class="sq-kicker">Espresso, start to finish</p>
-        <h2>One shot. Four steps.<br><em>Nothing to write down.</em></h2>
-      </header>
-
-      <div class="sq-story-grid">
-        <div class="sq-story-steps">
-          <article v-for="(s, i) in story" :key="s.id" class="sq-story-step" :class="{ on: cur === i }" :data-i="i">
-            <div class="sq-frame sq-story-inline"><img :src="img(s.id)" width="1024" height="600" loading="lazy" :alt="s.alt"></div>
-            <p class="sq-story-n"><span>{{ s.n }}</span>{{ s.title }}</p>
-            <h3>{{ s.head }}</h3>
-            <p class="sq-story-text">{{ s.text }}</p>
-            <dl class="sq-stats">
-              <div v-for="st in s.stats" :key="st[2]"><dt>{{ st[2] }}</dt><dd>{{ st[0] }}<small v-if="st[1]">{{ st[1] }}</small></dd></div>
-            </dl>
-          </article>
-        </div>
-
-        <div class="sq-story-pin">
-          <div class="sq-story-sticky">
-            <div class="sq-frame sq-frame-lg">
-              <img v-for="(s, i) in story" :key="'a' + s.id" class="sq-ambient" :class="{ show: cur === i }" :src="img(s.id)" alt="" aria-hidden="true" loading="lazy">
-              <div class="sq-stage">
-                <img v-for="(s, i) in story" :key="s.id" :src="img(s.id)" width="1024" height="600" loading="lazy" :alt="s.alt" :aria-hidden="cur !== i" :class="{ show: cur === i }">
-              </div>
-            </div>
-            <ol class="sq-story-rail" aria-label="Steps">
-              <li v-for="(s, i) in story" :key="s.id" :class="{ on: cur === i, past: i < cur }">
-                <button type="button" :aria-current="cur === i ? 'step' : undefined" @click="goStep(i)"><i />{{ s.title }}</button>
-              </li>
-            </ol>
+      <div class="sqh-stage">
+        <div class="sq-panel">
+          <div class="sq-panel-screen">
+            <img :src="shot('home')" width="1024" height="600" fetchpriority="high" :class="{ off: theme !== 'day' }" :aria-hidden="theme !== 'day'"
+              alt="The Sipquel Home screen: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the last shot rated four stars and 142 g of beans left.">
+            <img :src="shot('home-night')" width="1024" height="600" loading="lazy" :class="{ off: theme !== 'night' }" :aria-hidden="theme !== 'night'"
+              alt="The same Home screen in the Night theme.">
           </div>
         </div>
+        <div class="sqh-theme">
+          <div class="sq-seg" role="group" aria-label="Panel theme">
+            <button type="button" :aria-pressed="theme === 'day'" @click="theme = 'day'">Day</button>
+            <button type="button" :aria-pressed="theme === 'night'" @click="theme = 'night'">Night</button>
+          </div>
+          <span>Real captures of the current firmware.</span>
+        </div>
       </div>
     </section>
 
-    <!-- Pour-over -->
-    <section class="sq-section sq-pour">
-      <div class="sq-pour-copy sq-rv">
-        <p class="sq-kicker">Pour-over</p>
-        <h2>Every pour,<br><em>against the plan.</em></h2>
-        <p class="sq-sub">
-          Bloom, pour, swirl, drawdown. Each step shows its target water and time while your scale
-          fills the dial. When it is done, the brew is laid over the plan so you can see where it drifted.
-        </p>
-        <ul class="sq-checks">
-          <li><span v-html="ICON.check" />Guided steps with target water and time</li>
-          <li><span v-html="ICON.check" />Live weight and pace from your scale</li>
-          <li><span v-html="ICON.check" />This brew against the plan, pour by pour</li>
-          <li><span v-html="ICON.check" />A grind hint for next time</li>
-        </ul>
-      </div>
-      <div class="sq-duo sq-rv" style="--d: 120ms">
-        <div class="sq-frame sq-duo-a"><img class="sq-ambient" src="/screens/pour.webp" alt="" aria-hidden="true" loading="lazy"><img src="/screens/pour.webp" width="1024" height="600" loading="lazy" alt="A guided V60 pour: the bloom dial at 50 g, the brew time and the planned and measured water."></div>
-        <div class="sq-frame sq-duo-b"><img src="/screens/pourdone.webp" width="1024" height="600" loading="lazy" alt="Brew complete: 3:04 total, 251 g of water at 1:16.7, plotted against the plan, with a star rating."></div>
-      </div>
-    </section>
-
-    <!-- Read any shot back -->
-    <section class="sq-section sq-traces">
-      <header class="sq-head sq-head-c sq-rv">
-        <p class="sq-kicker">The journal</p>
-        <h2>Read any shot <em>back.</em></h2>
-        <p class="sq-sub">Open a brew and its whole extraction is there: pressure, pump flow, yield, boiler and weight flow on one chart, the targets dashed, every reading alongside.</p>
-      </header>
-      <div class="sq-rv"><div class="sq-frame sq-frame-xl">
-        <img class="sq-ambient" src="/screens/traces.webp" alt="" aria-hidden="true" loading="lazy">
-        <img src="/screens/traces.webp" width="1024" height="600" loading="lazy" alt="The extraction detail: pressure, pump flow, yield, boiler and weight-flow traces with dashed targets and the readings at 23.2 s.">
-      </div></div>
-    </section>
-
-    <!-- The rest of the bench -->
-    <section class="sq-section">
-      <header class="sq-head sq-rv">
-        <p class="sq-kicker">The whole bench</p>
-        <h2>Coffee, recipe, grinder. <em>Each has its screen.</em></h2>
-        <p class="sq-sub">Tap a screen to see it full size.</p>
-      </header>
-      <div class="sq-wall">
-        <article v-for="(w, i) in wall" :key="w.id" class="sq-wall-card sq-rv" :style="{ '--d': (i % 2) * 90 + 'ms' }">
-          <button type="button" class="sq-frame sq-wall-shot" :aria-label="'Enlarge: ' + w.title" @click="openBox(w)">
-            <img :src="img(w.id)" width="1024" height="600" loading="lazy" :alt="w.alt">
-          </button>
-          <h3>{{ w.title }}</h3>
-          <p>{{ w.text }}</p>
-        </article>
+    <!-- Numbers -->
+    <section class="sqh-wrap">
+      <div class="sqh-stats">
+        <div v-for="s in stats" :key="s.label"><b>{{ s.n }}<small v-if="s.u">{{ s.u }}</small></b><span>{{ s.label }}</span></div>
       </div>
     </section>
 
     <!-- Features -->
-    <section id="features" class="sq-section">
-      <header class="sq-head sq-rv">
-        <p class="sq-kicker">Up close</p>
-        <h2>Small things that add up to <em>a better cup.</em></h2>
+    <section id="features" class="sqh-wrap sqh-section">
+      <header class="sqh-head">
+        <h2>Everything on the bench, on one screen.</h2>
+        <p>One glance, one decision. Each screen has one job and one obvious next step.</p>
       </header>
-      <div class="sq-tiles">
-        <article v-for="(t, i) in tiles" :key="t.img" class="sq-tile sq-rv" :class="{ wide: t.wide }" :style="{ '--d': (i % 3) * 70 + 'ms' }">
-          <div class="sq-tile-art"><img :src="'/screens/' + t.img + '.webp'" :width="t.w" :height="t.h" loading="lazy" alt=""></div>
-          <h3>{{ t.title }}</h3>
-          <p>{{ t.text }}</p>
-        </article>
-      </div>
-      <div class="sq-extras">
-        <article v-for="(f, i) in extras" :key="f.title" class="sq-rv" :style="{ '--d': i * 70 + 'ms' }">
-          <span class="sq-ico" v-html="ICON[f.icon]" />
+      <div class="sqh-features">
+        <article v-for="f in features" :key="f.title" class="sqh-card">
+          <span class="sqh-ico" v-html="ICON[f.icon]" />
           <h3>{{ f.title }}</h3>
           <p>{{ f.text }}</p>
         </article>
       </div>
     </section>
 
-    <!-- Night / Day -->
-    <section class="sq-section">
-      <header class="sq-head sq-head-c sq-rv">
-        <p class="sq-kicker">Night &amp; Day</p>
-        <h2>Dark at dawn. <em>Bright by noon.</em></h2>
-        <p class="sq-sub">Two themes, the same layout. Drag across the screen to compare.</p>
+    <!-- Journeys -->
+    <section id="journeys" class="sqh-wrap sqh-section">
+      <header class="sqh-head">
+        <h2>Five journeys, done well.</h2>
+        <p>From the first coffee of the morning to the clock on the counter at night.</p>
       </header>
-      <div class="sq-tabs sq-rv" role="tablist" aria-label="Screen to compare">
-        <button v-for="c in compare" :key="c.id" role="tab" :aria-selected="cmp === c.id" :class="{ on: cmp === c.id }" @click="cmp = c.id">{{ c.label }}</button>
+      <div class="sq-seg sqh-jtabs" role="tablist" aria-label="Journeys">
+        <button v-for="(j, i) in journeys" :key="j.id" type="button" role="tab" :aria-selected="jIndex === i"
+          :aria-controls="'journey-panel'" @click="pickJourney(i)">{{ j.label }}</button>
       </div>
-      <div class="sq-frame sq-frame-xl sq-rv">
-        <div ref="cmpEl" class="sq-compare" :style="{ '--x': split + '%' }">
-          <img :src="img(cmp)" width="1024" height="600" loading="lazy" :alt="'Night theme: ' + compare.find(c => c.id === cmp)!.label">
-          <img class="sq-compare-day" :src="img(cmp, true)" width="1024" height="600" loading="lazy" :alt="'Day theme: ' + compare.find(c => c.id === cmp)!.label">
-          <div class="sq-compare-line" aria-hidden="true"><span>‹ ›</span></div>
-          <span class="sq-compare-tag l" aria-hidden="true">Night</span>
-          <span class="sq-compare-tag r" aria-hidden="true">Day</span>
-          <input v-model.number="split" type="range" @pointerdown="touched = true" @keydown="touched = true" min="0" max="100" step="1" aria-label="Compare the Night and Day themes">
+      <div id="journey-panel" class="sqh-journey" role="tabpanel" :aria-label="journey.label">
+        <div class="sqh-journey-shot">
+          <div class="sq-panel">
+            <div class="sq-panel-screen">
+              <template v-for="j in journeys" :key="j.id">
+                <img v-for="(s, k) in j.steps" :key="j.id + s.id" :src="shot(s.id)" width="1024" height="600" loading="lazy" :alt="s.alt"
+                  :class="{ off: journey.id !== j.id || sIndex !== k }" :aria-hidden="journey.id !== j.id || sIndex !== k">
+              </template>
+            </div>
+          </div>
+        </div>
+        <div class="sqh-journey-copy">
+          <h3>{{ journey.head }}</h3>
+          <ol class="sqh-steps">
+            <li v-for="(s, k) in journey.steps" :key="journey.id + s.id">
+              <button type="button" :class="{ on: sIndex === k }" :aria-current="sIndex === k ? 'step' : undefined" @click="sIndex = k">
+                <span class="sqh-step-n">{{ k + 1 }}</span>
+                <span><b>{{ s.title }}</b><span>{{ s.text }}</span></span>
+              </button>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
 
     <!-- Devices -->
-    <section class="sq-section">
-      <header class="sq-head sq-rv">
-        <p class="sq-kicker">Devices</p>
-        <h2>Brings your gear <em>together.</em></h2>
-        <p class="sq-sub">Over Bluetooth and Wi-Fi, with the coffee gear you already own.</p>
+    <section id="devices" class="sqh-wrap sqh-section">
+      <header class="sqh-head sqh-head-row">
+        <div>
+          <h2>Works with the gear you own.</h2>
+          <p>Over Bluetooth and Wi-Fi. Twelve Bluetooth scale families, too.</p>
+        </div>
+        <a class="sqh-link" href="/guide/devices">All supported devices <span aria-hidden="true">→</span></a>
       </header>
-      <div class="sq-devices">
-        <article v-for="(d, i) in devices" :key="d.name" class="sq-device-card sq-rv" :style="{ '--d': (i % 3) * 70 + 'ms' }">
+      <div class="sqh-devices">
+        <article v-for="d in devices" :key="d.name" class="sqh-card sqh-device">
           <DeviceArt :name="d.art" />
           <div>
-            <span class="sq-badge" :class="'is-' + d.status.toLowerCase()">{{ d.status }}</span>
+            <span class="sq-pill" :class="pill(d.status)">{{ d.status }}</span>
             <h3>{{ d.name }}</h3>
             <p>{{ d.kind }}</p>
           </div>
         </article>
       </div>
-      <div id="scales" class="sq-scale-section">
-        <h3>Find your scale.</h3>
-        <p class="sq-scale-intro">12 Bluetooth scale families. See your brand and model below, or search to find it.</p>
-        <ScaleList />
-        <p class="sq-note">BOOKOO Themis is hardware-tested; the additional scales and GaggiMate are experimental.
-          Expanded scales require firmware 0.4.69 or newer. <a href="/guide/devices">Features and firmware availability →</a></p>
+    </section>
+
+    <!-- Gallery -->
+    <section class="sqh-wrap sqh-section">
+      <header class="sqh-head">
+        <h2>Every screen, one layout.</h2>
+        <p>The same dock, the same cards and the same type on every page. Tap a screen to see it full size.</p>
+      </header>
+      <div class="sqh-gallery">
+        <figure v-for="g in gallery" :key="g.id">
+          <button type="button" class="sqh-thumb" :aria-label="'Enlarge the ' + g.title + ' screen'" @click="openBox(g)">
+            <img :src="shot(g.id)" width="1024" height="600" loading="lazy" :alt="g.alt">
+          </button>
+          <figcaption>{{ g.title }}</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- Specs -->
-    <section class="sq-section">
-      <div class="sq-band sq-rv">
-        <div><b>7″</b><span>1024 × 600 touchscreen</span></div>
-        <div><b>ESP32-P4</b><span>everything runs on the panel</span></div>
-        <div><b>BLE + Wi-Fi</b><span>scale, grinder, kettle, machine</span></div>
-        <div><b>0</b><span>accounts, clouds or subscriptions</span></div>
+    <!-- Trust -->
+    <section class="sqh-wrap sqh-section">
+      <div class="sqh-trust">
+        <article v-for="t in trust" :key="t.title">
+          <span class="sqh-ico" v-html="ICON[t.icon]" />
+          <h3>{{ t.title }}</h3>
+          <p>{{ t.text }}</p>
+        </article>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="sq-section sq-faq-wrap">
-      <header class="sq-head sq-rv">
-        <p class="sq-kicker">Questions</p>
-        <h2>Good to <em>know.</em></h2>
-        <p class="sq-sub">More in the <a href="/guide/faq">full FAQ</a>, or ask on Discord.</p>
+    <section class="sqh-wrap sqh-section sqh-faqwrap">
+      <header class="sqh-head">
+        <h2>Good to know.</h2>
+        <p>More in the <a href="/guide/faq">full FAQ</a>, or ask on Discord.</p>
       </header>
-      <div class="sq-faq">
-        <details v-for="(f, i) in faq" :key="f.q" class="sq-rv" :open="i === 0" :style="{ '--d': i * 50 + 'ms' }">
-          <summary>{{ f.q }}<span class="sq-faq-x" aria-hidden="true" /></summary>
+      <div class="sqh-faq">
+        <details v-for="(f, i) in faq" :key="f.q" :open="i === 0">
+          <summary>{{ f.q }}<span class="sqh-x" aria-hidden="true" /></summary>
           <p>{{ f.a }}</p>
         </details>
       </div>
     </section>
 
-    <!-- CTA -->
-    <section ref="finalEl" class="sq-final sq-rv">
-      <div class="sq-lamp sq-lamp-2" aria-hidden="true" />
-      <img src="/brand/sipquel-logo-night.svg" width="176" height="147" alt="Sipquel">
-      <h2>Be one of the first<br><em>to brew with it.</em></h2>
-      <p class="sq-sub">The beta is almost ready. Join the Discord, tell us what is on your bench, and help shape what Sipquel becomes.</p>
-      <div class="sq-cta">
-        <BetaButton label="Join the beta on Discord" />
-        <a class="sq-btn sq-btn-ghost" href="/guide/what-is-sipquel">Read the guide</a>
+    <!-- Install -->
+    <section id="install" class="sqh-wrap sqh-section">
+      <div class="sqh-final">
+        <div class="sqh-final-copy">
+          <h2>Get it on your bench.</h2>
+          <p>Install Sipquel on a new panel from your browser in a few minutes. After that, updates arrive over the air.</p>
+          <div class="sqh-cta sqh-cta-left">
+            <a class="sq-btn sq-btn-primary" href="/install">Open the web installer
+              <svg class="sq-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <BetaButton />
+          </div>
+        </div>
+        <ol class="sqh-final-steps">
+          <li><span>1</span><div><b>Get the panel</b>GUITION JC1060P470C, 7-inch ESP32-P4.</div></li>
+          <li><span>2</span><div><b>Install in the browser</b>Chrome or Edge on a computer, and a USB-C data cable.</div></li>
+          <li><span>3</span><div><b>Pair your gear</b>Join Wi-Fi, then add your scale, grinder and machine.</div></li>
+        </ol>
       </div>
     </section>
 
-    <dialog ref="box" class="sq-box" :aria-label="zoom.title" @click="box?.close()">
-      <img :src="img(zoom.id)" width="1024" height="600" :alt="zoom.alt">
+    <dialog ref="box" class="sqh-box" :aria-label="zoom.title" @click="box?.close()">
+      <div class="sq-panel"><div class="sq-panel-screen"><img :src="shot(zoom.id)" width="1024" height="600" :alt="zoom.alt"></div></div>
       <p>{{ zoom.title }}<span>Click anywhere to close</span></p>
     </dialog>
 
-    <!-- Footer -->
-    <footer class="sq-foot">
-      <div class="sq-foot-brand">
-        <img src="/brand/sipquel-icon-night.svg" width="36" height="36" alt="">
-        <div><b>sipquel</b><span>Dose. Grind. Brew. Remember.</span></div>
+    <footer class="sqh-foot">
+      <div class="sqh-wrap sqh-foot-in">
+        <div class="sqh-foot-brand">
+          <img src="/brand/sipquel-mark.svg" width="32" height="32" alt="">
+          <div><b>sipquel</b><span>Dose. Grind. Brew. Remember.</span></div>
+        </div>
+        <nav class="sqh-foot-cols" aria-label="Footer">
+          <div>
+            <h4>Product</h4>
+            <a href="/#features">Features</a>
+            <a href="/guide/how-it-works">How it works</a>
+            <a href="/guide/devices">Devices</a>
+            <a href="/guide/hardware">Hardware</a>
+          </div>
+          <div>
+            <h4>Get started</h4>
+            <a href="/install">Install</a>
+            <a href="/guide/beta">Join the beta</a>
+            <a href="/guide/faq">FAQ</a>
+          </div>
+          <div>
+            <h4>Community</h4>
+            <a :href="BETA_URL" target="_blank" rel="noopener">Discord</a>
+            <a :href="GITHUB_URL" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </nav>
       </div>
-      <nav class="sq-foot-cols" aria-label="Footer">
-        <div>
-          <h4>Product</h4>
-          <a href="#simple-home">Simple Home</a>
-          <a href="#features">Features</a>
-          <a href="/guide/how-it-works">How it works</a>
-          <a href="/guide/devices">Devices</a>
-          <a href="/guide/hardware">Hardware</a>
-        </div>
-        <div>
-          <h4>Beta</h4>
-          <a href="/guide/beta">Join the beta</a>
-          <a href="/guide/faq">FAQ</a>
-        </div>
-        <div>
-          <h4>Community</h4>
-          <a :href="BETA_URL" target="_blank" rel="noopener">Discord</a>
-          <a :href="GITHUB_URL" target="_blank" rel="noopener">GitHub</a>
-        </div>
-      </nav>
-      <p class="sq-foot-copy">© {{ new Date().getFullYear() }} Sipquel. Made for people who weigh their beans.</p>
+      <div class="sqh-wrap"><p class="sqh-copy">© {{ new Date().getFullYear() }} Sipquel. Made for people who weigh their beans.</p></div>
     </footer>
   </div>
 </template>
+
+<style>
+.sqh { --pad: clamp(20px, 5vw, 56px); color: var(--sq-ink); font-family: var(--sq-font); overflow-x: clip; }
+.sqh h1, .sqh h2, .sqh h3, .sqh h4, .sqh p { margin: 0; padding: 0; border: 0; }
+.sqh a { text-decoration: none; }
+.sqh img { max-width: 100%; }
+.sqh-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+.sqh-section { margin-top: clamp(80px, 10vw, 128px); }
+
+/* Hero */
+.sqh-hero { max-width: 1200px; margin: 0 auto; padding: clamp(48px, 8vw, 96px) var(--pad) 0; text-align: center; }
+.sqh-kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--sq-ink-3); font-weight: 500; }
+.sqh-hero h1 { margin-top: 22px; font-size: clamp(42px, 7.2vw, 88px); line-height: 1.02; font-weight: 600; letter-spacing: -.045em; color: var(--sq-ink); }
+.sqh-lead { max-width: 640px; margin: 24px auto 0 !important; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--sq-ink-3); }
+.sqh-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.sqh-cta-left { justify-content: flex-start; }
+.sqh-stage { max-width: 1040px; margin: clamp(48px, 7vw, 80px) auto 0; }
+.sqh-theme { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; font-size: 14px; color: var(--sq-ink-4); }
+
+/* Numbers */
+.sqh-stats { margin-top: clamp(64px, 8vw, 96px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--sq-surface); border-radius: var(--sq-r); box-shadow: var(--sq-shadow); }
+.sqh-stats > div { padding: 28px 28px 26px; display: flex; flex-direction: column; gap: 6px; }
+.sqh-stats > div + div { border-left: 1px solid var(--sq-line); }
+.sqh-stats b { font-size: clamp(40px, 4.4vw, 56px); font-weight: 300; letter-spacing: -.03em; line-height: 1; color: var(--sq-ink); }
+.sqh-stats small { margin-left: 4px; font-size: 18px; font-weight: 400; letter-spacing: 0; color: var(--sq-ink-3); }
+.sqh-stats span { font-size: 15px; color: var(--sq-ink-3); line-height: 1.4; }
+
+/* Section headers */
+.sqh-head { max-width: 840px; margin-bottom: 36px; }
+.sqh-head h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; color: var(--sq-ink); }
+.sqh-head p { margin-top: 12px !important; font-size: 17px; line-height: 1.55; color: var(--sq-ink-3); }
+.sqh-head a, .sqh-link { color: var(--sq-accent-ink); font-weight: 600; }
+.sqh-head a:hover, .sqh-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sqh-head-row { max-width: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
+.sqh-head-row > div { max-width: 720px; }
+.sqh-link { font-size: 16px; white-space: nowrap; }
+
+/* Cards */
+.sqh-card { background: var(--sq-surface); border-radius: var(--sq-r); box-shadow: var(--sq-shadow); }
+.sqh-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sqh-features .sqh-card { padding: 28px 28px 30px; }
+.sqh-ico { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--sq-surface-2); color: var(--sq-ink); }
+.sqh-ico svg { width: 22px; height: 22px; }
+.sqh-card h3, .sqh-trust h3 { margin-top: 20px; font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: var(--sq-ink); }
+.sqh-card p, .sqh-trust p { margin-top: 8px !important; font-size: 15.5px; line-height: 1.6; color: var(--sq-ink-3); }
+
+/* Journeys */
+.sqh-jtabs { margin-bottom: 28px; }
+.sqh-journey { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
+.sqh-journey-copy h3 { font-size: clamp(22px, 2.2vw, 26px); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin-bottom: 18px; }
+.sqh-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sqh-steps li { margin: 0; }
+.sqh-steps button { width: 100%; display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 0; border-radius: 14px; background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: background .2s ease, box-shadow .2s ease; }
+.sqh-steps button:hover { background: var(--sq-surface); }
+.sqh-steps button.on { background: var(--sq-surface); box-shadow: var(--sq-shadow); }
+.sqh-step-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sq-surface-3); color: var(--sq-ink-2); font-size: 14px; font-weight: 600; }
+.sqh-steps button.on .sqh-step-n { background: var(--sq-accent-soft); color: var(--sq-accent-ink); }
+.sqh-steps b { display: block; font-size: 16.5px; font-weight: 600; color: var(--sq-ink); line-height: 1.35; }
+.sqh-steps b + span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--sq-ink-3); }
+
+/* Devices */
+.sqh-devices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sqh-device { display: flex; align-items: center; gap: 20px; padding: 20px 22px; min-width: 0; }
+.sqh-device > div { min-width: 0; }
+.sqh-device .sq-art { flex: none; width: 112px; aspect-ratio: 280 / 200; }
+.sqh-device h3 { margin-top: 10px; font-size: 17px; }
+.sqh-device p { margin-top: 2px !important; font-size: 14.5px; }
+
+/* Gallery */
+.sqh-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+.sqh-gallery figure { margin: 0; }
+.sqh-thumb { display: block; width: 100%; padding: 1.7%; border: 0; border-radius: 14px; background: #0f1013; cursor: zoom-in; box-shadow: var(--sq-shadow); transition: transform .25s ease, box-shadow .25s ease; }
+.sqh-thumb:hover { transform: translateY(-2px); box-shadow: var(--sq-shadow-lift); }
+.sqh-thumb img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.sqh-gallery figcaption { margin-top: 12px; font-size: 15px; font-weight: 600; color: var(--sq-ink); }
+
+/* Trust */
+.sqh-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--sq-surface); border-radius: var(--sq-r); box-shadow: var(--sq-shadow); }
+.sqh-trust article { padding: 32px 30px; }
+.sqh-trust article + article { border-left: 1px solid var(--sq-line); }
+
+/* FAQ */
+.sqh-faqwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px 56px; align-items: start; }
+.sqh-faq { background: var(--sq-surface); border-radius: var(--sq-r); box-shadow: var(--sq-shadow); padding: 4px 26px; }
+.sqh-faq details + details { border-top: 1px solid var(--sq-line); }
+.sqh-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 0; list-style: none; cursor: pointer; font-size: 17px; font-weight: 600; color: var(--sq-ink); }
+.sqh-faq summary::-webkit-details-marker { display: none; }
+.sqh-x { position: relative; flex: none; width: 14px; height: 14px; }
+.sqh-x::before, .sqh-x::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 1px; background: var(--sq-ink-3); transition: transform .2s ease; }
+.sqh-x::after { transform: rotate(90deg); }
+.sqh-faq details[open] .sqh-x::after { transform: rotate(0); }
+.sqh-faq details p { padding: 0 0 20px; font-size: 15.5px; line-height: 1.6; color: var(--sq-ink-3); }
+
+/* Final call to action */
+.sqh-final { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: clamp(32px, 5vw, 56px); background: var(--sq-surface); border-radius: 20px; box-shadow: var(--sq-shadow); }
+.sqh-final h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; }
+.sqh-final-copy > p { margin-top: 14px !important; max-width: 480px; font-size: 17px; line-height: 1.55; color: var(--sq-ink-3); }
+.sqh-final-copy .sqh-cta { margin-top: 28px; }
+.sqh-final-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sqh-final-steps li { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--sq-bg); }
+.sqh-final-steps li > span { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sq-surface); color: var(--sq-ink); font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
+.sqh-final-steps b { display: block; font-size: 16px; font-weight: 600; color: var(--sq-ink); }
+.sqh-final-steps div { font-size: 15px; line-height: 1.5; color: var(--sq-ink-3); }
+
+/* Enlarged screen */
+.sqh-box { width: min(1120px, 94vw); max-width: none; padding: 0; border: 0; background: transparent; overflow: visible; cursor: zoom-out; }
+.sqh-box::backdrop { background: rgba(246, 246, 247, .9); backdrop-filter: blur(8px); }
+.sqh-box p { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 16px; font-weight: 600; color: var(--sq-ink); }
+.sqh-box p span { font-weight: 400; color: var(--sq-ink-4); font-size: 14px; }
+
+/* Footer */
+.sqh-foot { margin-top: clamp(80px, 10vw, 120px); border-top: 1px solid var(--sq-line); background: var(--sq-surface); padding: 48px 0 32px; }
+.sqh-foot-in { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+.sqh-foot-brand { display: flex; gap: 12px; align-items: center; }
+.sqh-foot-brand img { border-radius: 9px; }
+.sqh-foot-brand b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.sqh-foot-brand span { font-size: 14px; color: var(--sq-ink-3); }
+.sqh-foot-cols { display: flex; gap: clamp(32px, 6vw, 80px); flex-wrap: wrap; }
+.sqh-foot-cols h4 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-4); margin-bottom: 12px; }
+.sqh-foot-cols a { display: block; padding: 5px 0; font-size: 15px; color: var(--sq-ink-2); }
+.sqh-foot-cols a:hover { color: var(--sq-ink); }
+.sqh-copy { margin-top: 40px !important; padding-top: 24px !important; border-top: 1px solid var(--sq-line) !important; font-size: 13.5px; color: var(--sq-ink-4); }
+
+@media (max-width: 1023px) {
+  .sqh-features, .sqh-devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sqh-journey { grid-template-columns: minmax(0, 1fr); }
+  .sqh-faqwrap, .sqh-final { grid-template-columns: minmax(0, 1fr); }
+  .sqh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sqh-stats > div:nth-child(3) { border-left: 0; }
+  .sqh-stats > div:nth-child(n + 3) { border-top: 1px solid var(--sq-line); }
+}
+@media (max-width: 720px) {
+  .sqh-features, .sqh-devices, .sqh-trust { grid-template-columns: minmax(0, 1fr); }
+  .sqh-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .sqh-thumb { border-radius: 10px; }
+  .sqh-gallery figcaption { margin-top: 8px; font-size: 14px; }
+  .sqh-features { gap: 12px; }
+  .sqh-features .sqh-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  .sqh-features .sqh-card h3 { margin-top: 0; }
+  .sqh-features .sqh-card p { grid-column: 1 / -1; margin-top: 12px !important; }
+  .sqh-devices { gap: 10px; }
+  .sqh-device { padding: 16px 18px; gap: 16px; }
+  .sqh-trust article + article { border-left: 0; border-top: 1px solid var(--sq-line); }
+  .sqh-hero { text-align: left; }
+  .sqh-lead { margin-left: 0 !important; }
+  .sqh-cta { justify-content: flex-start; }
+  .sqh-cta .sq-btn { flex: 1 1 100%; }
+  .sqh-theme { justify-content: flex-start; }
+  .sqh-stats > div { padding: 22px 20px; }
+  .sqh-features .sqh-card { padding: 24px 22px 26px; }
+  .sqh-trust article { padding: 26px 22px; }
+  .sqh-faq { padding: 4px 20px; }
+  .sqh-device .sq-art { width: 84px; }
+  .sqh-jtabs { display: flex; width: 100%; }
+}
+</style>
