@@ -1,0 +1,2 @@
+# Recipe files are byte-counted and compared to the tools' layout: keep LF everywhere.
+community/** text eol=lf

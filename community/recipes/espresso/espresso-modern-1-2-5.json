@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "espresso-modern-1-2-5",
+  "version": 1,
+  "type": "espresso",
+  "name": "Modern 1:2.5",
+  "author": "Sipquel",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "description": "A longer, lighter shot for light roasts: 18 g in, 45 g out in about 30 seconds.",
+  "dose": 18,
+  "yield": 45,
+  "temp": 94,
+  "seconds": 30,
+  "toleranceSeconds": 3
+}

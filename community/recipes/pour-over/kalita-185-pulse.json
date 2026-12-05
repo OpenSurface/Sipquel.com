@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "kalita-185-pulse",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Pulse pours",
+  "author": "after George Howell",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "kalita-185",
+  "dose": 22,
+  "water": 360,
+  "temp": 94,
+  "grind": {
+    "um": 800,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 210,
+    "min": 195,
+    "max": 225
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 15,
+      "to": 65
+    },
+    {
+      "k": "pour",
+      "at": 30,
+      "dur": 15,
+      "to": 130
+    },
+    {
+      "k": "pour",
+      "at": 60,
+      "dur": 15,
+      "to": 195
+    },
+    {
+      "k": "pour",
+      "at": 90,
+      "dur": 15,
+      "to": 260
+    },
+    {
+      "k": "pour",
+      "at": 120,
+      "dur": 15,
+      "to": 320
+    },
+    {
+      "k": "pour",
+      "at": 150,
+      "dur": 10,
+      "to": 360,
+      "text": "Last pour, let it drain flat"
+    }
+  ]
+}

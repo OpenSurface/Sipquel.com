@@ -1,0 +1,37 @@
+name: Recipe rating issues
+
+# One bot-written rating issue per published recipe. Likes are the thumbs-up
+# reactions on it; deploy.yml reads them into the published index daily.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'community/recipes/**'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: recipe-publish
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: node community/tools/publish.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

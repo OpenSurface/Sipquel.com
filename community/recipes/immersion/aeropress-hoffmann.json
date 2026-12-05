@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "aeropress-hoffmann",
+  "version": 1,
+  "type": "immersion",
+  "name": "Ultimate AeroPress",
+  "author": "James Hoffmann",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "aeropress",
+  "dose": 11,
+  "water": 200,
+  "temp": 100,
+  "grind": {
+    "um": 450,
+    "grinder": "motto80",
+    "rpm": 900
+  },
+  "end": {
+    "mode": "lift",
+    "target": 180
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "at": 0,
+      "dur": 15,
+      "to": 200,
+      "text": "Pour quickly, wet all the coffee"
+    },
+    {
+      "k": "plunger_in",
+      "at": 15,
+      "dur": 10,
+      "text": "Seat the plunger to stop the drip"
+    },
+    {
+      "k": "steep",
+      "at": 25,
+      "dur": 95
+    },
+    {
+      "k": "swirl",
+      "at": 120,
+      "dur": 5,
+      "text": "Swirl gently"
+    },
+    {
+      "k": "steep",
+      "at": 125,
+      "dur": 25
+    },
+    {
+      "k": "press",
+      "at": 150,
+      "dur": 30,
+      "text": "Press gently, all the way"
+    }
+  ]
+}

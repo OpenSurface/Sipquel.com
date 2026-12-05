@@ -4,9 +4,11 @@
   "type": "module",
   "description": "sipquel.com - the public site for Sipquel, built with VitePress",
   "scripts": {
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:dev": "node community/tools/build-index.mjs && vitepress dev docs",
+    "docs:build": "node community/tools/build-index.mjs && vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "recipes:check": "node community/tools/validate.mjs",
+    "recipes:test": "node --test \"community/tools/test/*.test.mjs\""
   },
   "devDependencies": {
     "@fontsource/hanken-grotesk": "^5.2.0",

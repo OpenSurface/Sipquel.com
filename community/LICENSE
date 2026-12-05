@@ -1,0 +1,20 @@
+Community recipes: CC0 1.0 Universal (public domain dedication)
+
+The recipe files in community/recipes/ are dedicated to the public domain
+under the Creative Commons CC0 1.0 Universal dedication. To the extent
+possible under law, the people who contributed them have waived all copyright
+and related or neighbouring rights to these recipes. Anyone may copy, change,
+share and use them, for any purpose, without asking and without attribution.
+
+The full legal text is at
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+SPDX-License-Identifier: CC0-1.0
+
+This applies to community/recipes/** only. The website, the tools in
+community/tools/ and everything else in this repository are not covered by
+this file.
+
+Credit is still shown voluntarily: "author" names whose method a recipe is,
+and "submittedBy" the person who shared it. Methods credited to named people
+are described in our own words; Sipquel is not affiliated with them.

@@ -1,0 +1,29 @@
+name: Report a recipe
+description: Something is wrong with a recipe in the community library.
+title: "Report: "
+labels: [recipe-report]
+body:
+  - type: input
+    id: recipe_id
+    attributes:
+      label: Recipe id
+      description: The last part of the recipe page's address, for example v60-rao.
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Problem
+      options:
+        - Wrong or unsafe values
+        - Copied or uncredited
+        - Spam or offensive
+        - Duplicate
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What is wrong, and what it should be.

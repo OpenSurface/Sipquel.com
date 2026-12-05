@@ -1,0 +1,58 @@
+name: Recipe validate
+
+# Checks community recipes on every pull request (no path filter, so a
+# required check never waits forever on a pull request that changes no recipe).
+#
+# This run is informative. Because pull_request runs the workflow file from
+# the pull request itself, the decisive check is the "recipe-gate" commit
+# status posted by recipe-gate.yml, whose definition always comes from main.
+# Never pull_request_target: no secrets and a read-only token here.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: pr
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The base commit's tools judge the pull request's files, read as data.
+      - name: Check changed recipes
+        if: github.event_name == 'pull_request'
+        run: |
+          git -C pr worktree add --detach ../base HEAD^1
+          if [ ! -f base/community/tools/validate.mjs ]; then
+            echo "::notice::The base branch has no recipe tools yet (this adds them); nothing to compare against."
+            exit 0
+          fi
+          git -C pr diff --name-only --no-renames -z HEAD^1 HEAD > changed.txt
+          node base/community/tools/validate.mjs --repo pr --base base \
+            --changed-files changed.txt --pr-event "$GITHUB_EVENT_PATH" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the published library builds
+        if: github.event_name == 'pull_request' && hashFiles('base/community/tools/build-index.mjs') != ''
+        run: node base/community/tools/build-index.mjs --root pr --out "$RUNNER_TEMP/community-v1" --strict
+
+      - name: Check every recipe
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: pr
+        run: node community/tools/validate.mjs && node community/tools/build-index.mjs --out "$RUNNER_TEMP/community-v1" --strict
+
+      # Tool changes are maintainer work (CODEOWNERS); only then run their tests.
+      - name: Tool tests
+        if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+        working-directory: pr
+        run: node --test 'community/tools/test/*.test.mjs'

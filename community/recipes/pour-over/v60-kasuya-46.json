@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "v60-kasuya-46",
+  "version": 1,
+  "type": "pour-over",
+  "name": "4:6 method",
+  "author": "Tetsu Kasuya",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "description": "The panel's built-in copy adds the taste and strength tuner.",
+  "brewer": "v60-02",
+  "dose": 20,
+  "water": 300,
+  "temp": 92,
+  "grind": {
+    "um": 950,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "remove",
+    "at": 210
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 60
+    },
+    {
+      "k": "pour",
+      "at": 45,
+      "dur": 10,
+      "to": 120
+    },
+    {
+      "k": "pour",
+      "at": 90,
+      "dur": 10,
+      "to": 180
+    },
+    {
+      "k": "pour",
+      "at": 135,
+      "dur": 10,
+      "to": 240
+    },
+    {
+      "k": "pour",
+      "at": 180,
+      "dur": 10,
+      "to": 300
+    },
+    {
+      "k": "remove",
+      "at": 210,
+      "text": "Remove the dripper now"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "melitta-pulses",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Six pulses",
+  "author": "ProjectBarista",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "melitta-1x4",
+  "dose": 21,
+  "water": 300,
+  "temp": 88,
+  "grind": {
+    "um": 850,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 210,
+    "min": 180,
+    "max": 240
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 50
+    },
+    {
+      "k": "pour",
+      "at": 30,
+      "dur": 10,
+      "to": 100
+    },
+    {
+      "k": "pour",
+      "at": 45,
+      "dur": 10,
+      "to": 150
+    },
+    {
+      "k": "pour",
+      "at": 60,
+      "dur": 10,
+      "to": 200
+    },
+    {
+      "k": "pour",
+      "at": 75,
+      "dur": 10,
+      "to": 250
+    },
+    {
+      "k": "pour",
+      "at": 90,
+      "dur": 10,
+      "to": 300
+    }
+  ]
+}

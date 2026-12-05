@@ -2,20 +2,26 @@ name: Deploy sipquel.com
 
 # Builds the VitePress site in docs/ and publishes it to GitHub Pages.
 # The custom domain comes from docs/public/CNAME (sipquel.com).
+# The community recipe library (community/recipes) is published with it under
+# /community/v1/, and the daily run refreshes its likes without a commit.
 on:
   push:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'community/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/deploy.yml'
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: read
 
 concurrency:
   group: pages
@@ -36,6 +42,17 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Community tool tests
+        run: node --test 'community/tools/test/*.test.mjs'
+
+      # Likes from the rating issues. Never blocks the build: on failure it
+      # keeps the last published ratings, marked stale.
+      - name: Recipe ratings
+        run: node community/tools/ratings.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # docs:build writes docs/public/community/v1/ first (build-index.mjs).
       - name: Build
         run: npm run docs:build
 
@@ -44,10 +61,18 @@ jobs:
       - name: Verify the built site
         run: |
           DIST=docs/.vitepress/dist
-          for f in index.html CNAME og-card.png favicon.svg guide/beta.html screens/home.webp; do
+          for f in index.html CNAME og-card.png favicon.svg guide/beta.html screens/home.webp \
+                   recipes/index.html recipes/v60-rao.html recipes/submit.html \
+                   community/v1/index.json community/v1/ratings.json community/v1/pour-over/1.json \
+                   community/v1/espresso/1.json community/v1/r/v60-rao.json; do
             if [ -s "$DIST/$f" ]; then echo "ok  $f"; else echo "::error::$f missing from the build"; exit 1; fi
           done
           grep -qx 'sipquel.com' "$DIST/CNAME" || { echo "::error::CNAME is not sipquel.com"; exit 1; }
+          # The panel refuses an index over 4 KB or a page over 32 KB.
+          [ "$(wc -c < "$DIST/community/v1/index.json")" -le 4096 ] || { echo "::error::community index.json is over 4 KB"; exit 1; }
+          for p in "$DIST"/community/v1/*/[0-9]*.json "$DIST"/community/v1/*/new-*.json; do
+            [ "$(wc -c < "$p")" -le 32768 ] || { echo "::error::$p is over 32 KB"; exit 1; }
+          done
 
       - uses: actions/configure-pages@v6
 

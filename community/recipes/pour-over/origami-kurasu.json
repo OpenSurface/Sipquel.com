@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "origami-kurasu",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Fast & sweet",
+  "author": "Kurasu Kyoto",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "origami-m",
+  "dose": 15,
+  "water": 270,
+  "temp": 89,
+  "grind": {
+    "um": 600,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "remove",
+    "at": 80
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 40,
+      "text": "Bloom until 0:30"
+    },
+    {
+      "k": "pour",
+      "at": 30,
+      "dur": 30,
+      "to": 170,
+      "text": "Slowly, over 30 s"
+    },
+    {
+      "k": "pour",
+      "at": 60,
+      "dur": 20,
+      "to": 270,
+      "text": "Finish before 1:20"
+    },
+    {
+      "k": "remove",
+      "at": 80,
+      "text": "Lift the dripper off now"
+    }
+  ]
+}

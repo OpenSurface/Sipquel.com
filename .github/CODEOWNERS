@@ -1,0 +1,8 @@
+# Changes to automation, the recipe tools and the schema need a maintainer.
+# Make "Require review from Code Owners" part of the main ruleset.
+# CONFIRM: replace the owner below if the maintainer's GitHub login differs.
+/.github/                @pizza-init
+/community/tools/        @pizza-init
+/community/schema/       @pizza-init
+/package.json            @pizza-init
+/package-lock.json       @pizza-init

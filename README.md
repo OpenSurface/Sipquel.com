@@ -10,6 +10,8 @@ The site is built with [VitePress](https://vitepress.dev) and deployed to GitHub
 npm install
 npm run docs:dev      # http://localhost:5173
 npm run docs:build    # output in docs/.vitepress/dist
+npm run recipes:check # validate every community recipe
+npm run recipes:test  # community tool tests
 ```
 
 ## Where things are
@@ -22,5 +24,8 @@ npm run docs:build    # output in docs/.vitepress/dist
 | `docs/.vitepress/theme/site.ts` | **`BETA_URL`**: the Discord invite every beta button opens |
 | `docs/.vitepress/theme/custom.css` | The Sipquel look (colours, type, layout) |
 | `docs/public/` | Images, logo, favicon, share card, CNAME |
+| `community/` | The community recipe library, its tools and tests ([community/README.md](community/README.md)) |
+| `docs/recipes/` | The recipe gallery (`/recipes/`) and one page per recipe |
+| `CONTRIBUTING-RECIPES.md` | How to share a recipe |
 
 The Sipquel firmware itself lives in a separate, private repository.

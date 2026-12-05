@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sipquel.com/community/v1/recipe.schema.json",
+  "title": "Sipquel community recipe, format v1",
+  "description": "For editors and documentation. The deciding rules, including byte lengths, the panel glyph set, step order, totals and the panel's own limits, are in community/tools/validate.mjs.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/brew"
+    },
+    {
+      "$ref": "#/$defs/espresso"
+    }
+  ],
+  "$defs": {
+    "brew": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "type",
+        "name",
+        "author",
+        "submittedBy",
+        "submittedById",
+        "licence",
+        "added",
+        "brewer",
+        "dose",
+        "water",
+        "temp",
+        "end",
+        "steps"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "minLength": 3,
+          "maxLength": 31,
+          "description": "Equals the file name. Never changes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Raised by exactly 1 on every change."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 47,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "Recipe name (espresso: at most 39 bytes). At most 47 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 39,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "Whose method this is, or \"after <name>\". At most 39 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "submittedBy": {
+          "type": "string",
+          "description": "GitHub login of the person who shared it, or \"Sipquel project\" for project recipes. Written by the tools."
+        },
+        "submittedById": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Numeric GitHub user id (0 for project recipes). Ownership is checked against this, not the login."
+        },
+        "licence": {
+          "const": "CC0-1.0"
+        },
+        "added": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^d{4}-d{2}-d{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "Optional. Shown on the website and in the panel preview. At most 200 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 200,
+          "description": "Optional. Website only."
+        },
+        "type": {
+          "enum": [
+            "pour-over",
+            "immersion"
+          ]
+        },
+        "brewer": {
+          "type": "string",
+          "maxLength": 31,
+          "pattern": "^(v60|chemex|kalita|origami|april|stagg|melitta|aeropress|french|clever)(-[a-z0-9]+)*$",
+          "description": "aeropress, french and clever are immersion; the rest pour-over."
+        },
+        "dose": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 60,
+          "description": "Ground coffee, g."
+        },
+        "water": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1500,
+          "description": "Brew water without bypass, g; more than the dose."
+        },
+        "bypass": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1500,
+          "description": "Water added after brewing, g. Needs exactly one bypass step."
+        },
+        "temp": {
+          "type": "number",
+          "minimum": 70,
+          "maximum": 100,
+          "description": "Water temperature, C."
+        },
+        "grind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "um"
+          ],
+          "properties": {
+            "um": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 2000,
+              "description": "Grind size, microns."
+            },
+            "grinder": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{2,24}$"
+            },
+            "rpm": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 1500
+            },
+            "feedingRpm": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 65
+            }
+          },
+          "dependentRequired": {
+            "rpm": [
+              "grinder"
+            ],
+            "feedingRpm": [
+              "grinder"
+            ]
+          }
+        },
+        "end": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "lift",
+                "lift_or_tap",
+                "remove",
+                "after_last_step"
+              ]
+            },
+            "target": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          "dependentRequired": {
+            "min": [
+              "max"
+            ],
+            "max": [
+              "min"
+            ]
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "k"
+            ],
+            "properties": {
+              "k": {
+                "enum": [
+                  "pour",
+                  "bloom",
+                  "wait",
+                  "swirl",
+                  "stir",
+                  "steep",
+                  "press",
+                  "remove",
+                  "bypass",
+                  "plunger_in",
+                  "cap",
+                  "skim",
+                  "settle",
+                  "flip",
+                  "cool"
+                ]
+              },
+              "bloom": {
+                "const": true,
+                "description": "Only on a pour step."
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535,
+                "description": "Start, seconds. Never earlier than the step above; when absent, the previous step's end."
+              },
+              "dur": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "to": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Scale reading after a pour, g. Required on pour and bloom steps; on a bypass step leave it out or give the bypass grams."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 63,
+                "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+                "description": "What to do. At most 63 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+              },
+              "advance": {
+                "enum": [
+                  "auto",
+                  "on_time",
+                  "on_event",
+                  "manual"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "espresso": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "type",
+        "name",
+        "author",
+        "submittedBy",
+        "submittedById",
+        "licence",
+        "added",
+        "dose",
+        "yield",
+        "seconds"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "minLength": 3,
+          "maxLength": 31,
+          "description": "Equals the file name. Never changes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Raised by exactly 1 on every change."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 39,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "Recipe name. At most 39 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 39,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "Whose method this is, or \"after <name>\". At most 39 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "submittedBy": {
+          "type": "string",
+          "description": "GitHub login of the person who shared it, or \"Sipquel project\" for project recipes. Written by the tools."
+        },
+        "submittedById": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Numeric GitHub user id (0 for project recipes). Ownership is checked against this, not the login."
+        },
+        "licence": {
+          "const": "CC0-1.0"
+        },
+        "added": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^d{4}-d{2}-d{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "Optional. Shown on the website and in the panel preview. At most 200 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 200,
+          "description": "Optional. Website only."
+        },
+        "type": {
+          "const": "espresso"
+        },
+        "dose": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 30,
+          "description": "Ground coffee, g."
+        },
+        "yield": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 200,
+          "description": "Drink weight, g; at least the dose."
+        },
+        "seconds": {
+          "type": "number",
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "minimum": 15,
+              "maximum": 60
+            }
+          ],
+          "description": "Shot time, s; 0 for no time target."
+        },
+        "toleranceSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Allowed time difference, s. Default 2."
+        },
+        "temp": {
+          "type": "number",
+          "minimum": 85,
+          "maximum": 98,
+          "description": "Leave out to use the machine profile's temperature."
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 39,
+          "pattern": "^[^s@`|<>{}\\](?:.*[^s@`|<>{}\\])?$",
+          "description": "A machine profile name. Only a name: panels without it use their current profile. At most 39 UTF-8 bytes (the schema can only count characters; tools/validate.mjs counts bytes). Panel glyphs only; no links, @, backticks, |, <, >, braces or backslashes."
+        },
+        "grind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grinder"
+          ],
+          "minProperties": 2,
+          "properties": {
+            "grinder": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{2,24}$"
+            },
+            "gapUm": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999,
+              "description": "Collar number, set by hand."
+            },
+            "rpm": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 1500
+            },
+            "feedingRpm": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 65
+            }
+          }
+        }
+      }
+    }
+  }
+}

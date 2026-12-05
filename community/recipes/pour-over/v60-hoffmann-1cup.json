@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "v60-hoffmann-1cup",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Better 1-Cup",
+  "author": "James Hoffmann",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "v60-02-plastic",
+  "dose": 15,
+  "water": 250,
+  "temp": 100,
+  "grind": {
+    "um": 650,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 180,
+    "min": 165,
+    "max": 210
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 50,
+      "text": "Bloom – wet everything"
+    },
+    {
+      "k": "swirl",
+      "at": 10,
+      "dur": 5,
+      "text": "Swirl gently"
+    },
+    {
+      "k": "pour",
+      "at": 45,
+      "dur": 15,
+      "to": 100,
+      "text": "Gentle spirals, centre out"
+    },
+    {
+      "k": "pour",
+      "at": 70,
+      "dur": 10,
+      "to": 150
+    },
+    {
+      "k": "pour",
+      "at": 90,
+      "dur": 10,
+      "to": 200
+    },
+    {
+      "k": "pour",
+      "at": 110,
+      "dur": 10,
+      "to": 250,
+      "text": "Last pour"
+    },
+    {
+      "k": "swirl",
+      "at": 120,
+      "dur": 5,
+      "text": "Swirl once to flatten the bed"
+    }
+  ]
+}

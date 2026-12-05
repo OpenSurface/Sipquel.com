@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "frenchpress-hoffmann",
+  "version": 1,
+  "type": "immersion",
+  "name": "Ultimate French Press",
+  "author": "James Hoffmann",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "french-press",
+  "dose": 30,
+  "water": 500,
+  "temp": 100,
+  "grind": {
+    "um": 850,
+    "grinder": "motto80",
+    "rpm": 900
+  },
+  "end": {
+    "mode": "lift",
+    "target": 540
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "at": 0,
+      "dur": 30,
+      "to": 500
+    },
+    {
+      "k": "steep",
+      "at": 30,
+      "dur": 210
+    },
+    {
+      "k": "stir",
+      "at": 240,
+      "dur": 10,
+      "text": "Break the crust"
+    },
+    {
+      "k": "skim",
+      "at": 250,
+      "dur": 30,
+      "text": "Spoon off the foam"
+    },
+    {
+      "k": "steep",
+      "at": 280,
+      "dur": 260,
+      "text": "Let it settle – longer is clearer"
+    },
+    {
+      "k": "plunger_in",
+      "at": 540,
+      "dur": 10,
+      "text": "Mesh to the surface, don't plunge"
+    }
+  ]
+}

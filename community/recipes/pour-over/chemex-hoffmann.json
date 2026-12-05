@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "chemex-hoffmann",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Chemex",
+  "author": "James Hoffmann",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "chemex-6",
+  "dose": 30,
+  "water": 500,
+  "temp": 100,
+  "grind": {
+    "um": 900,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 240,
+    "min": 210,
+    "max": 270
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 80
+    },
+    {
+      "k": "pour",
+      "at": 45,
+      "dur": 30,
+      "to": 300
+    },
+    {
+      "k": "pour",
+      "at": 75,
+      "dur": 30,
+      "to": 500
+    },
+    {
+      "k": "stir",
+      "at": 105,
+      "dur": 5
+    },
+    {
+      "k": "swirl",
+      "at": 120,
+      "dur": 3,
+      "text": "A brief shake"
+    }
+  ]
+}

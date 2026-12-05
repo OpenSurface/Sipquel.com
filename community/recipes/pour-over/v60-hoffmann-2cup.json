@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "v60-hoffmann-2cup",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Ultimate V60",
+  "author": "James Hoffmann",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "v60-02-plastic",
+  "dose": 30,
+  "water": 500,
+  "temp": 100,
+  "grind": {
+    "um": 700,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 210,
+    "min": 195,
+    "max": 225
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 60,
+      "text": "Make a well, bloom with 2× the dose"
+    },
+    {
+      "k": "swirl",
+      "at": 10,
+      "dur": 5,
+      "text": "Swirl until evenly wet"
+    },
+    {
+      "k": "pour",
+      "at": 45,
+      "dur": 30,
+      "to": 300,
+      "text": "Spirals to 300 g"
+    },
+    {
+      "k": "pour",
+      "at": 75,
+      "dur": 30,
+      "to": 500,
+      "text": "Slower, keep it full"
+    },
+    {
+      "k": "stir",
+      "at": 105,
+      "dur": 5,
+      "text": "One stir each way"
+    },
+    {
+      "k": "swirl",
+      "at": 110,
+      "dur": 5,
+      "text": "Let the bed settle flat"
+    }
+  ]
+}

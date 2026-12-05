@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Community recipes on sipquel.com
+    url: https://sipquel.com/recipes/
+    about: Browse, download and like recipes shared by Sipquel owners.
+  - name: How recipe sharing works
+    url: https://github.com/OpenSurface/Sipquel.com/blob/main/CONTRIBUTING-RECIPES.md
+    about: The rules, the format and what happens after you submit.

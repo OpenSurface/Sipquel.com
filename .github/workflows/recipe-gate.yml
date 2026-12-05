@@ -1,0 +1,79 @@
+name: Recipe gate
+
+# The decisive community-recipe check. It posts the commit status
+# "recipe-gate" on a pull request's head commit; require that status on main.
+#
+# workflow_run always runs this file and the tools from the default branch,
+# so a pull request cannot weaken the check by editing a workflow. The pull
+# request's files are checked out as data only: nothing from them is run,
+# installed or sourced, and symbolic links are refused by the validator.
+on:
+  workflow_run:
+    workflows: [Recipe validate]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  gate:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: base
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - id: pr
+        name: Find the pull request
+        run: node base/community/tools/gate.mjs prepare --event "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/gate"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # head_repo and head_sha were checked against strict patterns by gate.mjs.
+      - if: steps.pr.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ steps.pr.outputs.head_repo }}
+          ref: ${{ steps.pr.outputs.head_sha }}
+          path: pr
+          persist-credentials: false
+
+      - id: check
+        if: steps.pr.outputs.run == 'true'
+        name: Check the pull request's recipes
+        run: |
+          set +e
+          node base/community/tools/validate.mjs --repo pr --base base \
+            --changed-files "$RUNNER_TEMP/gate/changed.txt" --pr-json "$RUNNER_TEMP/gate/pr.json" --summary "$GITHUB_STEP_SUMMARY"
+          code=$?
+          if [ "$code" = 0 ]; then
+            node base/community/tools/build-index.mjs --root pr --out "$RUNNER_TEMP/community-v1" --strict || code=1
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - if: steps.pr.outputs.run == 'true'
+        name: Post the recipe-gate status
+        run: node base/community/tools/gate.mjs status --sha "$HEAD_SHA" --code "$CODE" --url "$RUN_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          CODE: ${{ steps.check.outputs.code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - if: failure() && steps.pr.outputs.run == 'true'
+        name: Report that the gate could not finish
+        run: node base/community/tools/gate.mjs status --sha "$HEAD_SHA" --code error --url "$RUN_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

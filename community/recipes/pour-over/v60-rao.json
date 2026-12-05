@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "v60-rao",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Two pours + Rao spin",
+  "author": "Scott Rao",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "v60-02-plastic",
+  "dose": 20,
+  "water": 330,
+  "temp": 97,
+  "grind": {
+    "um": 650,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 255,
+    "min": 240,
+    "max": 270
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 10,
+      "to": 60,
+      "text": "Bloom into a nest"
+    },
+    {
+      "k": "swirl",
+      "at": 10,
+      "dur": 5,
+      "text": "Spin hard, no dry clumps"
+    },
+    {
+      "k": "pour",
+      "at": 40,
+      "dur": 25,
+      "to": 200
+    },
+    {
+      "k": "swirl",
+      "at": 65,
+      "dur": 1,
+      "text": "One short spin"
+    },
+    {
+      "k": "pour",
+      "at": 105,
+      "dur": 25,
+      "to": 330,
+      "text": "When ~70 % has drained"
+    },
+    {
+      "k": "swirl",
+      "at": 130,
+      "dur": 2,
+      "text": "Flatten the bed"
+    }
+  ]
+}

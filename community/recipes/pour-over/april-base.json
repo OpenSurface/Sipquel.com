@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "april-base",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Base recipe",
+  "author": "April Coffee Roasters",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "april",
+  "dose": 12,
+  "water": 200,
+  "temp": 92,
+  "grind": {
+    "um": 950,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 160,
+    "min": 140,
+    "max": 180
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "at": 0,
+      "dur": 12,
+      "to": 100,
+      "text": "40 g in circles, then 60 g centre"
+    },
+    {
+      "k": "pour",
+      "at": 35,
+      "dur": 12,
+      "to": 200,
+      "text": "Same again"
+    }
+  ]
+}

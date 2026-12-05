@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "aeropress-wac-2019",
+  "version": 1,
+  "type": "immersion",
+  "name": "WAC 2019 champion",
+  "author": "Wendelien van Bunnik",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "aeropress",
+  "dose": 30,
+  "water": 100,
+  "bypass": 120,
+  "temp": 92,
+  "grind": {
+    "um": 900,
+    "grinder": "motto80",
+    "rpm": 900
+  },
+  "end": {
+    "mode": "after_last_step"
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "at": 0,
+      "dur": 10,
+      "to": 100
+    },
+    {
+      "k": "stir",
+      "at": 10,
+      "dur": 10,
+      "text": "Stir firmly, 20 times"
+    },
+    {
+      "k": "cap",
+      "at": 20,
+      "dur": 15,
+      "text": "Rinsed filter on, cap it"
+    },
+    {
+      "k": "flip",
+      "at": 40,
+      "dur": 5,
+      "text": "Flip onto the server"
+    },
+    {
+      "k": "press",
+      "at": 45,
+      "dur": 25,
+      "text": "Press out all the coffee"
+    },
+    {
+      "k": "bypass",
+      "to": 120,
+      "text": "Server on the scale, add 120 g"
+    },
+    {
+      "k": "cool",
+      "text": "Pour between cups to ~60 °C"
+    }
+  ]
+}

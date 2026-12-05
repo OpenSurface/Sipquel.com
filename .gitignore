@@ -1,3 +1,5 @@
 node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+# Generated at build time by community/tools/build-index.mjs and ratings.mjs
+docs/public/community/

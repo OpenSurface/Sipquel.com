@@ -1,0 +1,139 @@
+name: Submit a recipe
+description: Share an espresso, pour-over or immersion recipe with every Sipquel owner. No git needed.
+title: "Recipe: "
+labels: [recipe-submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing. A bot checks your recipe within a minute and either opens a pull request for review or comments with what to change. Edit this issue to fix anything; the check runs again by itself.
+
+        Either paste a recipe in the **Recipe JSON** box (from the website's "Suggest an edit" button or the [format guide](https://github.com/OpenSurface/Sipquel.com/blob/main/CONTRIBUTING-RECIPES.md)), or fill in the fields below it. When the JSON box is filled in, the other recipe fields are ignored.
+
+        Text may use letters with accents, digits and ordinary punctuation. It may not contain links, web addresses, @ signs or advertising.
+  - type: textarea
+    id: recipe_json
+    attributes:
+      label: Recipe JSON (optional)
+      description: One recipe in the community format v1. Leave out version, submittedBy, submittedById and added; the bot fills them in.
+      render: json
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Espresso
+        - Pour-over
+        - Immersion
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: Up to 47 characters (39 for espresso). For example "Two pours + Rao spin".
+  - type: input
+    id: author
+    attributes:
+      label: Author
+      description: Whose method this is. Your own name, or "after <name>" when you adapted someone's method. Up to 39 characters.
+  - type: dropdown
+    id: brewer
+    attributes:
+      label: Brewer
+      options:
+        - Not a brewer (espresso)
+        - V60
+        - Chemex
+        - Kalita Wave
+        - Origami
+        - April
+        - Stagg [X/XF]
+        - Melitta
+        - AeroPress
+        - French press
+        - Clever
+  - type: input
+    id: dose_g
+    attributes:
+      label: Dose (g)
+      description: Ground coffee, 5 to 60 g (5 to 30 g for espresso).
+      placeholder: "18"
+  - type: input
+    id: water_or_yield_g
+    attributes:
+      label: Water or espresso yield (g)
+      description: Brew water in grams, without any bypass water. For espresso, the drink's weight.
+      placeholder: "36"
+  - type: input
+    id: temp_c
+    attributes:
+      label: Water temperature (°C)
+      description: 70 to 100 °C. For espresso 85 to 98 °C, or leave it empty to use the machine profile's own temperature.
+      placeholder: "94"
+  - type: input
+    id: time_s
+    attributes:
+      label: Target time (s)
+      description: Total brew time in seconds, for example 210 for 3:30. For espresso, the shot time (15 to 60 s).
+      placeholder: "210"
+  - type: dropdown
+    id: finish
+    attributes:
+      label: Finish
+      description: How a brew ends (not used for espresso).
+      options:
+        - Lift or tap the brewer when it drains
+        - Remove the dripper at the target time
+        - Lift (immersion brewers)
+        - When the last step ends
+  - type: input
+    id: grind_um
+    attributes:
+      label: Grind
+      description: For brewers, the grind size in microns (100 to 2000). For espresso on a Motto80, the collar number.
+      placeholder: "650"
+  - type: dropdown
+    id: grinder
+    attributes:
+      label: Grinder
+      description: Grinder speeds are only used by panels with the same grinder.
+      options:
+        - Any grinder
+        - Motto80
+  - type: input
+    id: grinder_rpm
+    attributes:
+      label: Grinder speed (rpm)
+      description: Optional, 500 to 1500. Needs a grinder above.
+  - type: input
+    id: profile
+    attributes:
+      label: Machine profile (espresso)
+      description: Optional. The name of the machine profile the shot uses. Panels without a profile of that name use their current one.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: |
+        Brewers only. One step per line: `<m:ss> <kind> [to <grams> g] [for <seconds> s] [: what to do]`. "to" is the scale reading after the pour.
+        Kinds: pour, bloom, wait, swirl, stir, steep, press, remove, bypass, plunger_in, cap, skim, settle, flip, cool.
+      placeholder: |
+        0:00 bloom to 50 g for 10 s: Wet everything
+        0:45 pour to 150 g for 15 s: Gentle spirals
+        1:10 pour to 250 g for 10 s
+        1:20 swirl for 5 s: Flatten the bed
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Optional, up to 200 characters. What it tastes like and which coffees suit it.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Licence and rules
+      options:
+        - label: I release this recipe under CC0 1.0 (public domain).
+          required: true
+        - label: I wrote it, or I describe a public method in my own words and credit it in Author.
+          required: true
+        - label: There is no advertising, contact details or links in the text.
+          required: true

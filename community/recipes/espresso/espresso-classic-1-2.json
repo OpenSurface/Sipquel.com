@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "espresso-classic-1-2",
+  "version": 1,
+  "type": "espresso",
+  "name": "Classic 1:2",
+  "author": "Sipquel",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "description": "A starting point for most espresso roasts: 18 g in, 36 g out in about 28 seconds. Grind finer if it runs fast, coarser if it runs slow.",
+  "dose": 18,
+  "yield": 36,
+  "temp": 93,
+  "seconds": 28,
+  "toleranceSeconds": 2
+}

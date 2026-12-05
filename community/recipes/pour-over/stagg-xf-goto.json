@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "stagg-xf-goto",
+  "version": 1,
+  "type": "pour-over",
+  "name": "Go-To",
+  "author": "Fellow",
+  "submittedBy": "Sipquel project",
+  "submittedById": 0,
+  "licence": "CC0-1.0",
+  "added": "2026-12-05",
+  "brewer": "stagg-xf",
+  "dose": 20,
+  "water": 320,
+  "temp": 96,
+  "grind": {
+    "um": 850,
+    "grinder": "motto80",
+    "rpm": 1000
+  },
+  "end": {
+    "mode": "lift_or_tap",
+    "target": 150,
+    "min": 135,
+    "max": 180
+  },
+  "steps": [
+    {
+      "k": "pour",
+      "bloom": true,
+      "at": 0,
+      "dur": 8,
+      "to": 40,
+      "text": "Bloom until 0:40"
+    },
+    {
+      "k": "pour",
+      "at": 40,
+      "dur": 65,
+      "to": 320,
+      "text": "One slow pour in circles"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+name: Recipe intake
+
+# Turns a "Submit a recipe" issue into a pull request, or comments with what
+# to change. Two jobs: the issue text is parsed with a read-only token; the
+# write job never parses it, re-validates the resulting recipe and checks
+# ownership against main before committing.
+#
+# The issue body is read from the event file by the tools. It is never put
+# into a run step with ${{ }}, and only main's tools run here.
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+
+permissions: {}
+
+jobs:
+  parse:
+    if: >-
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'recipe-submission') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'recipe-refresh')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: recipe-intake-parse-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      action: ${{ steps.parse.outputs.action }}
+      result: ${{ steps.parse.outputs.result }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - id: parse
+        run: node community/tools/intake.mjs parse --event "$GITHUB_EVENT_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  write:
+    needs: parse
+    if: needs.parse.outputs.action == 'apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: recipe-intake-write-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: node community/tools/intake.mjs apply --event "$GITHUB_EVENT_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTAKE_RESULT: ${{ needs.parse.outputs.result }}

@@ -42,6 +42,7 @@ export default defineConfig({
     nav: [
       { text: 'Features', link: '/#features' },
       { text: 'Devices', link: '/guide/devices' },
+      { text: 'Recipes', link: '/recipes/', activeMatch: '^/recipes/' },
       { text: 'How it works', link: '/guide/how-it-works' },
       { text: 'FAQ', link: '/guide/faq' },
       { text: 'Join the beta', link: betaLink(), target: '_blank', rel: 'noopener' },
