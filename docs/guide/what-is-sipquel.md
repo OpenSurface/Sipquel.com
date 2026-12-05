@@ -2,7 +2,7 @@
 
 <p class="lead">Sipquel is a 7-inch touchscreen for your coffee bench. It sits next to the grinder, connects to the gear you already own, and gets you from bag to cup without thinking.</p>
 
-<Panel src="/screens/home.webp" alt="Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out, the last shot and 142 g of beans left." caption="Home: what is on the bench, the next thing to do, and how the last brew went." />
+<Panel src="/screens/home.webp" alt="Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out, the scale, grinder and machine connected, the last shot rated five stars and 142 g of beans left." caption="Home: what is on the bench, the next thing to do, and how the last brew went. Captured from the next release." />
 
 ## At a glance, the panel shows
 

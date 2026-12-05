@@ -33,7 +33,7 @@ export default defineConfig({
     ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'The Sipquel 7-inch panel on Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out, and Start brew.' }],
+    ['meta', { property: 'og:image:alt', content: 'The Sipquel 7-inch panel on Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the scale, grinder and machine connected, and Start brew.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: 'Sipquel - from bag to cup without thinking' }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
@@ -81,6 +81,12 @@ export default defineConfig({
       { icon: 'github', link: 'https://github.com/OpenSurface', ariaLabel: 'OpenSurface on GitHub' },
     ],
     search: { provider: 'local' },
+    notFound: {
+      title: 'This page is not on the bench',
+      quote: 'The link may be old, or the page moved when the site was rebuilt. Everything is still here from Home.',
+      linkText: 'Back to Home',
+      linkLabel: 'Go to the Sipquel home page',
+    },
     outline: { level: [2, 3] },
 
     footer: {

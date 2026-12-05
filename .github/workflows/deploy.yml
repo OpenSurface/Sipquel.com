@@ -39,15 +39,33 @@ jobs:
       - name: Build
         run: npm run docs:build
 
-      # Fail loudly instead of publishing a site without its home page,
-      # its custom domain or its share card.
+      # Fail loudly instead of publishing a site without its home page, its
+      # custom domain, its share card, the installer page or the live OTA
+      # manifest every panel polls (Settings > Updates).
       - name: Verify the built site
         run: |
           DIST=docs/.vitepress/dist
-          for f in index.html CNAME og-card.png favicon.svg guide/beta.html screens/home.webp; do
+          for f in index.html install.html CNAME og-card.png favicon.svg guide/beta.html screens/home.webp firmware/p4_7inch/manifest.json; do
             if [ -s "$DIST/$f" ]; then echo "ok  $f"; else echo "::error::$f missing from the build"; exit 1; fi
           done
           grep -qx 'sipquel.com' "$DIST/CNAME" || { echo "::error::CNAME is not sipquel.com"; exit 1; }
+          OTA="$DIST/firmware/p4_7inch/manifest.json"
+          jq -e '.version and .url and .sha256' "$OTA" > /dev/null || { echo "::error::the OTA manifest does not parse or lacks version/url/sha256"; exit 1; }
+          BIN="$DIST/firmware/p4_7inch/$(jq -r '.url | split("/") | last' "$OTA")"
+          [ -s "$BIN" ] || { echo "::error::the OTA manifest names a missing image: $BIN"; exit 1; }
+          # The web installer folder is written by the release step. When it
+          # is present it must be the blank-panel layout the page expects.
+          WEB="$DIST/firmware/p4_7inch/web/manifest.json"
+          if [ -e "$WEB" ]; then
+            LAYOUT='.new_install_prompt_erase == false and (.builds | length) == 1 and .builds[0].chipFamily == "ESP32-P4" and ([.builds[0].parts[].offset] == [8192, 32768, 57344, 65536, 13172736])'
+            jq -e "$LAYOUT" "$WEB" > /dev/null || { echo "::error::web/manifest.json is not the expected new-panel installer layout"; exit 1; }
+            for p in $(jq -r '.builds[0].parts[].path' "$WEB"); do
+              [ -s "$DIST/firmware/p4_7inch/web/$p" ] || { echo "::error::installer part $p is missing"; exit 1; }
+            done
+            echo "ok  firmware/p4_7inch/web/manifest.json"
+          else
+            echo "note: no web installer files yet; /install says they come with the next release"
+          fi
 
       - uses: actions/configure-pages@v6
 

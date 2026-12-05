@@ -150,6 +150,7 @@ body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; 
 .VPDocFooter .pager-link { background: var(--sq-surface); border: 1px solid var(--sq-line) !important; border-radius: 14px !important; }
 .VPDocFooter .pager-link:hover { border-color: var(--sq-ink-4) !important; }
 .VPDocFooter .pager-link .title { color: var(--sq-ink) !important; }
+.VPLastUpdated time { margin-left: .3em; } /* VitePress 2 alpha drops the space after "Last updated:" */
 .VPFooter { background: var(--sq-bg) !important; border-top: 1px solid var(--sq-line) !important; }
 .VPFooter .message { color: var(--sq-ink-2); font-weight: 500; }
 .VPLocalNav { border-bottom: 1px solid var(--sq-line) !important; }

@@ -11,15 +11,15 @@ next: false
 
 <p class="lead">Put Sipquel on a new 7-inch panel straight from your browser. It takes about five minutes and needs nothing else installed on your computer.</p>
 
-::: tip Already brewing with Sipquel?
-**Don't use this page.** Update over the air from **Settings → Updates** on the panel instead. An update replaces only the app, keeps your journal, coffees, recipes and settings, and keeps the previous version for rollback. The installer below is for a **new panel**.
+::: warning Already brewing with Sipquel? Don't use this page.
+Update over the air from **Settings → Updates** on the panel instead. An update replaces only the app, keeps your journal, coffees, recipes and settings, and keeps the previous version for rollback. The installer below is for a **new panel**.
+:::
+
+::: danger Installing erases everything on the panel
+The installer first erases the whole chip, then writes a complete new image: the start-up code, the partition table, empty settings and an empty storage area. Wi-Fi, settings, the journal, coffees and recipes on that panel are **gone** afterwards. Never run it on a panel you have been brewing with. Coffee data kept on an SD card stays on the card, but the panel will not use it until you choose the card again in **Settings → Storage**.
 :::
 
 <Installer />
-
-::: danger Installing replaces everything on the panel
-The installer writes a complete new image: the start-up code, the partition table, empty settings and an empty storage area. Wi-Fi, settings, the journal, coffees and recipes on that panel are **gone** afterwards. Never run it on a panel you have been brewing with. Coffee data kept on an SD card stays on the card, but the panel will not use it until you choose the card again in **Settings → Storage**.
-:::
 
 ## What you need
 
@@ -37,8 +37,8 @@ The JC1060P470C has more than one USB-C port, and their labels differ between ba
 1. **Connect** the panel to the computer with the data cable. The screen may stay dark; that is fine.
 2. **Tick the box** above to confirm the panel is new, then press **Connect and install**.
 3. **Choose the panel** in the browser's list. It appears as *USB JTAG/serial debug unit*, *USB Single Serial* or similar.
-4. **Install Sipquel.** When the installer asks *Erase device?*, leave the box **unticked** and continue. The install already writes fresh, empty storage.
-5. **Wait** while it writes and checks the image, about 6.4 MB plus 3.4 MB of storage. Keep the cable plugged in and the tab open.
+4. **Install Sipquel.** Confirm in the installer's own dialog. It does not ask about erasing: it always erases the whole panel first, because a new install starts from an empty chip.
+5. **Wait** while it erases the panel, then writes and checks Sipquel (about 5 MB) and an empty 3.4 MB storage area. This takes a few minutes. Keep the cable plugged in and the tab open.
 6. **Done.** The panel restarts into Sipquel on its own.
 
 If the installer cannot connect, hold the panel's **BOOT** button, press and release **RESET**, then release BOOT and try again. This starts the chip in download mode.
@@ -50,9 +50,9 @@ The panel shows the Sipquel logo and checks its parts. Because storage is empty,
 1. **Panel:** confirm the screen looks right.
 2. **Wi-Fi and time zone:** join your network and pick your zone, so the clock, roast dates and journal days are right.
 3. **Devices:** pair your scale and grinder and connect your machine. Each one can be skipped and added later in **Devices**.
-4. **How you brew:** espresso, pour-over or both. Then your bench is ready.
+4. **How you brew:** espresso, pour-over, or choose on Home each time. Then your bench is ready.
 
-<Panel src="/screens/home.webp" alt="Home after setup: the coffee on the bench, the house espresso recipe and Start brew." caption="Home, once a coffee and a recipe are on the bench." />
+<Panel src="/screens/home.webp" alt="Home after setup: the coffee on the bench, the house espresso recipe, the connected devices and Start brew." caption="Home, once a coffee, a recipe and your devices are on the bench. Captured from the next release." />
 
 ## After that: updates over the air
 
