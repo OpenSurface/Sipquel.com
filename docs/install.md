@@ -62,6 +62,6 @@ You never need this page again for that panel. When a new version is out, **Sett
 
 - **No device in the list:** use another data cable or the other USB-C port, and close any other program that uses the port, such as a serial monitor or the Arduino IDE.
 - **It stops part-way:** nothing on a new panel is lost. Start again from step 1.
-- **The panel stays dark after the install:** press **RESET** once. If it is still dark, ask in the [beta on Discord](https://discord.gg/mCAuV6bRP) with a photo of the board.
+- **The panel stays dark after the install:** press **RESET** once. If it is still dark, ask in the [beta on Discord](https://discord.gg/UugAvUumBP) with a photo of the board.
 
 The browser installer is new. Report how it went in the beta, even when it worked.

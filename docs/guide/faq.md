@@ -6,8 +6,8 @@ import { INSTALLER } from '../.vitepress/theme/site'
 
 ## How do I get it?
 
-<p v-if="INSTALLER">Get a <a href="/guide/hardware#where-to-buy">GUITION JC1060P470C panel</a>, install Sipquel on it from the browser with the <a href="/install">web installer</a>, and <a href="https://discord.gg/mCAuV6bRP" target="_blank" rel="noopener">join the Sipquel Discord</a> for help and release notes.</p>
-<p v-else>Get a <a href="/guide/hardware#where-to-buy">GUITION JC1060P470C panel</a>. A new panel installs from the browser once the <a href="/install">web installer</a> is published with the next release; <a href="https://discord.gg/mCAuV6bRP" target="_blank" rel="noopener">join the Sipquel Discord</a> to get it first, and for help and release notes.</p>
+<p v-if="INSTALLER">Get a <a href="/guide/hardware#where-to-buy">GUITION JC1060P470C panel</a>, install Sipquel on it from the browser with the <a href="/install">web installer</a>, and <a href="https://discord.gg/UugAvUumBP" target="_blank" rel="noopener">join the Sipquel Discord</a> for help and release notes.</p>
+<p v-else>Get a <a href="/guide/hardware#where-to-buy">GUITION JC1060P470C panel</a>. A new panel installs from the browser once the <a href="/install">web installer</a> is published with the next release; <a href="https://discord.gg/UugAvUumBP" target="_blank" rel="noopener">join the Sipquel Discord</a> to get it first, and for help and release notes.</p>
 
 ## I already run Sipquel. How do I update?
 
