@@ -15,7 +15,7 @@ body:
     id: recipe_json
     attributes:
       label: Recipe JSON (optional)
-      description: One recipe in the community format v1. Leave out version, submittedBy, submittedById and added; the bot fills them in.
+      description: One recipe in the community format v1. For a new recipe, leave out version, submittedBy, submittedById and added; the bot fills them in and renames the id if it is taken. An edit from a recipe page's "Suggest an edit" button keeps its version and submittedById; leave them as they are.
       render: json
   - type: dropdown
     id: type

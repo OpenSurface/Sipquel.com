@@ -68,3 +68,8 @@ test('the intake parses with a read-only token and writes in a separate job', ()
   assert.match(write, /intake\.mjs apply/)
   assert.ok(!/intake\.mjs parse/.test(write))
 })
+
+test('recipe-validate re-runs when a pull request description is edited (the CC0 box)', () => {
+  const yml = files.find(([f]) => f === 'recipe-validate.yml')[1]
+  assert.match(yml, /pull_request:\n\s+types: \[opened, synchronize, reopened, edited\]/)
+})

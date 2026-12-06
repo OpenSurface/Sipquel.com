@@ -237,10 +237,14 @@ export function parseStrictJson(text, { maxDepth = 6, maxLength = 65536 } = {}) 
 
 // Plain objects with the canonical key order, for writing files.
 export function canonicalize(r) {
+  // defineProperty, not assignment: a "__proto__" key from parsed input must
+  // stay an ordinary own key (which checkRecipe then refuses) instead of
+  // replacing the new object's prototype.
+  const put = (out, k, v) => Object.defineProperty(out, k, { value: v, enumerable: true, writable: true, configurable: true })
   const order = (o, keys) => {
     const out = {}
-    for (const k of keys) if (own(o, k)) out[k] = o[k]
-    for (const k of Object.keys(o)) if (!own(out, k)) out[k] = o[k]
+    for (const k of keys) if (own(o, k)) put(out, k, o[k])
+    for (const k of Object.keys(o)) if (!own(out, k)) put(out, k, o[k])
     return out
   }
   const out = order(r, KEY_ORDER)

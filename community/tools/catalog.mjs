@@ -52,10 +52,11 @@ export function readRatings(file) {
 const byLiked = (a, b) => b.likes - a.likes || (b.added < a.added ? -1 : b.added > a.added ? 1 : 0) || (a.id < b.id ? -1 : 1)
 const byNewest = (a, b) => (b.added < a.added ? -1 : b.added > a.added ? 1 : 0) || (a.id < b.id ? -1 : 1)
 
-/** Attach likes and issue numbers and sort. */
+/** Attach likes and issue numbers and sort. A rating counts only for the same owner. */
 export function rank(items, ratings) {
   return items.map(i => {
-    const r = ratings.items[i.recipe.id]
+    const hit = Object.prototype.hasOwnProperty.call(ratings.items, i.recipe.id) ? ratings.items[i.recipe.id] : null
+    const r = hit && hit.owner === i.recipe.submittedById ? hit : null
     const likes = r && Number.isInteger(r.likes) && r.likes >= 0 ? r.likes : 0
     const issue = r && Number.isInteger(r.issue) && r.issue > 0 ? r.issue : null
     return { id: i.recipe.id, category: i.category, likes, issue, added: i.recipe.added, recipe: i.recipe }

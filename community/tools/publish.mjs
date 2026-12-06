@@ -4,14 +4,16 @@
 // closed one rather than starting a second (likes would split), refreshes the
 // title and body when a recipe changes, and closes the issue of a removed
 // recipe. Contributors cannot edit a bot's issue, so they cannot move its
-// marker. Pass --dry-run to print the plan only.
+// marker. The marker names the recipe's id and its owner's numeric GitHub
+// id, so a reused id never inherits a removed recipe's issue or likes.
+// Pass --dry-run to print the plan only.
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadRecipes } from './catalog.mjs'
 import { code, github, sleep } from './github.mjs'
 import { brewerLabel, CATEGORY_LABELS, SITE_URL } from './labels.mjs'
 import { parseArgs } from './validate.mjs'
-import { MARKER_RE } from './ratings.mjs'
+import { markerFor, parseMarker } from './ratings.mjs'
 
 const BOT = 'github-actions[bot]'
 
@@ -22,7 +24,7 @@ export function ratingTitle(r) {
 export function ratingBody(r) {
   const what = r.type === 'espresso' ? `Espresso, ${r.dose} g → ${r.yield} g` : `${CATEGORY_LABELS[r.type]}, ${brewerLabel(r.brewer)}, ${r.dose} g → ${r.water + (r.bypass || 0)} g`
   return [
-    `<!-- sipquel-recipe:${r.id} -->`,
+    markerFor(r),
     `**${code(r.name)}** by ${code(r.author)}`,
     '',
     `${what}. Version ${r.version}.`,
@@ -41,23 +43,27 @@ export function ratingBody(r) {
  * @returns {Array<object>} operations
  */
 export function planRatingIssues(items, issues) {
-  const byId = new Map()
+  // Keyed by id AND owner: a new recipe that reuses a removed recipe's id gets
+  // a fresh issue instead of reopening the old one and inheriting its likes.
+  const key = (id, owner) => `${id}#${owner === null || owner === undefined ? '' : owner}`
+  const byKey = new Map()
   for (const i of [...issues].sort((a, b) => a.number - b.number)) {
     if (i.pull_request || !i.user || i.user.login !== BOT || i.user.type !== 'Bot') continue
-    const m = MARKER_RE.exec(typeof i.body === 'string' ? i.body : '')
-    if (m && !byId.has(m[1])) byId.set(m[1], i)
+    const m = parseMarker(i.body)
+    if (m && !byKey.has(key(m.id, m.owner))) byKey.set(key(m.id, m.owner), { id: m.id, issue: i })
   }
   const ops = []
   const live = new Set()
   for (const { recipe: r } of items) {
-    live.add(r.id)
-    const issue = byId.get(r.id)
+    live.add(key(r.id, r.submittedById))
+    const hit = byKey.get(key(r.id, r.submittedById))
+    const issue = hit && hit.issue
     const title = ratingTitle(r), body = ratingBody(r)
     if (!issue) { ops.push({ op: 'create', id: r.id, title, body }); continue }
     if (issue.state === 'closed') ops.push({ op: 'reopen', id: r.id, number: issue.number })
     if (issue.title !== title || issue.body !== body) ops.push({ op: 'update', id: r.id, number: issue.number, title, body })
   }
-  for (const [id, issue] of byId) if (!live.has(id) && issue.state === 'open') ops.push({ op: 'close', id, number: issue.number })
+  for (const [k, { id, issue }] of byKey) if (!live.has(k) && issue.state === 'open') ops.push({ op: 'close', id, number: issue.number })
   return ops
 }
 

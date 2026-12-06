@@ -25,7 +25,9 @@ const steps = computed(() => {
 const sharedBy = computed(() => (r.value && r.value.submittedById === 0 ? null : r.value && r.value.submittedBy))
 const editUrl = computed(() => {
   if (!r.value) return ''
-  const { version, submittedBy, submittedById, added, ...rest } = r.value
+  // version and submittedById stay: together they tell the intake this is an
+  // edit of the published recipe, not a new recipe that happens to share its id.
+  const { submittedBy, added, ...rest } = r.value
   return submitUrl({ recipe: rest })
 })
 const grindText = computed(() => {

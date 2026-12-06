@@ -17,10 +17,17 @@ never overwritten.
    issue and it checks again. When everything is right it opens a pull
    request for review and links it in your issue.
 2. **Suggest an edit.** Every recipe page on sipquel.com has a *Suggest an edit*
-   button that opens the form with the current recipe filled in. If you shared
-   the recipe, your edit becomes the next version. If someone else did, it
-   becomes a suggested edit for a maintainer to review; the original credit
-   stays.
+   button that opens the form with the current recipe filled in, including
+   its `version` and `submittedById`. Those two values are what mark an edit:
+   keep them as they are. If you shared the recipe, your edit becomes the
+   next version. If someone else did, it becomes a suggested edit for a
+   maintainer to review; the original credit stays. If the recipe changed
+   since you opened the page, the bot asks you to start again from the page.
+
+   Pasted JSON without those two values (for example from the panel's
+   *Share* code) is always a **new** recipe. When its `id` is already taken,
+   the bot gives it a numbered id such as `v60-daily-2` and tells you; it never
+   replaces someone else's recipe.
 3. **A pull request.** Add `community/recipes/<type>/<id>.json` yourself (see
    the format below), and tick the licence box in the pull request description.
 
@@ -157,7 +164,10 @@ your files.
 ## Likes
 
 Every published recipe gets one issue titled *Rate: …*, written by the bot. A
-thumbs-up reaction on it is a like; one per GitHub account. Likes are counted
+thumbs-up reaction on it is a like; one per GitHub account. Likes belong to
+the person's recipe, not to its id: if a recipe is removed and someone later
+shares a different recipe under the same id, it starts with a new issue and
+no likes. Likes are counted
 once a day and shown on the website and the panel. Comments with tips are
 welcome. Please do not open rating issues yourself: only the bot's count.
 
@@ -171,11 +181,44 @@ panels belong to their owners and are never changed or deleted remotely.
 
 ## For maintainers
 
+### One-time setup
+
+The workflows rely on these repository settings. Without them, submissions
+silently do nothing or fail half-way.
+
+1. **Settings > Actions > General > Workflow permissions:** tick *Allow GitHub
+   Actions to create and approve pull requests*. Without it the intake pushes
+   the branch, then gets 403 when it opens the pull request; it then comments
+   on the issue that the recipe passed but the pull request could not be
+   opened, and the run fails.
+2. **Labels** (Issues > Labels), with these exact names:
+   `recipe-submission` (the submit form adds it; `recipe-intake.yml` runs only
+   on issues that carry it, and an issue form silently skips a label that
+   does not exist), `recipe-refresh`, `recipe-rating`, `recipe-edit`,
+   `needs-changes` and `recipe-report`.
+3. **Ruleset on `main`:** require a pull request; require the status
+   **`recipe-gate`**; require review from Code Owners; dismiss stale approvals
+   and require approval of the most recent push; require branches to be up to
+   date before merging (the check that an id is unique across the three
+   folders is only sound against the current `main`). Put the repository
+   admin, and whatever identity publishes firmware and the site by pushing to
+   `main`, on the bypass list, and test a publish push before enabling it.
+4. **`.github/CODEOWNERS`:** confirm the maintainer login (it is marked
+   `CONFIRM`), so Code Owner review actually applies to `.github/`,
+   `community/tools/` and `community/schema/`.
+5. Keep *Require approval for first-time contributors* on for fork pull
+   requests, and keep Issues enabled.
+
+### Day to day
+
 - The required check on `main` is the **`recipe-gate`** commit status. It is
   posted by `recipe-gate.yml` (a `workflow_run` workflow that always runs from
   `main`) for normal pull requests, and by `recipe-intake.yml` for the bot's own
   pull requests. The `Recipe validate / validate` check is informative: a pull
-  request can edit that workflow, so never treat it alone as proof.
+  request can edit that workflow, so never treat it alone as proof. The gate
+  only judges pull requests into `main`; a pull request into any other branch
+  gets no `recipe-gate` status. Ticking the CC0 box in a pull request
+  description re-runs both checks.
 - A pull request that touches `.github/`, `community/tools/` or
   `community/schema/` needs a Code Owner's review; the gate also fails such a
   change from a non-maintainer.

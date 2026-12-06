@@ -107,7 +107,7 @@ test('problems name the field and never quote the submitted text', () => {
   assert.match(all, /Dose \(g\): must be a plain number/)
 })
 
-test('a slug that is taken gets a numbered id; an explicit id of someone else becomes a suggested edit', () => {
+test('a slug that is taken gets a numbered id; the website edit prefill of someone else becomes a suggested edit', () => {
   const taken = new Map(existing)
   taken.set('v60-morning-v60', { category: 'pour-over', recipe: { submittedById: 5 } })
   const plan = planFromEvent(readIssueEvent(event(body(pourForm))), { existing: taken, today })
@@ -115,7 +115,9 @@ test('a slug that is taken gets a numbered id; an explicit id of someone else be
   assert.equal(plan.decision.renamed, true)
 
   const rao = existing.get('v60-rao').recipe
-  const pasted = JSON.stringify({ ...rao, temp: 96 })
+  // What RecipeDetail.vue's "Suggest an edit" sends: everything but submittedBy and added.
+  const { submittedBy, added, ...prefill } = rao
+  const pasted = JSON.stringify({ ...prefill, temp: 96 })
   const edit = planFromEvent(readIssueEvent(event(body({ recipe_json: pasted }))), { existing, today })
   assert.equal(edit.action, 'pr', JSON.stringify(edit.problems))
   assert.equal(edit.decision.kind, 'suggested-edit')
@@ -127,12 +129,67 @@ test('a slug that is taken gets a numbered id; an explicit id of someone else be
 test('the owner of a recipe can update it; the type cannot change', () => {
   const mine = { ...JSON.parse(JSON.stringify(existing.get('v60-rao').recipe)), id: 'v60-mine', submittedBy: 'example-user', submittedById: 1000001, version: 3 }
   const ex = new Map([['v60-mine', { category: 'pour-over', recipe: mine }]])
-  const upd = decide({ recipe: { ...mine, temp: 95 }, idExplicit: true, existing: ex, user, today })
+  const editBase = { version: 3, submittedById: 1000001 }
+  const upd = decide({ recipe: { ...mine, temp: 95 }, editBase, existing: ex, user, today })
   assert.equal(upd.kind, 'update')
   assert.equal(upd.recipe.version, 4)
   assert.deepEqual(upd.problems, [])
-  const moved = decide({ recipe: { ...mine, type: 'immersion', brewer: 'aeropress' }, idExplicit: true, existing: ex, user, today })
+  const moved = decide({ recipe: { ...mine, type: 'immersion', brewer: 'aeropress' }, editBase, existing: ex, user, today })
   assert.ok(moved.problems.some(p => p.includes('cannot change its type')))
+  // Copied before a later version was published: start again from the page.
+  const stale = decide({ recipe: { ...mine, temp: 95 }, editBase: { ...editBase, version: 2 }, existing: ex, user, today })
+  assert.ok(stale.problems.some(p => p.startsWith('version: the recipe has changed')), stale.problems.join('\n'))
+  // The owner pasting their own recipe without the prefill keys gets a new copy, not an overwrite.
+  const copy = decide({ recipe: { ...mine, temp: 95 }, existing: ex, user, today })
+  assert.equal(copy.kind, 'new')
+  assert.equal(copy.recipe.id, 'v60-mine-2')
+})
+
+// The panel's share QR (sipquel_community_head) sends a slug of the name as
+// "id" with version 1 and no submittedById. A name clash must never become an
+// edit of someone else's recipe.
+test('a panel-shaped share whose id collides is a new, renamed recipe credited to its sharer', () => {
+  const panel = {
+    schema: 1, id: 'v60-rao', version: 1, type: 'pour-over', name: 'V60 Rao', author: 'Home barista', licence: 'CC0-1.0',
+    brewer: 'v60', dose: 20, water: 330, temp: 96, grind: { um: 650 }, end: { mode: 'lift', target: 210, min: 200, max: 220 },
+    steps: [{ k: 'pour', bloom: true, dur: 10, to: 60 }, { k: 'wait', dur: 35 }, { k: 'pour', dur: 30, to: 330 }],
+  }
+  const sharer = { login: 'panel-owner', id: 12345 }
+  const ev = event(body({ recipe_json: JSON.stringify(panel) }))
+  ev.issue.user = { login: sharer.login, id: sharer.id, type: 'User' }
+  const plan = planFromEvent(readIssueEvent(ev), { existing, today })
+  assert.equal(plan.action, 'pr', JSON.stringify(plan.problems))
+  assert.equal(plan.decision.kind, 'new')
+  assert.equal(plan.decision.renamed, true)
+  assert.equal(plan.decision.recipe.id, 'v60-rao-2')
+  assert.equal(plan.decision.recipe.version, 1)
+  assert.equal(plan.decision.recipe.submittedBy, 'panel-owner')
+  assert.equal(plan.decision.recipe.submittedById, 12345)
+  assert.equal(plan.decision.path, 'community/recipes/pour-over/v60-rao-2.json')
+  assert.equal(existing.get('v60-rao').recipe.submittedById, 0) // the seed is untouched
+  // The write job agrees: the renamed id is new and belongs to the sharer.
+  const raw = Buffer.from(JSON.stringify({ action: 'pr', issue: 7, decision: plan.decision })).toString('base64')
+  const t = trustResult(raw, { number: 7, userId: 12345, login: 'panel-owner' }, existing)
+  assert.equal(t.kind, 'new')
+  assert.equal(t.rel, 'community/recipes/pour-over/v60-rao-2.json')
+  // A short panel name gives "my-recipe"; a second one does not clash with the first.
+  const taken = new Map(existing).set('my-recipe', { category: 'pour-over', recipe: { submittedById: 99, version: 1 } })
+  const short = decide({ recipe: { ...panel, id: 'my-recipe', name: 'V6' }, editBase: null, existing: taken, user: sharer, today })
+  assert.equal(short.kind, 'new')
+  assert.equal(short.recipe.id, 'my-recipe-2')
+})
+
+test('a pasted "__proto__" key is refused by the intake, as the file check refuses it', () => {
+  const rao = existing.get('v60-rao').recipe
+  const { submittedBy, submittedById, added, version, end, ...rest } = rao
+  const json = JSON.stringify({ ...rest, id: 'v60-proto' }).replace(/}$/, `,"__proto__":{"end":${JSON.stringify(end)},"evil":1}}`)
+  const plan = planFromEvent(readIssueEvent(event(body({ recipe_json: json }))), { existing, today })
+  assert.equal(plan.action, 'error')
+  const all = plan.problems.join('\n')
+  assert.match(all, /unknown key/)
+  assert.match(all, /end: is required/)
+  assert.equal(({}).end, undefined)
+  assert.equal(({}).evil, undefined)
 })
 
 test('hostile issue bodies are refused calmly', () => {

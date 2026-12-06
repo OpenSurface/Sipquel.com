@@ -7,8 +7,12 @@ name: Recipe validate
 # the pull request itself, the decisive check is the "recipe-gate" commit
 # status posted by recipe-gate.yml, whose definition always comes from main.
 # Never pull_request_target: no secrets and a read-only token here.
+#
+# "edited" is included so ticking the CC0 box in the description re-runs the
+# check (and, through it, recipe-gate); a title-only edit is skipped.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +20,7 @@ permissions:
 
 jobs:
   validate:
+    if: github.event.action != 'edited' || github.event.changes.body
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -22,6 +22,13 @@ export function statusFor(code) {
   return { state: 'error', description: 'The recipe gate could not finish' }
 }
 
+/** True when a pull request (REST shape) targets its repository's default branch. */
+export function targetsDefault(pr) {
+  const base = pr && pr.base
+  const def = base && base.repo && base.repo.default_branch
+  return typeof def === 'string' && def.length > 0 && base.ref === def
+}
+
 async function prepare(args) {
   const ev = JSON.parse(fs.readFileSync(args.event, 'utf8'))
   const run = ev.workflow_run || {}
@@ -42,6 +49,13 @@ async function prepare(args) {
   if (!number) { console.log('no open pull request has this head commit'); await setOutput('run', 'false'); return }
   const pr = await gh.rest('GET', `/repos/${gh.repo}/pulls/${number}`)
   if (!pr.head || pr.head.sha !== headSha) { console.log('the pull request moved on; a newer run will check it'); await setOutput('run', 'false'); return }
+  if (!targetsDefault(pr)) {
+    // The check compares against main's tree; a verdict for another base would
+    // be computed against the wrong diff and still show on the same commit.
+    console.log('the pull request does not target the default branch; not checked')
+    await setOutput('run', 'false')
+    return
+  }
   const files = await gh.paged(`/repos/${gh.repo}/pulls/${number}/files`, { max: 30 })
   const changed = new Set()
   for (const f of files) {

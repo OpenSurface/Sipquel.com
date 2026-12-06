@@ -154,7 +154,7 @@ export function slugify(name, prefix) {
 
 /**
  * Build a recipe (without the managed fields) from parsed form fields.
- * @returns {{recipe: object|null, problems: string[], idExplicit: boolean, nonInteger: Set<string>}}
+ * @returns {{recipe: object|null, problems: string[], editBase: {version:number, submittedById:number}|null, nonInteger: Set<string>}}
  */
 export function fieldsToRecipe(fields) {
   const problems = []
@@ -165,21 +165,27 @@ export function fieldsToRecipe(fields) {
     pasted = pasted.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/, '').trim()
     let parsed
     try { parsed = parseStrictJson(pasted, { maxLength: 8000 }) } catch (e) {
-      return { recipe: null, problems: [`Recipe JSON: is not valid JSON: ${e instanceof JsonError ? e.message : 'unreadable'}`], idExplicit: false, nonInteger }
+      return { recipe: null, problems: [`Recipe JSON: is not valid JSON: ${e instanceof JsonError ? e.message : 'unreadable'}`], editBase: null, nonInteger }
     }
-    if (!isPlainObject(parsed.value)) return { recipe: null, problems: ['Recipe JSON: must be one JSON object'], idExplicit: false, nonInteger }
+    if (!isPlainObject(parsed.value)) return { recipe: null, problems: ['Recipe JSON: must be one JSON object'], editBase: null, nonInteger }
+    const src = parsed.value
+    // The website's "Suggest an edit" prefill keeps the published recipe's
+    // version and numeric owner id. Only that pair marks an edit; it is read
+    // here, before the managed keys are dropped. Anything else (the panel's
+    // share QR, a hand-written file) is a new recipe whatever its id says.
+    const editBase = Number.isInteger(src.version) && Number.isInteger(src.submittedById) && src.submittedById >= 0
+      ? { version: src.version, submittedById: src.submittedById } : null
     const r = Object.create(null)
-    for (const [k, v] of Object.entries(parsed.value)) if (!MANAGED.includes(k)) r[k] = v
+    for (const [k, v] of Object.entries(src)) if (!MANAGED.includes(k)) r[k] = v
     if (r.schema === undefined) r.schema = SCHEMA
     if (r.licence === undefined) r.licence = LICENCE
-    const idExplicit = typeof r.id === 'string' && r.id.length > 0
-    if (!idExplicit) r.id = slugify(r.name, typeof r.brewer === 'string' ? r.brewer.split('-')[0] : r.type === 'espresso' ? 'espresso' : '')
-    return { recipe: r, problems, idExplicit, nonInteger: parsed.nonInteger }
+    if (!(typeof r.id === 'string' && r.id.length > 0)) r.id = slugify(r.name, typeof r.brewer === 'string' ? r.brewer.split('-')[0] : r.type === 'espresso' ? 'espresso' : '')
+    return { recipe: r, problems, editBase, nonInteger: parsed.nonInteger }
   }
 
   // 2. The structured fields.
   const type = option('Type', fields.type, TYPE_OPTIONS, problems)
-  if (!type) { if (!problems.length) problems.push('Type: is required'); return { recipe: null, problems, idExplicit: false, nonInteger } }
+  if (!type) { if (!problems.length) problems.push('Type: is required'); return { recipe: null, problems, editBase: null, nonInteger } }
   const name = (fields.name || '').trim(), author = (fields.author || '').trim()
   const r = { schema: SCHEMA, id: '', type, name, author, licence: LICENCE }
   const description = (fields.description || '').trim().replace(/\s*\n\s*/g, ' ')
@@ -230,26 +236,29 @@ export function fieldsToRecipe(fields) {
     r.steps = steps
     r.id = slugify(name, brewer ? brewer.split('-')[0] : '')
   }
-  return { recipe: r, problems, idExplicit: false, nonInteger }
+  return { recipe: r, problems, editBase: null, nonInteger }
 }
 
 /**
  * Decide what the submission becomes, given the recipes already on main.
  * @param {object} a
  * @param {object} a.recipe recipe from fieldsToRecipe
- * @param {boolean} a.idExplicit the submitter gave an id (an update or a suggested edit)
+ * @param {{version:number, submittedById:number}|null} a.editBase set only by the
+ *   website's "Suggest an edit" prefill: the version and owner it was copied from
  * @param {Map<string,{category:string, recipe:object}>} a.existing recipes on main by id
  * @param {{login:string, id:number}} a.user the issue author
  * @param {string} a.today YYYY-MM-DD
  * @param {Set<string>} [a.nonInteger]
  */
-export function decide({ recipe, idExplicit, existing, user, today, nonInteger }) {
+export function decide({ recipe, editBase = null, existing, user, today, nonInteger }) {
   const r = { ...recipe }
   let kind = 'new', renamed = false
   const problems = []
   const ex = existing.get(r.id)
-  if (ex && idExplicit) {
+  // An edit needs the published owner id; a matching id alone is a name clash.
+  if (ex && editBase && editBase.submittedById === ex.recipe.submittedById) {
     if (ex.category !== r.type) problems.push('type: a published recipe cannot change its type; submit it as a new recipe without an id')
+    if (editBase.version !== ex.recipe.version) problems.push(`version: the recipe has changed since it was copied (it is now version ${ex.recipe.version}); open its page on sipquel.com again and use Suggest an edit`)
     const owner = ex.recipe.submittedById === user.id
     kind = owner ? 'update' : 'suggested-edit'
     r.version = (Number.isInteger(ex.recipe.version) ? ex.recipe.version : 0) + 1
