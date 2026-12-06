@@ -61,6 +61,10 @@
 body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--sq-accent-soft); }
 :focus-visible { outline: 2px solid var(--sq-ink); outline-offset: 3px; }
+/* On the dark bands the ring is white, or it would vanish into them. */
+.sqh-final :focus-visible, .sqh-night :focus-visible, .sqh-tile-dark :focus-visible { outline-color: #fff; }
+/* Read by screen readers, not shown (e.g. "opens in a new tab"). */
+.sq-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ------------------------------------------------------------------ nav */
 .VPNavBar, .VPNavBar.has-sidebar .content, .VPNavBar .divider-line { transition: none; }
@@ -99,7 +103,7 @@ body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; 
 /* -------------------------------------------------------------- sidebar */
 .VPSidebar { border-right: 1px solid var(--sq-line); box-shadow: none; }
 .VPSidebar .group + .group { border-top: 0 !important; padding-top: 6px !important; }
-.VPSidebarItem.level-0 > .item > .text, .VPSidebarItem.level-0 > .item h2 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-4); }
+.VPSidebarItem.level-0 > .item > .text, .VPSidebarItem.level-0 > .item h2 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-3); }
 .VPSidebarItem.level-1 .item { position: relative; padding: 0 !important; }
 .VPSidebarItem.level-1 .item .indicator { display: none; }
 .VPSidebarItem.level-1 .link { display: flex; align-items: center; min-height: 40px; margin: 1px 0; padding: 0 12px; border-radius: 10px; }
@@ -116,7 +120,7 @@ body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; 
   .VPDoc .content-container { padding: 28px 22px 26px; }
 }
 .VPDoc .aside-container { padding-top: calc(var(--vp-nav-height) + 32px) !important; }
-.VPDocAsideOutline .outline-title { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-4); }
+.VPDocAsideOutline .outline-title { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-3); }
 .VPDocAsideOutline .content { border-left-color: var(--sq-line) !important; }
 .VPDocAsideOutline .outline-marker { background: var(--sq-ink) !important; }
 .VPDocAsideOutline .outline-link.active { color: var(--sq-ink) !important; font-weight: 600; }
@@ -170,7 +174,7 @@ body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; 
 /* Doc-page screenshots of the panel, in a slim bezel. */
 .vp-doc .sq-doc-panel { margin: 24px 0 8px; padding: 1.6%; background: #101114; border-radius: 18px; box-shadow: var(--sq-shadow-lift); }
 .vp-doc .sq-doc-panel img { display: block; width: 100%; height: auto; border-radius: 6px; }
-.vp-doc .sq-doc-cap { margin: 10px 0 24px; font-size: 14px; color: var(--sq-ink-4); text-align: center; }
+.vp-doc .sq-doc-cap { margin: 10px 0 24px; font-size: 14px; color: var(--sq-ink-3); text-align: center; }
 
 /* ------------------------------------------------------------- buttons */
 .sq-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px;

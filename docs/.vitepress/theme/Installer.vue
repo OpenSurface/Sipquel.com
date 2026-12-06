@@ -119,7 +119,7 @@ onMounted(async () => {
 .sq-inst-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .vp-doc .sq-inst-label { margin: 0; font-size: 14px; color: var(--sq-ink-3); }
 .vp-doc .sq-inst-version { margin: 2px 0 0; font-size: 44px; font-weight: 300; letter-spacing: -.03em; line-height: 1.05; color: var(--sq-ink); }
-.vp-doc .sq-inst-version.is-muted { font-size: 26px; line-height: 1.3; color: var(--sq-ink-4); letter-spacing: -.015em; }
+.vp-doc .sq-inst-version.is-muted { font-size: 26px; line-height: 1.3; color: var(--sq-ink-3); letter-spacing: -.015em; }
 .sq-inst-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 22px 0 6px; border-top: 1px solid var(--sq-line); }
 .sq-inst-facts div { padding: 14px 16px 4px 0; min-width: 0; }
 .sq-inst-facts div + div { padding-left: 16px; border-left: 1px solid var(--sq-line); }

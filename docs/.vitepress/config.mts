@@ -1,8 +1,14 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 // The beta link lives in theme/site.ts, shared with the pages.
 import { betaLink, BETA_URL, KOFI_URL } from './theme/site.ts'
 
 const SITE = 'https://sipquel.com'
+// The browser installer exists only once the release step has written its
+// files; the landing and FAQ read this flag (theme/site.ts INSTALLER).
+const HAS_INSTALLER = existsSync(fileURLToPath(new URL('../public/firmware/p4_7inch/web/manifest.json', import.meta.url)))
+const TITLE = 'Sipquel — from bag to cup without thinking'
 const DESCRIPTION =
   'Sipquel is a 7-inch touchscreen for your coffee bar. Pick a recipe and it sets up your espresso machine and grinder for it, follows every shot live and keeps a journal you never have to write.'
 
@@ -21,6 +27,7 @@ export default defineConfig({
 
   // ESP Web Tools renders <esp-web-install-button>, a custom element.
   vue: { template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('esp-') } } },
+  vite: { define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER) } },
 
   head: [
     // Lets the landing hold back the hero panel's floor shadow until the
@@ -31,14 +38,14 @@ export default defineConfig({
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Sipquel' }],
     ['meta', { property: 'og:url', content: SITE + '/' }],
-    ['meta', { property: 'og:title', content: 'Sipquel - from bag to cup without thinking' }],
+    ['meta', { property: 'og:title', content: TITLE }],
     ['meta', { property: 'og:description', content: DESCRIPTION }],
     ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { property: 'og:image:alt', content: 'The Sipquel 7-inch panel on Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the scale, grinder and machine connected, and Start brew.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'Sipquel - from bag to cup without thinking' }],
+    ['meta', { name: 'twitter:title', content: TITLE }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
     ['meta', { name: 'twitter:image', content: SITE + '/og-card.png' }],
   ],
@@ -65,8 +72,8 @@ export default defineConfig({
       { text: 'Devices', link: '/guide/devices' },
       { text: 'FAQ', link: '/guide/faq' },
       { text: 'Install', link: '/install' },
-      { text: 'Support on Ko-fi', link: KOFI_URL, target: '_blank', rel: 'noopener' },
-      { text: 'Join the beta', link: betaLink(), target: '_blank', rel: 'noopener' },
+      { text: 'Support on Ko-fi<span class="sq-sr"> (opens in a new tab)</span>', link: KOFI_URL, target: '_blank', rel: 'noopener' },
+      { text: 'Join the beta<span class="sq-sr"> (opens in a new tab)</span>', link: betaLink(), target: '_blank', rel: 'noopener' },
     ],
 
     sidebar: {
@@ -105,7 +112,7 @@ export default defineConfig({
     outline: { level: [2, 3] },
 
     footer: {
-      message: `Dose. Grind. Brew. Remember. · <a href="${KOFI_URL}" target="_blank" rel="noopener">Support Sipquel on Ko-fi</a>`,
+      message: `Dose. Grind. Brew. Remember. · <a href="${KOFI_URL}" target="_blank" rel="noopener">Support Sipquel on Ko-fi<span class="sq-sr"> (opens in a new tab)</span></a>`,
       copyright: `© ${new Date().getFullYear()} Sipquel`,
     },
   },

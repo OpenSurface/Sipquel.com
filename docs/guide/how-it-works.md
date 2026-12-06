@@ -31,4 +31,4 @@ When the brew ends it goes into your journal with every number and its curve. Ra
 
 ## On your phone
 
-On the same Wi-Fi, open `sipquel.local` in your phone's browser for the same bench and journal, and to edit coffees and recipes on a bigger screen.
+On the same Wi-Fi, open `sipquel.local` in your phone's browser for the same bench and journal, to add and edit coffees, and to choose a recipe on a bigger screen.
