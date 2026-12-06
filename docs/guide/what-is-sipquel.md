@@ -22,7 +22,7 @@
 ## What it isn't
 
 - **It isn't a phone app.** The panel is the instrument; your phone is a second screen at `sipquel.local` when you want one.
-- **It isn't a cloud service.** There is no account and no subscription, and your coffee data stays on the panel.
+- **Your data stays on the panel.** Coffees, recipes and the journal are stored on the panel or its SD card.
 - **It doesn't brew on its own.** Sipquel never pulls a shot or heats water by itself.
 
 <BetaButton primary />

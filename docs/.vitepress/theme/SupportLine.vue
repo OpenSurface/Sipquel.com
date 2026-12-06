@@ -8,7 +8,7 @@ import { KOFI_URL } from './site'
 <template>
   <aside class="sq-support-line" aria-label="Support Sipquel">
     <span class="sq-support-cup" aria-hidden="true">♥</span>
-    <p><b>Enjoying Sipquel?</b> No account, no cloud, no subscription. If it makes your mornings better, you can buy it a coffee.</p>
+    <p><b>Enjoying Sipquel?</b> You can support its development on Ko-fi.</p>
     <a :href="KOFI_URL" target="_blank" rel="noopener">Support on Ko-fi<span class="sq-sr"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
   </aside>
 </template>

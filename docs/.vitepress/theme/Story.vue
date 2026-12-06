@@ -315,11 +315,6 @@ onBeforeUnmount(() => {
             </template>
           </div>
           <p class="lp-need lp-rise lp-d3">Runs on the GUITION 7-inch ESP32-P4 panel. <a href="/guide/hardware#where-to-buy">What to buy<span aria-hidden="true"> →</span></a></p>
-          <ul class="lp-ticks lp-rise lp-d4">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>No account</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>No cloud</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Signed updates over the air</li>
-          </ul>
           <p class="lp-note lp-rise lp-d5"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">The panel’s real shot screen, replaying a sample shot</span><span class="lp-note-r">The panel’s real shot screen, 14.5 s into a sample shot</span></p>
           <a class="lp-kofi" :href="KOFI_URL" target="_blank" rel="noopener"><span aria-hidden="true">♥</span> Support Sipquel on Ko-fi<span class="sq-sr"> (opens in a new tab)</span></a>
         </div>

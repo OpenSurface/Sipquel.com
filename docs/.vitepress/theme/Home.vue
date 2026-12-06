@@ -159,7 +159,7 @@ const cropVars = (t: Tile) => ({ '--x': t.crop![0], '--y': t.crop![1], '--w': t.
           <p>Updates replace only the app and keep your coffees, recipes and journal. The previous version stays for rollback.</p>
         </article>
         <article class="sqh-tile sqh-tile-dark" data-reveal style="--d: 140ms">
-          <h3 aria-label="No accounts, clouds or subscriptions."><b class="sqh-zero" aria-hidden="true">0</b><span aria-hidden="true">accounts, clouds or subscriptions.</span></h3>
+          <h3>Stored on the panel.</h3>
           <p>Coffees, recipes and the journal stay on the panel or its SD card.</p>
         </article>
       </div>
@@ -258,7 +258,7 @@ const cropVars = (t: Tile) => ({ '--x': t.crop![0], '--y': t.crop![1], '--w': t.
         </div>
         <div class="sqh-kofi-copy">
           <h2>Buy Sipquel a coffee.</h2>
-          <p>No account, no cloud, no subscription. If Sipquel makes your mornings better, you can support its development on Ko-fi.</p>
+          <p>If Sipquel makes your mornings better, you can support its development on Ko-fi.</p>
         </div>
         <a class="sq-btn sqh-btn-kofi" :href="KOFI_URL" target="_blank" rel="noopener"><span>Support on Ko-fi<span class="sq-sr"> (opens in a new tab)</span></span><span v-html="ICON.out" /></a>
       </div>

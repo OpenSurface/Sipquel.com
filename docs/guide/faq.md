@@ -19,7 +19,7 @@ A GUITION JC1060P470C, the 7-inch ESP32-P4 touch panel (1024 × 600). See [Hardw
 
 ## Do I need a phone or an account?
 
-No. Sipquel works on its own screen. Your phone is optional: open `sipquel.local` on the same Wi-Fi to use it as a second screen. There is no account and no subscription.
+No. Sipquel works on its own screen. Your phone is optional: open `sipquel.local` on the same Wi-Fi to use it as a second screen.
 
 ## Where is my data kept?
 
