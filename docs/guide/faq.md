@@ -2,7 +2,7 @@
 
 ## How do I get it?
 
-Install it on a new panel from the browser with the [web installer](/install), and [join the Sipquel Discord](https://discord.gg/mCAuV6bRP) for help and release notes.
+Install it on a new panel from the browser with the [web installer](/install), and [join the Sipquel Discord](https://discord.gg/UugAvUumBP) for help and release notes.
 
 ## I already run Sipquel. How do I update?
 
