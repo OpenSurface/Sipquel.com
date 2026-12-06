@@ -1,6 +1,6 @@
 # Join the beta
 
-The Sipquel beta is almost ready. Beta testers get the firmware early, help find what needs fixing, and shape what comes next.
+<p class="lead">The Sipquel beta is open to people who brew at home and want to help shape it. Beta testers get new versions first, find what needs fixing, and decide what comes next.</p>
 
 ## Who it's for
 
@@ -10,11 +10,12 @@ The Sipquel beta is almost ready. Beta testers get the firmware early, help find
 
 ## How to join
 
-The beta runs on the **Sipquel Discord**. Join the server, say hello and tell us what is on your bench. Beta builds, release notes and bug reports all live there.
+The beta runs on the **Sipquel Discord**. Join the server, say hello and tell us what is on your bench. Releases, notes and bug reports all live there.
 
-<BetaButton label="Join the beta on Discord" discord />
+<BetaButton label="Join the beta on Discord" primary />
 
 ## What you'll need
 
-- A 7-inch ESP32-P4 touchscreen panel (see [Hardware](/guide/hardware)).
+- A GUITION JC1060P470C 7-inch ESP32-P4 panel (see [Hardware](/guide/hardware)).
 - At least one supported scale, grinder or machine.
+- A computer with Chrome or Edge for the first [install](/install). Updates after that arrive over the air.

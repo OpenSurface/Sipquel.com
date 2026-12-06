@@ -4,6 +4,8 @@ import ScaleList from '../.vitepress/theme/ScaleList.vue'
 
 # Supported devices
 
+<Panel src="/screens/devices.webp" alt="Devices: a Themis scale at 82 % battery, a Motto80 idle at 125 µm, a manual kettle at 100 °C and a Gaggiuino ready at 93.0 °C." caption="The Devices page, with a scale, a grinder, a kettle and a machine on the bench." />
+
 Sipquel connects to your coffee gear over Bluetooth and Wi-Fi. Support varies by device; the device lists below describe what is available and what still needs testing.
 
 ## Espresso machines, grinders and kettles
