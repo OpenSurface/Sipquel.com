@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
 // The beta link lives in theme/site.ts, shared with the pages.
-import { betaLink, BETA_URL } from './theme/site.ts'
+import { betaLink, BETA_URL, KOFI_URL } from './theme/site.ts'
 
 const SITE = 'https://sipquel.com'
 const DESCRIPTION =
@@ -23,6 +23,9 @@ export default defineConfig({
   vue: { template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('esp-') } } },
 
   head: [
+    // Lets the landing hold back the hero panel's floor shadow until the
+    // script has placed it (no layout shift); without scripts it simply shows.
+    ['script', {}, "document.documentElement.classList.add('sq-js')"],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#f6f6f7' }],
     ['meta', { property: 'og:type', content: 'website' }],
@@ -40,6 +43,17 @@ export default defineConfig({
     ['meta', { name: 'twitter:image', content: SITE + '/og-card.png' }],
   ],
 
+  // Preload the Hanken Grotesk faces the first screen is set in (light
+  // numerals 300, text 400, navigation 500, headline 600) so the hero paints
+  // in its own type and nothing reflows when they arrive. The default Inter
+  // face is not shipped.
+  transformHead({ assets, pageData }) {
+    if (pageData.relativePath !== 'index.md') return
+    return assets
+      .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
+      .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
+  },
+
   themeConfig: {
     // The approved cup-and-steam mark, then the lowercase wordmark.
     logo: { src: '/brand/sipquel-mark.svg', alt: '' },
@@ -51,6 +65,7 @@ export default defineConfig({
       { text: 'Devices', link: '/guide/devices' },
       { text: 'FAQ', link: '/guide/faq' },
       { text: 'Install', link: '/install' },
+      { text: 'Support on Ko-fi', link: KOFI_URL, target: '_blank', rel: 'noopener' },
       { text: 'Join the beta', link: betaLink(), target: '_blank', rel: 'noopener' },
     ],
 
@@ -90,7 +105,7 @@ export default defineConfig({
     outline: { level: [2, 3] },
 
     footer: {
-      message: 'Dose. Grind. Brew. Remember.',
+      message: `Dose. Grind. Brew. Remember. · <a href="${KOFI_URL}" target="_blank" rel="noopener">Support Sipquel on Ko-fi</a>`,
       copyright: `© ${new Date().getFullYear()} Sipquel`,
     },
   },
