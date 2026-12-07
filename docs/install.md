@@ -16,7 +16,7 @@ import { INSTALLER } from './.vitepress/theme/site'
 </script>
 
 <p class="lead" v-if="INSTALLER">Put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
-<p class="lead" v-else>The browser installer is not published yet. Until it is, new panels are set up through the beta on Discord. After that, every panel updates itself over the air.</p>
+<p class="lead" v-else>The browser installer is not published yet. Until it is, new panels are set up through the beta on Discord. After that, a panel updates over the air from <strong>Settings → Updates</strong>.</p>
 
 <div v-if="!INSTALLER" class="sq-inst-alt">
   <BetaButton primary label="Join the beta for a new panel" />
@@ -41,12 +41,12 @@ The panel has more than one USB-C port. If the browser lists no device, try the 
 
 ## Step by step
 
-<Installer v-if="!INSTALLER" />
+<p v-if="!INSTALLER" class="sq-inst-status">The installer is not published yet. These are the steps it will take.</p>
 
 <ol class="sq-timeline">
   <li><b>Connect</b> the panel to the computer with the data cable. The screen may stay dark; that is fine.</li>
   <li v-if="INSTALLER"><b>Tick the box</b> above to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
-  <li v-else><b>When the installer is published:</b> tick the box in the card above to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
+  <li v-else><b>Confirm</b> that the panel is new when the installer asks, then press <strong>Connect and install</strong>.</li>
   <li><b>Choose the panel</b> in the browser's list. It appears as <em>USB JTAG/serial debug unit</em>, <em>USB Single Serial</em> or similar.</li>
   <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. It does not ask about erasing: it always erases the whole panel first.</li>
   <li><b>Wait</b> while it erases the panel, then writes and checks Sipquel (about 6 MB) and an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>
@@ -72,4 +72,3 @@ You never need this page again for that panel. When a new version is out, **Sett
 - **The panel stays dark after the install:** press **RESET** once. If it is still dark, ask in the [beta on Discord](https://discord.gg/UugAvUumBP) with a photo of the board.
 
 <p v-if="INSTALLER">The browser installer is new. Report how it went in the beta, even when it worked.</p>
-<p v-else>The browser installer has not been published yet. Ask in the beta for help with a new panel.</p>

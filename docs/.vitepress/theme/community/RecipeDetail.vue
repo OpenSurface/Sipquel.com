@@ -7,6 +7,7 @@ import { CATEGORY_LABELS, STEP_LABELS, clock, issueUrl, reportUrl, submitUrl, su
 import PlanChart from './PlanChart.vue'
 import EspressoAim from './EspressoAim.vue'
 import { credit } from './credit.mjs'
+import { glyph } from './glyph.mjs'
 import { RELEASED } from '../site'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -36,7 +37,8 @@ const editUrl = computed(() => {
   const { submittedBy, added, ...rest } = r.value
   return submitUrl({ recipe: rest })
 })
-const grindText = computed(() => {
+// Each value stays with its unit on one line ("650 µm", "1000 rpm").
+const grindParts = computed(() => {
   const g = r.value && r.value.grind
   if (!g) return null
   const parts = []
@@ -44,7 +46,7 @@ const grindText = computed(() => {
   if (g.gapUm) parts.push(`collar ${g.gapUm}`)
   if (g.rpm) parts.push(`${g.rpm} rpm`)
   if (g.feedingRpm) parts.push(`feeder ${g.feedingRpm} rpm`)
-  return parts.join(' · ')
+  return parts.length ? parts : null
 })
 const cells = computed(() => {
   if (!r.value) return []
@@ -58,28 +60,33 @@ const cells = computed(() => {
     { k: 'Temperature', v: s.value.temp },
     { k: 'Time', v: time, sub: r.value.end && r.value.end.min !== undefined ? `Finish ${clock(r.value.end.min)}–${clock(r.value.end.max)}` : '' },
   ]
-  if (grindText.value) out.push({ k: 'Grind', v: grindText.value, sub: r.value.grind.grinder === 'motto80' ? 'BOOKOO Motto80' : '' })
+  if (grindParts.value) out.push({ k: 'Grind', v: '', parts: grindParts.value, sub: r.value.grind.grinder === 'motto80' ? 'BOOKOO Motto80' : '' })
   return out
 })
 </script>
 
 <template>
-  <article v-if="r" class="rc-detail">
-    <p class="rc-kicker"><a href="/recipes/">Community recipes</a> · {{ CATEGORY_LABELS[r.type] }}</p>
-    <h1 class="rc-title">{{ r.name }}</h1>
-    <p class="rc-sub">
-      <template v-if="credit(r) && credit(r) !== 'A Sipquel recipe'">{{ credit(r) }} · </template>
-      <template v-if="sharedBy">shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></template>
-      <template v-else>Shared by the Sipquel project</template>
-    </p>
+  <article v-if="r" class="rc-detail" :class="steps.length ? 'has-steps' : 'no-steps'">
+    <header class="rc-head">
+      <span v-if="glyph(r)" class="rc-glyph" :data-kind="r.type" :style="glyph(r)" aria-hidden="true" />
+      <div>
+        <p class="rc-kicker"><a href="/recipes/">Community recipes</a> · {{ CATEGORY_LABELS[r.type] }}</p>
+        <h1 class="rc-title">{{ r.name }}</h1>
+        <p class="rc-sub">
+          <template v-if="credit(r) && credit(r) !== 'A Sipquel recipe'">{{ credit(r) }} · </template>
+          <template v-if="sharedBy">shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></template>
+          <template v-else>Shared by the Sipquel project</template>
+        </p>
+      </div>
+    </header>
 
     <dl class="rc-targets" :style="{ '--n': cells.length }">
-      <div v-for="c in cells" :key="c.k"><dt>{{ c.k }}</dt><dd>{{ c.v }}<small v-if="c.sub">{{ c.sub }}</small></dd></div>
+      <div v-for="c in cells" :key="c.k"><dt>{{ c.k }}</dt><dd><template v-if="c.parts"><template v-for="(t, n) in c.parts" :key="n"><template v-if="n"> · </template><span class="rc-nw">{{ t }}</span></template></template><template v-else>{{ c.v }}</template><small v-if="c.sub">{{ c.sub }}</small></dd></div>
     </dl>
 
     <p v-if="r.description" class="rc-description">{{ r.description }}</p>
 
-    <figure v-if="r.type === 'espresso' && r.seconds" class="rc-plan-card">
+    <figure v-if="r.type === 'espresso' && r.seconds" class="rc-plan-card is-aim">
       <figcaption><b>The aim</b><span>Dose to yield, and the time window the panel’s pace reads</span></figcaption>
       <EspressoAim :recipe="r" />
     </figure>
@@ -122,6 +129,16 @@ const cells = computed(() => {
 </template>
 
 <style scoped>
+.rc-head { display: flex; align-items: flex-start; gap: 20px; }
+.rc-head > div { min-width: 0; }
+/* The panel's own picture of the brewer, as on the gallery's cards, larger. */
+.rc-glyph { --s: calc(80 / var(--g-h)); flex: 0 0 88px; height: 88px; margin-top: 4px; border-radius: 20px; background: #f1f1f3; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .04); }
+.rc-glyph::before { content: ''; position: absolute; left: 50%; top: 4px; width: calc(var(--g-w) * var(--s) * 1px); height: 80px; transform: translateX(-50%);
+  background: var(--g-src) no-repeat; background-size: calc(1024px * var(--s)) calc(600px * var(--s));
+  background-position: calc(var(--g-x) * var(--s) * -1px) calc(var(--g-y) * var(--s) * -1px); mix-blend-mode: multiply; }
+.rc-glyph[data-kind="espresso"]::before { top: 0; width: 100%; height: 88px; --s: calc(88 / var(--g-h)); }
+@media (max-width: 560px) { .rc-head { gap: 14px; } .rc-glyph { flex-basis: 64px; height: 64px; border-radius: 16px; --s: calc(58 / var(--g-h)); } .rc-glyph::before { height: 58px; top: 3px; } .rc-glyph[data-kind="espresso"]::before { height: 64px; --s: calc(64 / var(--g-h)); } }
+.rc-nw { white-space: nowrap; }
 .rc-kicker { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-3); margin: 0; }
 .rc-kicker a { color: var(--sq-accent-ink); }
 .rc-title { margin-top: 12px !important; }
@@ -159,10 +176,12 @@ const cells = computed(() => {
 .rc-panel { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 16px; background: var(--sq-accent-soft); font-size: 15px; }
 .rc-panel strong { color: var(--sq-accent-ink); }
 .rc-meta { font-size: 13.5px; color: var(--sq-ink-3); }
-/* Wide screens: everything in the left column, the steps beside it. */
+/* Wide screens: everything in the left column, and beside it the steps or,
+   for a recipe without steps (espresso), the aim. */
 @media (min-width: 1280px) {
   .rc-detail { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
   .rc-detail > * { grid-column: 1; }
-  .rc-detail > .rc-steps { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: calc(var(--vp-nav-height) + 24px); margin-top: 0; }
+  .rc-detail.has-steps > .rc-steps, .rc-detail.no-steps > .rc-plan-card.is-aim { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: calc(var(--vp-nav-height) + 24px); margin-top: 0; }
+  .rc-detail.no-steps > .rc-plan-card.is-aim { margin-top: 64px; }
 }
 </style>

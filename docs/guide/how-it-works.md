@@ -13,7 +13,7 @@ aside: false
 
 Home shows the coffee in the hopper and its rest window, the recipe's dose, yield, ratio and time, and each device with its state. One blue button leads to the next step: **Start brew** opens Brew.
 
-<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home, right-hand column: the House espresso card with 18.0 g in, 36.0 g out, 1:2.00 in 30 s and Start brew, the last shot at 29.8 s rated five stars, and 142 g of beans left." caption="Home: the House espresso recipe and Start brew, the last shot and the beans left." />
+<Panel src="/screens/home.webp" crop="14,14,420,520" alt="Home: Kenya Gatomboya AA from Ridge Coffee Co. at its peak, the scale at 0.0 g with its battery at 82 %, the Motto80 at 125 µm and the machine ready at 93 °C; the House espresso card with 18.0 g in, 36.0 g out, 1:2.00 in 30 s and Start brew, the last shot at 29.8 s rated five stars, and 142 g of beans left." caption="Home: the coffee in the hopper and each device on the left, the recipe and Start brew on the right." />
 
 ## 2. Set the bench
 
@@ -49,9 +49,9 @@ When the shot ends it is saved with dose, yield, ratio, time, first drip, peak p
 
 ## 6. Journal
 
-Every brew is in the journal with its curve and rating. Compare two shots side by side, see Insights across the whole journal, or open one and pull it again.
+Every brew is in the journal with its numbers, rating and curve. Open one to compare it with another shot, see Insights across the whole journal, or pull it again.
 
-<Panel src="/screens/compare.webp" crop="652,72,360,404" alt="Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5." caption="Today's shot against this coffee's best." />
+<Panel src="/screens/journal.webp" crop="496,72,504,452" alt="The journal: the latest Kenya Gatomboya AA shots with dose, yield, ratio, time and rating, and the 07:42 shot open: 18.0 g in, 36.2 g out, 1:2.01 in 29.5 s, on time against 30.0 ± 2.0 s, with its pressure and pump flow curve and the Compare, Open, Recipe and Pull it again buttons." caption="The journal, with the 07:42 shot open." />
 
 ## On your phone
 

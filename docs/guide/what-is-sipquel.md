@@ -7,7 +7,7 @@ aside: false
 
 <p class="lead">Sipquel is firmware for the GUITION JC1060P470C, a 7-inch ESP32-P4 touch panel. It connects to your scale and grinder over Bluetooth and to a Gaggiuino (or, experimentally, a GaggiMate) espresso machine over Wi-Fi.</p>
 
-<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home, right-hand column: the House espresso card with 18.0 g dose, 36.0 g yield, 1:2.00 and 30 s, and Start brew; Last shot 29.8 s rated five stars; Beans left 142 g on day 12 of its rest window; Something else? with Pour-over and Immersion." caption="Home: the selected recipe and Start brew, the last shot, the beans left and the other brew methods." />
+<Panel src="/screens/shot-night.webp" crop="14,62,424,468" alt="Sipquel’s shot screen in the Night theme at the end of a sample shot: 36.0 g in the cup at 29.5 s, first drip 7.3 s, on pace, with the extraction chart of pressure, pump flow and cup weight." caption="The shot screen in the Night theme, at the end of a shot." />
 
 ## On the screen
 

@@ -10,9 +10,16 @@
 
 ## How to join
 
-The beta runs on the **Sipquel Discord**. Join the server, say hello and tell us what is on your bench. Releases, notes and bug reports are there.
+The beta runs on the **Sipquel Discord**. Join the server, say hello and tell us what is on your bench.
 
-<BetaButton label="Join the beta on Discord" primary />
+<div class="sq-discord">
+  <img src="/brand/sipquel-mark.svg" width="56" height="56" alt="">
+  <div class="sq-discord-t">
+    <b>Sipquel on Discord</b>
+    <span>Beta builds and their notes, bug reports and help with a new panel.</span>
+  </div>
+  <BetaButton label="Join the beta" primary />
+</div>
 
 ## What you'll need
 

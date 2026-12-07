@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BETA_URL, GITHUB_URL, KOFI_URL, RELEASE, RELEASED } from './site'
+import { BETA_URL, GITHUB_URL, KOFI_URL } from './site'
 // One footer for every page (the landing, the guide, recipes, install and
 // 404), placed by the theme's layout-bottom slot.
 const year = new Date().getFullYear()
@@ -37,8 +37,7 @@ const year = new Date().getFullYear()
     </div>
     <div class="sq-foot-in sq-foot-low">
       <p>© {{ year }} Sipquel</p>
-      <p v-if="RELEASED">Screens on this site are captures of Sipquel {{ RELEASE.shows }}, rendered by the firmware’s own code with sample data.</p>
-      <p v-else>Screens on this site are captures of {{ RELEASE.shows }}, development firmware planned for the next release, rendered by its own code with sample data.<template v-if="RELEASE.label"> The current over-the-air release is {{ RELEASE.label }}.</template></p>
+      <p>Screens on this site are the panel’s own captures, rendered by the firmware’s code with sample data.</p>
     </div>
   </footer>
 </template>
@@ -55,7 +54,7 @@ const year = new Date().getFullYear()
 .sq-foot-cols a:hover { color: var(--sq-ink); }
 .sq-foot-kofi::before { content: "♥"; content: "♥" / ""; margin-right: 7px; color: #e8534f; }
 .sq-foot-low { margin-top: 44px; padding-top: 22px; background: linear-gradient(var(--sq-line), var(--sq-line)) center top / calc(100% - 2 * var(--fp)) 1px no-repeat; font-size: 13.5px; color: var(--sq-ink-4); gap: 8px 32px; }
-.sq-foot-low p { margin: 0; }
+.sq-foot-low p { margin: 0; text-wrap: pretty; }
 /* Doc pages: closer to the page, and on guide pages, whose sidebar is fixed
    on the left, the footer lines up with the text column right of it. */
 .Layout:has(.VPDoc) .sq-foot { margin-top: 48px; }

@@ -131,10 +131,12 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 .VPSidebarItem.level-1.is-active > .item > .link .text { color: var(--sq-ink) !important; font-weight: 600; }
 
 /* ------------------------------------------------------------ doc pages */
-.VPDoc { padding-bottom: 72px !important; }
+/* The support line, then the footer about 80 px under it. */
+.VPDoc { padding-bottom: 32px !important; }
+.VPDoc .content { padding-bottom: 0 !important; }
 .VPDoc .content-container { padding: 12px 0 0; }
 @media (min-width: 960px) { .VPDoc:not(.has-sidebar) .content-container { max-width: 840px; } }
-@media (max-width: 767px) { .VPDoc { padding: 24px 20px 48px !important; } }
+@media (max-width: 767px) { .VPDoc { padding: 24px 20px 24px !important; } }
 .VPDoc .aside-container { padding-top: calc(var(--vp-nav-height) + 32px) !important; }
 .VPDocAsideOutline .outline-title { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-3); }
 .VPDocAsideOutline .content { border-left-color: var(--sq-line) !important; }
@@ -370,3 +372,25 @@ b, strong { font-weight: 600; }
 .sq-dd li { margin: 0 !important; padding: 14px 0; border-bottom: 1px solid var(--sq-line); line-height: 1.55; }
 .sq-dd li strong { display: block; margin-bottom: 2px; }
 .sq-dd section + section li strong::before { content: '\2715'; margin-right: 8px; font-size: .8em; color: var(--sq-ink-4); }
+
+/* Hardware: the spec sheet, no header row. */
+.vp-doc table.sq-spec { display: table; width: 100%; margin: 28px 0; border-collapse: collapse; font-size: 15.5px; }
+.vp-doc table.sq-spec tr { background: none !important; border: 0; }
+.vp-doc table.sq-spec th, .vp-doc table.sq-spec td { padding: 14px 0; border: 0; border-bottom: 1px solid var(--sq-line); vertical-align: top; text-align: left; line-height: 1.5; }
+.vp-doc table.sq-spec tr:first-child :is(th, td) { border-top: 1px solid var(--sq-line); }
+.vp-doc table.sq-spec th { width: 9.5em; padding-right: 20px; font-weight: 500; color: var(--sq-ink-3); background: none; }
+.vp-doc table.sq-spec td { color: var(--sq-ink); }
+@media (max-width: 560px) { .vp-doc table.sq-spec th { width: 7.5em; } }
+
+/* Beta: the Discord server, as one card. */
+.sq-discord { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 24px 0 8px; padding: 22px 24px; border-radius: 20px; background: #0b0c0f; color: #e8e9ec;
+  box-shadow: 0 30px 60px -36px rgba(16, 24, 40, .5); }
+.sq-discord img { flex: none; width: 56px; height: 56px; border-radius: 14px; margin: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.sq-discord-t { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+.sq-discord-t b { font-size: 18px; color: #fff; letter-spacing: -.01em; }
+.sq-discord-t span { font-size: 15px; line-height: 1.5; color: #a9adb6; }
+.vp-doc .sq-discord .sq-btn { margin: 0; }
+
+/* Install, before the installer is published: one quiet line, not a dead card. */
+.vp-doc .sq-inst-status { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--sq-surface-2); font-size: 15px; line-height: 1.5; color: var(--sq-ink-2); }
+.vp-doc .sq-inst-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sq-ink-4); }

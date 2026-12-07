@@ -7,6 +7,7 @@ import { data } from './recipes.data.mjs'
 import { CATEGORY_LABELS, summary } from '../../../../community/tools/labels.mjs'
 import PlanChart from './PlanChart.vue'
 import { credit } from './credit.mjs'
+import { glyph } from './glyph.mjs'
 
 // Pour-over first: it has the most recipes, and the first pill is the one shown.
 const tabs = Object.entries(CATEGORY_LABELS).sort(([a], [b]) => (a === 'pour-over' ? -1 : b === 'pour-over' ? 1 : 0))
@@ -21,18 +22,6 @@ const query = ref('')
 const SUBMIT = '/recipes/submit'
 const SHARE = { k: 'Your recipe', h: 'Share a recipe', p: 'Fill in a form on GitHub. A bot checks it and opens a pull request; once it is merged, the recipe appears here.', go: 'Open the form' }
 
-// The brewer pictures are the panel's own, cut from its Choose a brewer
-// screen (brewers.webp, 1024 x 600): column and row of each brewer there.
-// Espresso uses the cup from the panel's Home screen.
-const BREWER_CELL = { v60: [0, 0], kalita: [1, 0], chemex: [2, 0], origami: [3, 0], april: [4, 0],
-  stagg: [0, 1], melitta: [1, 1], aeropress: [2, 1], french: [3, 1], clever: [4, 1] }
-function glyph(r) {
-  if (r.type === 'espresso') return { '--g-src': 'url(/screens/home.webp)', '--g-x': 112, '--g-y': 198, '--g-w': 170, '--g-h': 178 }
-  const key = Object.keys(BREWER_CELL).find(k => typeof r.brewer === 'string' && r.brewer.startsWith(k))
-  if (!key) return null
-  const [c, row] = BREWER_CELL[key]
-  return { '--g-src': 'url(/screens/brewers.webp)', '--g-x': 115 + Math.round(198.5 * c) - 47, '--g-y': row ? 340 : 136, '--g-w': 94, '--g-h': 100 }
-}
 // Ratio, temperature and time side by side, at the same size. A value
 // that is a sentence rather than a number is set smaller.
 function facts(r) {
@@ -64,7 +53,7 @@ const shown = computed(() => {
       </div>
       <label class="rc-field rc-search">
         <span class="rc-visually-hidden">Search recipes</span>
-        <input v-model="query" type="search" placeholder="Search name, author or brewer" autocomplete="off" spellcheck="false">
+        <input v-model="query" type="search" placeholder="Search recipes" autocomplete="off" spellcheck="false">
       </label>
       <label class="rc-field">
         <span class="rc-visually-hidden">Sort</span>

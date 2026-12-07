@@ -28,3 +28,6 @@ export const RELEASED = RELEASE.current
 // The one sentence every pre-release note uses; empty once released.
 export const RELEASE_NOTE = RELEASED ? ''
   : `Screens show ${RELEASE.shows}, planned for the next release.` + (RELEASE.label ? ` The current over-the-air release is ${RELEASE.label}.` : '')
+// "The current over-the-air release, 0.4.5," when the manifest names one;
+// without the version (never an empty pair of commas) when it does not.
+export const OTA_NOW = RELEASE.label ? `The current over-the-air release, ${RELEASE.label},` : 'The current over-the-air release'

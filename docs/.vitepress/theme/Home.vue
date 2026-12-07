@@ -25,43 +25,41 @@ const numbers = [
   { v: '29.5', u: 's', k: 'time', s: 'Inside 30.0 ± 2.0 s' },
 ]
 
-// What the panel does: four tiles, each a window cut from a real capture
-// (x, y, w, h in the panel's 1024 x 600 pixels), never shown larger than the
-// capture's own pixels, bleeding off the tile's corner. m: the window a phone shows.
-type Tile = { id: string; src: string; cls?: string; h: string; p: string; crop: number[]; m?: number[]; alt: string }
+// What the panel does: four tiles, each a window on a real capture (x, y,
+// w, h in the panel's 1024 x 600 pixels), never larger than the capture's
+// own pixels. The tile is the screen's own background, so the panel's cards
+// sit straight on it: each window starts and ends in that background, or
+// runs off the tile's bottom edge between two lines, never through one.
+// m: the window a phone shows, which runs off the tile's right edge (as the
+// tuner's does at every width).
+// k: a wide tile's window drawn a little under the capture's own size, so
+// the two tiles in a row come out the same height.
+type Tile = { id: string; src: string; cls?: string; h: string; p: string; crop: number[]; m: number[]; k?: number; alt: string }
 const tiles: Tile[] = [
-  { id: 'bench', src: 'ready', cls: 'is-wide', h: 'Targets, written to your gear',
+  { id: 'bench', src: 'ready', cls: 'is-wide pad-d pad-m', h: 'Targets, written to your gear',
     p: 'Set the bench writes the brew temperature, dose and stop weight to the Gaggiuino, and the preset and speeds to the Motto80. The collar stays by hand.',
-    crop: [452, 300, 548, 224], alt: 'The espresso machine card on the panel: boiler target 93.0 °C and 80 % water, from fresh machine readings, with the Collar check, Devices and Set bench buttons.' },
-  { id: 'bag', src: 'bag', h: 'Rest window from the roast date',
+    crop: [436, 60, 588, 470], m: [436, 300, 290, 230],
+    alt: 'The panel ready to pull: the Classic 9 bar profile with the held 18.0 g dose and a 9.8 s grind time, the espresso machine card with its boiler target of 93.0 °C and 80 % water from fresh machine readings, and the Collar check, Devices and Set bench buttons.' },
+  { id: 'bag', src: 'bag', cls: 'pad-d', h: 'Rest window from the roast date',
     p: 'Days since roast, the best-to day and the grams left after every brew.',
-    crop: [24, 72, 392, 330], alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of 250 g left, about 7 shots, in the hopper.' },
-  { id: 'compare', src: 'compare', h: 'Two shots, side by side',
-    p: 'Time, first drip, yield, grind and rating against this coffee’s best.',
-    crop: [664, 72, 336, 326], alt: 'Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5.' },
-  { id: 'tuner', src: 'tuner', cls: 'is-wide', h: 'Sweeter or brighter, in one tap',
+    crop: [12, 60, 416, 470], m: [12, 60, 416, 350],
+    alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of 250 g left, about 7 shots, in the hopper.' },
+  { id: 'tuner', src: 'tuner', cls: 'bleed-r', h: 'Sweeter or brighter, in one tap',
     p: 'On the 4:6 recipe, Taste and Strength rewrite the pour plan as a Sipquel guide.',
-    crop: [554, 192, 440, 228], alt: 'The 4:6 recipe’s steps on the panel.' },
+    crop: [544, 183, 392, 217], m: [544, 183, 330, 217],
+    alt: 'The 4:6 recipe’s steps on the panel.' },
+  { id: 'compare', src: 'compare', cls: 'is-wide', h: 'Two shots, side by side',
+    p: 'Time, first drip, yield, grind and rating against the previous brew or this coffee’s best.',
+    crop: [652, 60, 372, 340], m: [652, 60, 372, 340], k: 0.88,
+    alt: 'Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5.' },
 ]
 // The tuner: the panel's own Taste choice, Balanced or Sweeter (two captures).
 const taste = ref<'tuner' | 'recipe'>('tuner')
-const bloom = ref(60)
-let bloomRaf = 0
-function setTaste(v: 'tuner' | 'recipe') {
-  taste.value = v
-  const to = v === 'recipe' ? 50 : 60, from = bloom.value, t0 = performance.now()
-  cancelAnimationFrame(bloomRaf)
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { bloom.value = to; return }
-  const step = (now: number) => { const u = Math.min(1, (now - t0) / 420); bloom.value = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 3))); if (u < 1) bloomRaf = requestAnimationFrame(step) }
-  bloomRaf = requestAnimationFrame(step)
-}
 
-// Standby: the bench layout or Coffee News, the panel's two standby layouts.
-// They take turns every 6 s until the switch is used. On a phone each shows
-// as two readable windows of the same capture.
+// Standby: the bench layout or Coffee News, the panel's two standby layouts,
+// chosen with the switch. On a phone each shows as two readable windows of
+// the same capture.
 const standby = ref<'bench' | 'news'>('news')
-let standbyAuto = 0
-const pickStandby = (v: 'bench' | 'news') => { standby.value = v; clearInterval(standbyAuto); standbyAuto = 0 }
 const standbyWins = {
   bench: [{ r: [48, 48, 470, 170], alt: 'The standby clock at 07:42.' },
     { r: [48, 272, 618, 248], alt: 'In the hopper: Kenya Gatomboya AA, day 12, 124 g left, in its best window. Last shot: 1:2.01 in 29.5 s, just now, four stars.' }],
@@ -70,14 +68,14 @@ const standbyWins = {
 }
 const cropVars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
 
-const webPage = ref('web-shot')
+const webPage = ref('web-journal')
 const web = [
-  { id: 'web-shot', t: 'Brew', alt: 'The companion’s Brew page 21 s into a shot: 26.0 g of 36.0 g in the cup, 7.7 bar, 1.8 g/s, the boiler at 93.1 °C, and the live chart of pressure, pump flow and cup weight.' },
   { id: 'web-journal', t: 'Journal', alt: 'The companion’s journal on a phone: today’s Kenya Gatomboya AA shot at 07:41, rated 4, and yesterday’s brews of the other coffees.' },
+  { id: 'web-shot', t: 'Brew', alt: 'The companion’s Brew page 21 s into a shot: 26.0 g of 36.0 g in the cup, 7.7 bar, 1.8 g/s, the boiler at 93.1 °C, and the live chart of pressure, pump flow and cup weight.' },
   { id: 'web-overview', t: 'Home', alt: 'The companion’s Home on a phone: the next shot, House espresso on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.0, 30 s, a Go to Brew button, and Kenya Gatomboya AA on day 12 of its rest window.' },
 ]
 
-const vars = (r: number[], m?: number[]) => { const q = m ?? r; return { '--cx': r[0], '--cy': r[1], '--cw': r[2], '--ch': r[3], '--mx': q[0], '--my': q[1], '--mw': q[2], '--mh': q[3] } }
+const vars = (r: number[], m: number[], k?: number) => ({ '--cx': r[0], '--cy': r[1], '--cw': r[2], '--ch': r[3], '--mx': m[0], '--my': m[1], '--mw': m[2], '--mh': m[3], ...(k ? { '--k': k } : {}) })
 
 // As the band arrives the shot replays once: one time t sweeps the saved
 // curve, the chart draws to t with a cursor on it, and out and time read the
@@ -108,8 +106,6 @@ const numsBand = ref<HTMLElement | null>(null)
 const canReplay = ref(false)
 let rio: IntersectionObserver | null = null
 let nio: IntersectionObserver | null = null
-let sio: IntersectionObserver | null = null
-const night = ref<HTMLElement | null>(null)
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
   canReplay.value = true
@@ -119,22 +115,15 @@ onMounted(() => {
     nio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { nio!.disconnect(); countUp() } }, { threshold: 0.4 })
     nio.observe(numsBand.value!)
   }
-  // Standby takes turns while it is in view and nobody has chosen.
-  sio = new IntersectionObserver((es) => {
-    if (es[0].isIntersecting && !standbyAuto && sio) standbyAuto = window.setInterval(() => { standby.value = standby.value === 'news' ? 'bench' : 'news' }, 6000)
-    else if (!es[0].isIntersecting && standbyAuto) { clearInterval(standbyAuto); standbyAuto = 0 }
-  }, { threshold: 0.3 })
-  sio.observe(night.value!)
   const els = page.value!.querySelectorAll<HTMLElement>('[data-reveal]')
   rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); rio!.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
   els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.height && r.top > window.innerHeight) { el.classList.add('rv'); rio!.observe(el) } })
 })
 onBeforeUnmount(() => {
-  rio?.disconnect(); nio?.disconnect(); sio?.disconnect(); sio = null; clearInterval(standbyAuto); cancelAnimationFrame(countRaf); cancelAnimationFrame(bloomRaf)
+  rio?.disconnect(); nio?.disconnect(); cancelAnimationFrame(countRaf)
   window.removeEventListener('scroll', onScroll); window.removeEventListener('scroll', onScrollEnd); clearTimeout(rvT); document.documentElement.classList.remove('sq-nav-dark2')
 })
-// When standby is picked by hand, it stays.
-const choose = (v: 'bench' | 'news') => { pickStandby(v); sio?.disconnect(); sio = null }
+const choose = (v: 'bench' | 'news') => { standby.value = v }
 
 // The navigation bar turns dark while a dark band passes under it.
 let navRaf = 0
@@ -186,18 +175,15 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           <div class="sqh-tile-copy">
             <h3>{{ t.h }}</h3>
             <p>{{ t.p }}</p>
-            <template v-if="t.id === 'tuner'">
-              <div class="sq-seg sqh-taste" role="group" aria-label="Taste">
-                <button type="button" :aria-pressed="taste === 'tuner'" @click="setTaste('tuner')">Balanced</button>
-                <button type="button" :aria-pressed="taste === 'recipe'" @click="setTaste('recipe')">Sweeter</button>
-              </div>
-              <p class="sqh-bloom" aria-live="polite">Bloom <b>{{ bloom }} g</b></p>
-            </template>
+            <div v-if="t.id === 'tuner'" class="sq-seg sqh-taste" role="group" aria-label="Taste">
+              <button type="button" :aria-pressed="taste === 'tuner'" @click="taste = 'tuner'">Balanced</button>
+              <button type="button" :aria-pressed="taste === 'recipe'" @click="taste = 'recipe'">Sweeter</button>
+            </div>
           </div>
-          <div class="sqh-crop" :style="vars(t.crop, t.m)">
+          <div class="sqh-crop" :style="vars(t.crop, t.m, t.k)">
             <template v-if="t.id === 'tuner'">
-              <img :src="shot('tuner')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'tuner' }" :alt="taste === 'tuner' ? t.alt + ' Balanced: 1. Bloom to 60.0 g, 0:00 to 0:10 at 6.0 g/s.' : ''">
-              <img :src="shot('recipe')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'recipe' }" :alt="taste === 'recipe' ? t.alt + ' Sweeter: 1. Bloom to 50.0 g at 5.0 g/s, wet the bed.' : ''">
+              <img :src="shot('tuner')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'tuner' }" :aria-hidden="taste !== 'tuner'" :alt="t.alt + ' Balanced: 1. Bloom to 60.0 g, 0:00 to 0:10 at 6.0 g/s. 2. Pour to 120.0 g, 0:45 to 0:55 at 6.0 g/s.'">
+              <img :src="shot('recipe')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'recipe' }" :aria-hidden="taste !== 'recipe'" :alt="t.alt + ' Sweeter: 1. Bloom to 50.0 g at 5.0 g/s, wet the bed. 2. Pour to 120.0 g at 7.0 g/s, completing the first 40 percent.'">
             </template>
             <img v-else :src="shot(t.src)" width="1024" height="600" loading="lazy" decoding="async" :alt="t.alt">
           </div>
@@ -206,7 +192,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
       <ul class="sqh-facts" data-reveal>
         <li><b>13 built-in recipes</b><span>Pour-over and immersion, each credited, and a community library.</span><a href="/recipes/">Recipes <span aria-hidden="true">→</span></a></li>
         <li><b>Signed updates over Wi-Fi</b><span>Checks daily, installs when you say, and goes back to the previous version unless the new one reaches Home.</span><a href="/install#after-that-updates-over-the-air">Updates <span aria-hidden="true">→</span></a></li>
-        <li><b>Works with</b><span>Gaggiuino, BOOKOO Motto80 and Themis, tested. GaggiMate, Fellow kettles and 12 scale families, not yet tested with the real device.</span><a href="/guide/devices">Devices <span aria-hidden="true">→</span></a></li>
+        <li><b>Works with</b><span>Gaggiuino, BOOKOO Motto80 and Themis, tested. GaggiMate, Fellow kettles and 11 more scale families<template v-if="!RELEASED"> (next release)</template>, not yet tested with the real devices.</span><a href="/guide/devices">Devices <span aria-hidden="true">→</span></a></li>
       </ul>
     </section>
 
@@ -229,17 +215,19 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           <div class="sqh-ph-body">
             <img v-for="w in web" :key="w.id" :class="{ on: webPage === w.id }" :src="shot(w.id)" width="390" height="844" loading="lazy" decoding="async" :alt="w.alt" :aria-hidden="webPage !== w.id">
           </div>
-          <div class="sq-seg sqh-ph-seg" role="group" aria-label="Page of sipquel.local">
+        </div>
+        <figcaption>
+          <div class="sq-seg sqh-ph-seg" role="group" aria-label="Page of sipquel.local on the phone">
             <button v-for="w in web" :key="w.id" type="button" :aria-pressed="webPage === w.id" @click="webPage = w.id">{{ w.t }}</button>
           </div>
-        </div>
-        <figcaption>The panel’s Home and sipquel.local on a phone, captured from the same firmware with sample data.</figcaption>
+          <span>The panel’s Home and sipquel.local on a phone, captured from the same firmware with sample data.</span>
+        </figcaption>
       </figure>
     </section>
 
     <!-- The finale: standby, then install, on the dark stage -->
     <div class="sqh-dusk" aria-hidden="true" />
-    <section ref="night" class="sqh-night" data-nav="dark" aria-labelledby="sqh-night-title">
+    <section class="sqh-night" data-nav="dark" aria-labelledby="sqh-night-title">
       <div class="sqh-wrap sqh-wrap-wide">
         <header class="sqh-night-head" data-reveal>
           <h2 id="sqh-night-title">The clock, with your bench or the news</h2>
@@ -269,7 +257,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           </div>
           <figcaption>
             <span v-if="standby === 'bench'">The bench: the coffee in the hopper and its rest window, the last shot and the next maintenance.</span>
-            <span v-else>Coffee News: a headline from 14 coffee sites, its publisher and date, and a QR code for your phone.<template v-if="!RELEASED"> Coming with the next release.</template></span>
+            <span v-else>Coffee News: a headline from 14 coffee sites, its publisher and date, and a QR code for your phone.</span>
             <span class="sqh-night-line">A touch wakes it; a weight change, a grinder start or a shot opens Brew · Auto theme: Day from 07:00, Night from 20:00</span>
           </figcaption>
         </figure>
@@ -340,32 +328,29 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
 .k-p, .k-w { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--sq-accent); }
 .k-w { background: #b0466a; }
 
-/* Features: four tiles on the panel's own grey, each window bleeding off its corner. */
+/* Features: four tiles in the panel's own background, so its cards sit
+   straight on the tile with no frame and no seam. Each window is at most the
+   capture's own pixels; windows that end in the background keep a margin
+   under them (pad-d, pad-m), the others run off the tile's bottom edge. */
 #features .sqh-h { margin-bottom: 36px; }
 .sqh-bento { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-.sqh-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-width: 0; padding: 32px 0 0 32px; overflow: hidden; isolation: isolate;
-  grid-column: span 2; border-radius: 24px; background: #ebebee; min-height: 420px; }
+.sqh-tile { position: relative; display: flex; flex-direction: column; gap: 28px; min-width: 0; padding: 34px 34px 0; overflow: hidden; isolation: isolate;
+  grid-column: span 2; border-radius: 24px; background: #f6f6f6;
+  box-shadow: 0 0 0 1px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .04), 0 28px 56px -36px rgba(16, 24, 40, .28); }
+.sqh-tile.is-tuner { background: #fff; }
 .sqh-tile.is-wide { grid-column: span 3; }
-.sqh-tile-copy { padding-right: 32px; max-width: 480px; }
-.sqh-tile h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.12; font-weight: 600; letter-spacing: -.03em; color: var(--sq-ink); text-wrap: balance; }
-.sqh-tile-copy > p:not(.sqh-bloom) { margin-top: 10px !important; font-size: 16px; line-height: 1.5; color: var(--sq-ink-3); text-wrap: pretty; }
-/* The window: its own card's proportions, its own pixels at most, held to the tile's bottom right. Phones show m. */
-.sqh-crop { --x: var(--mx); --y: var(--my); --w: var(--mw); --h: var(--mh); position: relative; align-self: flex-end; overflow: hidden; flex: none;
-  width: min(100% - 28px, calc(var(--w) * 1px)); aspect-ratio: var(--w) / var(--h); border-radius: 16px 0 0 0; background: #f6f6f6;
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, .06), -12px -12px 40px -24px rgba(16, 24, 40, .28); transition: transform .6s var(--ease); }
+.sqh-tile.pad-d { padding-bottom: 22px; }
+.sqh-tile-copy { max-width: 520px; }
+.sqh-tile h3 { min-width: 12ch; font-size: clamp(22px, 1.9vw, 27px); line-height: 1.12; font-weight: 600; letter-spacing: -.03em; color: var(--sq-ink); text-wrap: balance; }
+.sqh-tile-copy > p { margin-top: 10px !important; font-size: 16px; line-height: 1.5; color: var(--sq-ink-3); text-wrap: pretty; }
+.sqh-crop { --x: var(--mx); --y: var(--my); --w: var(--mw); --h: var(--mh); position: relative; flex: none; margin: auto -34px 0; align-self: center; overflow: hidden;
+  width: min(100% + 68px, calc(var(--w) * var(--k, 1) * 1px)); aspect-ratio: var(--w) / var(--h); }
 .sqh-crop img { position: absolute; max-width: none !important; height: auto; display: block; transition: opacity .35s ease;
   width: calc(1024 / var(--w) * 100%); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
 .sqh-crop img.off { opacity: 0; }
-.sqh-tile:hover .sqh-crop { transform: translate3d(-4px, -4px, 0); }
-/* The tuner: the copy and its control on the left, the steps card at its own size on the right. */
-.sqh-taste { margin-top: 22px; background: #dcdce0; }
-.sqh-bloom { margin-top: 14px !important; font-size: 15px; color: var(--sq-ink-3); }
-.sqh-bloom b { display: inline-block; min-width: 3.2em; margin-left: 4px; font-size: 20px; font-weight: 600; color: var(--sq-ink); font-variant-numeric: tabular-nums; }
-@media (min-width: 1024px) {
-  .sqh-tile.is-tuner { flex-direction: row; align-items: stretch; }
-  .sqh-tile.is-tuner .sqh-tile-copy { flex: 1 1 42%; padding-bottom: 32px; }
-  .sqh-tile.is-tuner .sqh-crop { width: min(62%, calc(var(--w) * 1px)); }
-}
+.sqh-taste { margin-top: 20px; background: #ececef; }
+/* The steps card runs on past the tile's right edge, level with the copy on the left. */
+.sqh-tile.bleed-r .sqh-crop { align-self: flex-end; margin: auto -34px 0 0; width: min(100% + 34px, calc(var(--w) * 1px)); }
 @media (min-width: 721px) { .sqh-crop { --x: var(--cx); --y: var(--cy); --w: var(--cw); --h: var(--ch); } }
 .sqh-facts { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .sqh-facts li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--sq-ink-3); }
@@ -373,30 +358,34 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
 .sqh-facts a { margin-top: 4px; color: var(--sq-accent-ink); font-weight: 600; }
 .sqh-facts a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* The companion: the phone over the panel's corner, its pages under it. */
-.sqh-phone { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+/* The companion: the phone over the panel's right side; the page switch and
+   the caption directly under the panel. */
+.sqh-phone { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.sqh-phone-copy { padding-top: 4px; }
 .sqh-phone-copy > p { margin-top: 18px !important; font-size: 17px; line-height: 1.55; color: var(--sq-ink-3); max-width: 440px; }
 .sqh-phone ul { list-style: none; margin: 22px 0 0; padding: 0; }
 .sqh-phone li { position: relative; margin: 0; padding: 6px 0 6px 22px; font-size: 16px; line-height: 1.45; color: var(--sq-ink-2); }
 .sqh-phone li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--sq-accent); }
-.sqh .sqh-duo { position: relative; padding: 0 0 calc(31% + 40px); }
-.sqh-duo-panel { width: 86%; padding: clamp(5px, .75%, 8px); border-radius: clamp(12px, 1.4vw, 16px); background: linear-gradient(155deg, #34363c 0%, #16171b 22%, #0b0c0e 60%, #141518 100%);
+/* The figure is as tall as the phone that hangs off the panel. */
+.sqh .sqh-duo { position: relative; aspect-ratio: 1 / .9; }
+.sqh-duo-panel { width: 78%; padding: clamp(5px, .75%, 8px); border-radius: clamp(12px, 1.4vw, 16px); background: linear-gradient(155deg, #34363c 0%, #16171b 22%, #0b0c0e 60%, #141518 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(16, 24, 40, .28), 0 40px 80px -36px rgba(16, 24, 40, .4); }
 .sqh-duo-scr { position: relative; overflow: hidden; aspect-ratio: 1024 / 600; border-radius: clamp(3px, .45vw, 6px); background: #f6f6f6; }
 .sqh-duo-scr img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sqh-ph { position: absolute; right: 0; top: 16%; width: 30%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.sqh-ph-body { position: relative; width: 100%; padding: 6px; border-radius: 34px; background: linear-gradient(155deg, #34363c, #111216 30%, #0b0c0e);
+.sqh-ph { position: absolute; z-index: 1; right: 0; top: 0; margin-top: 5%; width: 38%; }
+.sqh-ph-body { position: relative; width: 100%; padding: 6px; border-radius: 36px; background: linear-gradient(155deg, #34363c, #111216 30%, #0b0c0e);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 2px 3px rgba(16, 24, 40, .14), 0 30px 60px -24px rgba(16, 24, 40, .5); }
 .sqh-ph-body::before { content: ""; display: block; aspect-ratio: 390 / 844; }
-.sqh-ph-body img { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); max-width: none !important; border-radius: 28px; opacity: 0; transition: opacity .45s var(--ease); }
+.sqh-ph-body img { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); max-width: none !important; border-radius: 30px; opacity: 0; transition: opacity .45s var(--ease); }
 .sqh-ph-body img.on { opacity: 1; }
-.sqh-ph-seg { box-shadow: 0 6px 16px -8px rgba(16, 24, 40, .3); }
-.sqh-ph-seg button { height: 34px; padding: 0 13px; font-size: 14px; }
-.sqh-duo figcaption { position: absolute; left: 0; bottom: 0; width: 58%; font-size: 13.5px; line-height: 1.5; color: var(--sq-ink-3); }
+.sqh-duo figcaption { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 56%; margin-top: 22px; font-size: 13.5px; line-height: 1.5; color: var(--sq-ink-3); }
+.sqh-ph-seg { max-width: 100%; }
+.sqh-ph-seg button { height: 34px; padding: 0 14px; font-size: 14px; }
 
 /* The finale: a long fall into the dark stage, standby, then install. */
-.sqh-dusk { height: clamp(220px, 50vh, 520px); margin-top: clamp(40px, 6vw, 80px); background: linear-gradient(var(--sq-bg), #d9dadd 22%, #6c6f76 52%, #1b1d22 80%, var(--ink-dark)); }
-.sqh-night { position: relative; isolation: isolate; overflow: hidden; padding: clamp(24px, 4vw, 56px) 0 clamp(64px, 8vw, 112px); background: var(--ink-dark); color: #e8e9ec; }
+.sqh-dusk { height: 0; margin-top: clamp(96px, 11vw, 160px); }
+/* A clean edge into the dark stage, no grey fall. */
+.sqh-night { position: relative; isolation: isolate; overflow: hidden; padding: clamp(72px, 9vw, 128px) 0 clamp(64px, 8vw, 112px); background: var(--ink-dark); color: #e8e9ec; }
 .sqh-night::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 30%; width: 90vw; height: 50vw; transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(62, 106, 225, .2), rgba(62, 106, 225, 0)); pointer-events: none; }
 .sqh-night-head { max-width: 900px; margin: 0 auto; text-align: center; }
@@ -415,7 +404,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
 .sqh-night-seg button { color: #a9adb6; }
 .sqh-night-seg button:hover { color: #fff; }
 .sqh-night-seg button[aria-pressed="true"] { background: #2a2d34; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
-.sqh-night-stage figcaption { display: grid; gap: 6px; margin: 22px auto 0; max-width: 820px; text-align: center; font-size: 15px; line-height: 1.5; color: #a9adb6; }
+.sqh-night-stage figcaption { display: grid; gap: 6px; margin: 22px auto 0; max-width: 820px; text-align: center; font-size: 15px; line-height: 1.5; color: #a9adb6; text-wrap: balance; }
 .sqh-night-line { font-size: 14px; color: #7f838c; }
 
 /* Install, on the same dark stage */
@@ -442,12 +431,12 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
 /* Reveal: below the fold only, transform with opacity. */
 .sqh [data-reveal].rv { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .48s ease var(--d, 0ms), transform .9s var(--ease) var(--d, 0ms); }
 .sqh [data-reveal].rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .sqh-crop, .sqh-crop img, .sqh-night-scr img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sqh-crop img, .sqh-night-scr img, .sqh-ph-body img { transition: none; } }
 
 @media (max-width: 1023px) {
   .sqh-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sqh-tile, .sqh-tile.is-wide { grid-column: span 1; }
-  .sqh-tile.is-bench, .sqh-tile.is-tuner { grid-column: 1 / -1; }
+  .sqh-tile.is-bench, .sqh-tile.is-compare { grid-column: 1 / -1; }
   .sqh-final { grid-template-columns: minmax(0, 1fr); }
   .sqh-phone { grid-template-columns: minmax(0, 1fr); }
   .sqh-facts { grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -470,13 +459,16 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
   .sqh-chart { margin-top: 36px !important; }
   .sqh-chart-note { margin-left: 0; }
   .sqh-bento { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .sqh-tile, .sqh-tile.is-wide { grid-column: 1 / -1; min-height: 0; padding: 26px 0 0 22px; border-radius: 20px; }
+  .sqh-tile, .sqh-tile.is-wide { grid-column: 1 / -1; gap: 22px; padding: 26px 0 0 22px; border-radius: 20px; }
+  .sqh-tile.pad-d { padding-bottom: 0; }
+  .sqh-tile.pad-m { padding-bottom: 18px; }
   .sqh-tile-copy { padding-right: 22px; }
-  .sqh-tile .sqh-crop { width: calc(100% - 18px); }
-  .sqh .sqh-duo { padding-bottom: 0; }
+  /* Phones: the window runs off the tile's right edge. */
+  .sqh-crop, .sqh-tile.bleed-r .sqh-crop { align-self: flex-end; margin: auto 0 0 -22px; width: min(100% + 22px, calc(var(--w) * 1px)); }
+  .sqh .sqh-duo { aspect-ratio: auto; }
   .sqh-duo-panel { width: 100%; }
-  .sqh-ph { position: relative; top: auto; right: auto; width: min(260px, 72%); margin: -18% 0 0 auto; }
-  .sqh-duo figcaption { position: static; width: auto; margin-top: 14px; }
+  .sqh-ph { position: relative; top: auto; right: auto; width: min(250px, 64%); margin: -16% 0 0 auto; }
+  .sqh-duo figcaption { width: auto; margin-top: 18px; }
   .sqh-night-head { text-align: left; }
   .sqh-night-head > p { margin-left: 0 !important; font-size: 17px; }
   .sqh-night-stage figcaption { text-align: left; }

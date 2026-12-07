@@ -10,10 +10,11 @@ import { INSTALLER, RELEASED, RELEASE_NOTE } from './site'
 // Wide windows: the words on the left, the panel on the right in the Night
 // theme on a dark stage, turned a little towards them. It opens on the
 // finished 07:42 shot, shows it saved, then replays it. Scrolling flattens the
-// panel, the stage turns light and the screen dissolves into the Day theme,
-// and the page moves through six chapters in the same left column. In each,
-// the camera moves in on the card the chapter is about (never past the
-// capture's own pixels) and a label sits under the glass.
+// panel, and the Day stage rises from below; where its edge crosses the glass
+// the screen turns from Night to Day. The page then moves
+// through six chapters in the same left column. In each,
+// the card the chapter is about is lifted forward on the screen and a label
+// sits under the glass; the panel itself holds one place.
 //
 // Phones: two close-ups of the live shot screen in Night, the cup weight and
 // the chart, opening on the finished shot and replaying it. Phones, tablets, short windows and reduced motion
@@ -41,7 +42,7 @@ const caps: Cap[] = [
   { n: '05', label: 'Pour-over', title: 'Pour-over, step by step',
     text: 'Each pour has a target weight and time. Your scale fills it in live, and the finished brew is drawn over the plan.' },
   { n: '06', label: 'Journal', title: 'Journal',
-    text: 'Every brew with its curve and rating. Compare two shots side by side, or open one and pull it again.' },
+    text: 'Every brew with its numbers and rating. Open one for its curve, compare it with another, or pull it again.' },
 ]
 
 // Spotlights: a whole card of the capture (x, y, w, h in the panel's
@@ -66,8 +67,8 @@ const CH: Chapter[] = [
     { from: 0.1, to: 0.44, r: [48, 302, 344, 112], label: 'The pour you are on, with its target', img: 'pour' },
     { from: 0.58, to: 1, r: [432, 170, 568, 282], label: 'This brew against the plan', img: 'pour-done' }] },
   { cap: 5, span: 0.7, spots: [
-    { from: 0.08, to: 0.44, r: [496, 72, 504, 452], label: 'Each brew with its curve', img: 'journal' },
-    { from: 0.6, to: 1, r: [664, 72, 336, 326], label: 'Two shots, side by side', img: 'compare' }] },
+    { from: 0.08, to: 0.44, r: [24, 72, 456, 452], label: 'Every brew, with its rating', img: 'journal' },
+    { from: 0.56, to: 1, r: [496, 72, 504, 452], label: 'Its curve, and Pull it again', img: 'journal' }] },
 ]
 const T = 0.9 // hero to the story, in window heights; --lp-len in the CSS follows it
 const spots = CH.flatMap((c, ch) => c.spots.map((s) => ({ ...s, ch })))
@@ -86,7 +87,6 @@ const lateScreens = [
   { id: 'pour', alt: 'A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan.' },
   { id: 'pour-done', alt: 'Brew complete in 3:01: 250 g of water at 1:16.7, every pour against the plan, saved and rated five stars.' },
   { id: 'journal', alt: 'The journal: the latest Kenya Gatomboya AA shots with dose, yield, ratio, time and rating, the newest one open with its pressure curve.' },
-  { id: 'compare', alt: 'Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5.' },
 ]
 // The stacked story (phones, tablets, reduced motion): each row is a close-up
 // window on its screen, with the whole screen one tap away.
@@ -114,13 +114,12 @@ const chips = {
 }
 const root = ref<HTMLElement | null>(null)
 const exitEl = ref<HTMLElement | null>(null)
-const cue = ref<HTMLElement | null>(null)
 // The hero stage is dark; the navigation bar follows it.
 const navDark = (on: boolean) => document.documentElement.classList.toggle('sq-nav-dark', on)
 let navRaf = 0
 const onScrollNav = () => {
   if (pinned || navRaf) return
-  navRaf = requestAnimationFrame(() => { navRaf = 0; const b = fadeEl.value?.getBoundingClientRect(); navDark(!!b && b.top + b.height * 0.5 > 64) })
+  navRaf = requestAnimationFrame(() => { navRaf = 0; const b = stage.value?.getBoundingClientRect(); navDark(!!b && b.bottom > 64) })
 }
 // The panel turns in only once its capture is decoded, so the turn never
 // plays on an empty slab; the screen is painted from the first frame.
@@ -139,7 +138,6 @@ const heroText = ref<HTMLElement | null>(null)
 const shadow = ref<HTMLElement | null>(null)
 const caps$ = ref<HTMLElement | null>(null)
 const fillBar = ref<HTMLElement | null>(null)
-const fadeEl = ref<HTMLElement | null>(null)
 const svg = ref<SVGSVGElement | null>(null)
 const cvs = ref<HTMLCanvasElement | null>(null)
 const nSvg = ref<SVGSVGElement | null>(null)
@@ -169,12 +167,10 @@ let views: ShotView[] = []
 let nView: ShotView | null = null
 let raf = 0, timer = 0, visible = true, reduced = false, pinned = false, phone = false
 let mq: MediaQueryList | null = null, mqPhone: MediaQueryList | null = null
-let L = { vh: 0, stick: 0, W: 0, H: 0, cx: 0, cy: 0, sw: 0, sh: 0, col: 0, stageW: 0 }
+let L = { vh: 0, stick: 0, W: 0, H: 0, cx: 0, cy: 0, sw: 0, sh: 0 }
 let eNow = 0, tShot = 0
 let mx = 0, my = 0, mxT = 0, myT = 0
 let last = 0, heroT = 0, lastTapKey = ''
-// The camera: zoom z about the point (ox, oy) of the panel, from its centre.
-const cam = { z: 1, ox: 0, oy: 0 }, camT = { z: 1, ox: 0, oy: 0 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 // Every replay starts at 14 s: from there the firmware's pace pill reads
@@ -191,7 +187,7 @@ const show = (id: string) => { if (loaded[id]) screen.value = id; else need(id) 
 const render = (t: number) => { for (const v of views) v.render(t) }
 
 function clearInline() {
-  for (const el of [panel.value, heroText.value, caps$.value, shadow.value, chip.value, stage.value, exitEl.value, cue.value]) el?.removeAttribute('style')
+  for (const el of [panel.value, heroText.value, caps$.value, shadow.value, chip.value, stage.value, exitEl.value]) el?.removeAttribute('style')
 }
 
 function density() {
@@ -213,7 +209,7 @@ function layout() {
   const st = stage.value!, p = panel.value!
   const scr = p.querySelector<HTMLElement>('.lp-screen')!
   L = { vh: st.clientHeight, stick: parseFloat(getComputedStyle(st).top) || 0, W: p.offsetWidth, H: p.offsetHeight, cx: p.offsetLeft, cy: p.offsetTop,
-    sw: scr.offsetWidth, sh: scr.offsetHeight, col: caps$.value!.offsetLeft + caps$.value!.offsetWidth, stageW: st.clientWidth }
+    sw: scr.offsetWidth, sh: scr.offsetHeight }
   // The floor shadow under the panel's box (its left/top are the centre).
   const s = shadow.value!
   s.style.width = L.W * 0.8 + 'px'; s.style.left = L.cx - L.W * 0.4 + 'px'; s.style.top = L.cy + L.H / 2 - 18 + 'px'
@@ -222,37 +218,31 @@ function layout() {
   c.style.left = L.cx + 'px'; c.style.top = L.cy + L.H / 2 + 26 + 'px'
 }
 
-// The camera on a card: as close as the column, the bar above and the room
-// below allow, never past the capture's own pixels, the card held in place.
-function aim(r?: number[]) {
-  if (!r || !L.W) { camT.z = 1; return }
-  const ox = ((r[0] + r[2] / 2) / 1024 - 0.5) * L.sw, oy = ((r[1] + r[3] / 2) / 600 - 0.5) * L.sh
-  const lab = 76 // the label under the glass
-  const lim = [1024 / L.sw, 1.22,
-    (L.cx + ox - L.col - 28) / (ox + L.W / 2),
-    (L.cy + oy - 10) / (oy + L.H / 2),
-    (L.vh - 10 - L.cy - oy) / (L.H / 2 + lab - oy),
-    (L.stageW - 10 - L.cx - ox) / (L.W / 2 - ox)]
-  const z = Math.max(1, Math.min(...lim.filter((v) => isFinite(v) && v > 0)))
-  camT.z = z < 1.025 ? 1 : z; camT.ox = ox; camT.oy = oy
-}
-
 // The hero pose: turned towards the words; flat once the story starts.
 function pose(e: number) {
   const k = 1 - smooth(clamp(e))
   const ry = (-6 + mx * 1.5) * k, rx = (2 - my * 1.2) * k
-  const dx = -cam.ox * (cam.z - 1), dy = -cam.oy * (cam.z - 1)
-  panel.value!.style.transform = `translate(-50%,-50%) translate3d(${(-10 * k + dx).toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${cam.z.toFixed(4)}) perspective(2400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+  panel.value!.style.transform = `translate(-50%,-50%) translate3d(${(-10 * k).toFixed(1)}px,0,0) perspective(2400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+  // The words leave first, on their own quicker curve, so they are gone
+  // before any light reaches them.
   const h = heroText.value!
-  h.style.opacity = String(clamp(1 - e * 1.7))
-  h.style.transform = `translate3d(0,${(-e * 70).toFixed(1)}px,0)`
-  h.style.visibility = e > 0.6 ? 'hidden' : ''
-  chip.value!.style.opacity = String(clamp(1 - e * 3))
-  // The stage and the screen turn from Night to Day together.
-  const dk = 1 - smooth(clamp((e - 0.1) / 0.62))
-  stage.value!.style.setProperty('--dk', dk.toFixed(3))
-  stage.value!.classList.toggle('is-hero', e < 0.3)
-  return dk
+  h.style.opacity = String(clamp(1 - e * 4.5))
+  h.style.transform = `translate3d(0,${(-e * 60).toFixed(1)}px,0)`
+  h.style.visibility = e > 0.25 ? 'hidden' : ''
+  chip.value!.style.opacity = String(clamp(1 - e * 4.5))
+  // Then the Day stage rises from below with a soft edge, and the screen
+  // turns from Night to Day where that edge crosses it: never a grey blend.
+  const wp = smooth(clamp((e - 0.18) / 0.6))
+  const st = stage.value!
+  st.style.setProperty('--wp', wp.toFixed(4))
+  st.style.setProperty('--dk', (1 - wp).toFixed(3))
+  if (L.sh) {
+    const E = 140, line = L.vh - (wp * (L.vh + E) - E / 2)
+    const scrBottom = L.cy + L.sh / 2
+    st.style.setProperty('--sm', (scrBottom - line).toFixed(1) + 'px')
+    st.style.setProperty('--se', (L.sh * 0.07).toFixed(1) + 'px')
+  }
+  return 1 - wp
 }
 
 function tapAt(x: number, y: number, key: string) {
@@ -267,9 +257,25 @@ function tapAt(x: number, y: number, key: string) {
 // The hero loop: the finished shot, then the saved shot, then the shot again
 // from 14 s in real time, held at its end, saved, and round again. Phones
 // show the two close-ups of the shot screen: finished, then the replay.
-const FIRST = 3, DONE = 4.5, HOLD = 2, RUN = SHOT.end - START
+// It plays twice, then rests on the finished shot; the button by the note
+// pauses it there or plays it again.
+const FIRST = 3, DONE = 4.5, HOLD = 2, RUN = SHOT.end - START, ROUNDS = 2
+const paused = ref(false)
+function togglePause() {
+  paused.value = !paused.value
+  if (!paused.value) heroT = FIRST - 0.5
+  kick()
+}
 function hero(dt: number) {
-  heroT += dt
+  if (!paused.value) heroT += dt
+  const cycle = phone && !whole.value ? RUN + HOLD + 0.6 : DONE + RUN + HOLD
+  if (!paused.value && heroT > FIRST + ROUNDS * cycle) paused.value = true
+  if (paused.value) {
+    night.value = 'final'
+    if (phone && !whole.value) render(SHOT.end)
+    else { hT = SHOT.end; nView?.render(hT) }
+    return
+  }
   if (phone && !whole.value) {
     const u = heroT < FIRST || !nightOk.value ? -1 : (heroT - FIRST) % (RUN + HOLD + 0.6)
     night.value = u < 0 ? 'final' : 'live'
@@ -303,14 +309,13 @@ function story(s: number) {
     show('shot'); render(tShot)
   } else if (i === 3) { show('shot-done'); if (l > 0.3) tapAt(217, 382, 'story-star') }
   else if (i === 4) show(l < 0.52 ? 'pour' : 'pour-done')
-  else show(l < 0.52 ? 'journal' : 'compare')
+  else show('journal')
   if (i !== 3 && i !== 0) lastTapKey = ''
   // A spotlight only on the screen it was chosen for.
   const total = CH.reduce((a, c) => a + c.span, 0)
   lit.value = s > total - 0.04 ? -1 : spots.findIndex((o) => o.ch === i && l >= o.from && l <= o.to)
-  aim(lit.value >= 0 ? spots[lit.value].r : undefined)
   need('home', 'dose', 'ready', 'shot', 'shot-done')
-  if (s > 0.8) need('pour', 'pour-done', 'journal', 'compare')
+  if (s > 0.8) need('pour', 'pour-done', 'journal')
   fillBar.value!.style.transform = `scaleX(${clamp(s / total).toFixed(4)})`
 }
 
@@ -328,7 +333,6 @@ function frame(now: number) {
     eNow += (eT - eNow) * 0.2
     if (Math.abs(eT - eNow) < 0.0005) eNow = eT
     mx += (mxT - mx) * 0.08; my += (myT - my) * 0.08
-    for (const k of ['z', 'ox', 'oy'] as const) { cam[k] += (camT[k] - cam[k]) * 0.09; if (Math.abs(camT[k] - cam[k]) < 0.0004) cam[k] = camT[k] }
     const dk = pose(eNow)
     const s = (y - T * vh) / vh
     if (s < -T * 0.25) {
@@ -336,7 +340,7 @@ function frame(now: number) {
       // Scrolling holds the loop, and the Day screen under the Night one is
       // the same screen at the same second, so the change reads as the
       // panel's own switch from Night to Day.
-      hero(eNow > 0.02 ? 0 : dt); cap.value = -1; dark.value = false; lit.value = -1; camT.z = 1
+      hero(eNow > 0.02 ? 0 : dt); cap.value = -1; dark.value = false; lit.value = -1
       show(night.value === 'done' ? 'shot-done' : 'shot'); render(hT)
       fillBar.value!.style.transform = 'scaleX(0)'
     } else { tShot = Math.max(START, tShot); story(Math.max(0, s)) }
@@ -349,8 +353,7 @@ function frame(now: number) {
       caps$.value!.style.opacity = String(1 - out); caps$.value!.style.transform = `translate3d(0,${(-24 * out).toFixed(1)}px,0)`
       exitEl.value!.style.opacity = String(1 - out)
     } else if (stage.value!.style.transform) { stage.value!.style.transform = ''; caps$.value!.style.opacity = ''; caps$.value!.style.transform = ''; exitEl.value!.style.opacity = '' }
-    cue.value!.style.opacity = String(clamp(1 - eNow * 4))
-    navDark(r.bottom > L.stick + 40 && (dark.value || dk > 0.5))
+    navDark(r.bottom > L.stick + 40 && (dark.value || dk > 0.08))
     raf = requestAnimationFrame(frame)
   } else {
     hero(dt)
@@ -387,7 +390,7 @@ function mountViews() {
 }
 const onMode = () => {
   pinned = !!mq?.matches; phone = !!mqPhone?.matches
-  night.value = 'final'; cap.value = -1; dark.value = false; heroT = 0; lit.value = -1; camT.z = cam.z = 1
+  night.value = 'final'; cap.value = -1; dark.value = false; heroT = 0; paused.value = false; lit.value = -1
   onScrollNav()
   cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0
   mountViews(); layout(); if (pinned) pose(0); else stage.value?.style.removeProperty('--dk'); kick()
@@ -478,8 +481,10 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <figcaption class="lp-mob-cap">
-          <span class="lp-live" aria-hidden="true" />
-          <span class="lp-note-t">{{ night === 'live' ? 'Close-ups of the panel’s shot screen, replaying a sample shot by the firmware’s rules.' : 'Close-ups of the panel’s shot screen at the end of a sample shot.' }}</span>
+          <button type="button" class="lp-pause" :aria-pressed="!paused" :aria-label="paused ? 'Play the sample shot' : 'Pause the sample shot'" @click="togglePause">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path v-if="paused" d="M5 3.5v9l7.5-4.5z" /><path v-else d="M5 3.5h2v9H5zM9 3.5h2v9H9z" /></svg>
+          </button>
+          <span class="lp-note-t">{{ night === 'live' && !paused ? 'Close-ups of the panel’s shot screen, replaying a sample shot by the firmware’s rules.' : 'Close-ups of the panel’s shot screen at the end of a sample shot.' }}</span>
           <span class="lp-note-r">Close-ups of the panel’s shot screen at the end of a sample shot.</span>
         </figcaption>
         <button type="button" class="lp-mob-whole" tabindex="-1" aria-hidden="true" @click="toggleWhole" />
@@ -527,10 +532,14 @@ onBeforeUnmount(() => {
           <span v-for="(o, i) in spots" :key="'l' + i" class="lp-lab" :class="{ on: lit === i }" :style="{ left: labelLeft(o.r) }" aria-hidden="true">{{ o.label }}</span>
         </div>
       </div>
-      <p ref="chip" class="lp-chip"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">{{ chipText }}</span><span class="lp-note-r">{{ chips.final }}</span></p>
+      <p ref="chip" class="lp-chip">
+        <button type="button" class="lp-pause" :aria-pressed="!paused" :aria-label="paused ? 'Play the sample shot' : 'Pause the sample shot'" :title="paused ? 'Play' : 'Pause'" @click="togglePause">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path v-if="paused" d="M5 3.5v9l7.5-4.5z" /><path v-else d="M5 3.5h2v9H5zM9 3.5h2v9H9z" /></svg>
+        </button>
+        <span class="lp-note-t">{{ paused ? chips.final : chipText }}</span><span class="lp-note-r">{{ chips.final }}</span>
+      </p>
       <button type="button" class="lp-whole" :aria-pressed="whole" @click="toggleWhole">Show the close-ups</button>
       <p v-if="!RELEASED" class="lp-devnote is-low">{{ RELEASE_NOTE }}</p>
-      <a ref="cue" class="lp-cue" href="#lp-tour" @click.prevent="goTo(0)"><span class="lp-cue-line" aria-hidden="true" />Scroll for the tour</a>
 
       <div ref="caps$" class="lp-caps">
         <div class="lp-rail" role="group" aria-label="Tour chapters">
@@ -548,8 +557,6 @@ onBeforeUnmount(() => {
         <a class="lp-skip" href="#after-story">Skip the tour <span aria-hidden="true">↓</span></a>
       </div>
     </div>
-    <!-- Unpinned, the dark stage gives way to the page through a long gradient. -->
-    <div ref="fadeEl" class="lp-fade" aria-hidden="true" />
   </section>
 
   <!-- Phones, tablets and reduced motion: the same chapters, stacked. With the
@@ -572,8 +579,7 @@ onBeforeUnmount(() => {
    (phones, tablets, short windows and reduced motion) */
 .lp { position: relative; overflow-y: clip; --lp-len: 6.8; --ease: cubic-bezier(.2, .8, .2, 1); }
 .Layout:has(.lp) .VPLocalNav { display: none; }
-.lp-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 56px; overflow: clip; }
-.lp-cue { display: none; }
+.lp-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; overflow: clip; }
 .lp-hero { position: relative; z-index: 2; width: 100%; max-width: 760px; text-align: center; }
 .lp-panel { position: relative; z-index: 1; width: 100%; margin: 36px 0 0; }
 .lp-shadow, .lp-caps, .lp-mob, .lp-lab { display: none; }
@@ -603,8 +609,6 @@ onBeforeUnmount(() => {
 .lp-stage:not(.is-story) :is(.lp-whole, .lp-mob-full) { background: rgba(255, 255, 255, .08); color: #f4f5f7; border-color: rgba(255, 255, 255, .2); }
 .lp-stage:not(.is-story) .lp-mob-win { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 0 0 1px rgba(255, 255, 255, .06),
     0 2px 2px rgba(0, 0, 0, .5), 0 60px 140px -40px rgba(62, 106, 225, .5); }
-/* Unpinned: a long gradient from the dark stage into the page. */
-.lp-fade { height: clamp(160px, 42vh, 420px); margin-top: -1px; background: linear-gradient(#0b0c0f, #15171c 18%, #3a3d44 42%, #a9abb1 72%, var(--sq-bg)); pointer-events: none; }
 .lp-devnote.is-low { display: none; }
 
 .lp-kicker { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: 0; font-size: 14px; font-weight: 500; color: var(--sq-ink-3); }
@@ -614,9 +618,7 @@ onBeforeUnmount(() => {
 .lp-cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
 .lp-cta .sq-btn { flex: 1 1 0; min-height: 50px; padding: 0 16px; }
 .lp-note-r { display: none; }
-.lp-devnote { margin: 22px auto 0 !important; max-width: 34em; font-size: 13.5px; line-height: 1.5; color: var(--sq-ink-3); }
-.lp-live { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sq-accent); }
-.lp-live::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--sq-accent); opacity: 0; animation: lp-ping 2.2s ease-out infinite; }
+.lp-devnote { margin: 22px auto 0 !important; max-width: 34em; font-size: 13.5px; line-height: 1.5; color: var(--sq-ink-3); text-wrap: balance; }
 
 /* The panel: the glass-fronted module, a thin dark border round a real capture. */
 .sq-js .lp:not(.lp-ready) .lp-shadow { visibility: hidden; animation: lp-unhide 0s linear 2.5s forwards; }
@@ -648,10 +650,16 @@ onBeforeUnmount(() => {
 .lp-glass { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
   background: linear-gradient(128deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .04) 18%, rgba(255, 255, 255, 0) 34%); }
 /* The Night hero over the Day screens. */
-.lp-nscr { position: absolute; inset: 0; z-index: 4; opacity: var(--dk, 1); }
+.lp-nscr { position: absolute; inset: 0; z-index: 4; }
 .lp-stage.is-story .lp-nscr { visibility: hidden; }
 .lp-nscr picture, .lp-nscr img, .lp-n-live { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.lp-n-done, .lp-n-live { opacity: 0; transition: opacity .5s ease; }
+.lp-n-done, .lp-n-live { opacity: 0; }
+/* One layer at a time: the replay fades in over the saved shot, which only
+   goes once it is covered, and the saved shot is already under the replay
+   when the replay fades out. Never two screens at half strength. */
+.lp-n-live { transition: opacity .45s ease; }
+.lp-n-done { transition: opacity 0s linear .5s; }
+.lp-nscr.is-done .lp-n-done { transition-delay: 0s; }
 .lp-nscr.is-done .lp-n-done, .lp-n-live.on { opacity: 1; }
 .lp-n-live .lp-svg { opacity: 1; }
 .lp-tap { position: absolute; width: 7%; aspect-ratio: 1; margin: -3.5% 0 0 -3.5%; border-radius: 50%; background: rgba(23, 26, 32, .18); opacity: 0; transform: scale(.3); pointer-events: none; }
@@ -660,16 +668,22 @@ onBeforeUnmount(() => {
 .lp-whole { display: none; }
 /* The note: plain muted text under the glass, never inside the turned panel. */
 .lp-chip { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 0 !important; color: var(--sq-ink-3); font: 500 13px/1.3 var(--sq-font); text-align: center; }
+/* Pause and play for the sample shot. */
+.lp-pause { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; background: rgba(255, 255, 255, .06); color: #e8e9ec; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.lp-pause:hover { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .12); }
+.lp-pause:focus-visible { outline: 2px solid #9db5f5; outline-offset: 2px; }
+.lp-pause svg { width: 12px; height: 12px; fill: currentColor; }
 
-/* Spotlights: the camera moves in on the card (Story.vue aim()); the card is
-   lifted, its own pixels a little forward with a soft shadow, and the rest of
-   the screen stays at full brightness. */
+/* Spotlights: the panel holds one place through the story, so nothing jumps
+   between chapters; the card a chapter is about is lifted, its own pixels a
+   little forward with a soft shadow, and the rest of the screen stays at
+   full brightness. */
 .lp-spot { position: absolute; z-index: 3; border-radius: 1.6cqw; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
 .lp-spot::after { content: ""; position: absolute; border-radius: inherit; }
 .lp-spot::after { inset: 0; background: var(--bg, none) no-repeat; background-size: var(--bs, auto); background-position: var(--bp, 0 0); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
 .lp-spot.is-lift::after { box-shadow: 0 0 0 1px rgba(16, 24, 40, .06); }
 .lp-spot.on { opacity: 1; }
-.lp-spot.is-lift.on::after { transform: scale(1.03); box-shadow: 0 2cqw 4.4cqw rgba(16, 24, 40, .2), 0 0 0 1px rgba(16, 24, 40, .06); }
+.lp-spot.is-lift.on::after { transform: scale(1.05); box-shadow: 0 2.4cqw 5cqw rgba(16, 24, 40, .24), 0 0 0 1px rgba(16, 24, 40, .06); }
 /* Labels: under the glass, a hairline up to it. */
 .lp-lab { position: absolute; top: calc(100% + 30px); transform: translate(-50%, 6px); padding: 9px 15px; border-radius: 999px; white-space: nowrap; opacity: 0; pointer-events: none;
   background: var(--sq-surface); color: var(--sq-ink); font: 600 14px/1 var(--sq-font); box-shadow: 0 0 0 1px var(--sq-line), 0 10px 28px -12px rgba(16, 24, 40, .25);
@@ -688,9 +702,11 @@ onBeforeUnmount(() => {
   .lp-mob-scr picture, .lp-mob-scr picture > img, .lp-mob-scr .lp-svg, .lp-mob-scr .lp-mob-blank { position: absolute; display: block; max-width: none; inset: auto; height: auto;
     width: calc(1024 / var(--w) * 100%); aspect-ratio: 1024 / 600; left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
   .lp-mob-scr picture > img { left: 0; top: 0; width: 100%; }
-  .lp-mob-blank { opacity: 0; transition: opacity .3s ease; }
+  /* A cut between the finished shot and the replay: never both at once. */
+  .lp-mob-blank { opacity: 0; }
+  .lp-mob .lp-svg { transition: none; }
   .lp-mob.is-live .lp-mob-blank { opacity: 1; }
-  .lp-mob-cap { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--sq-ink-3); text-align: left; }
+  .lp-mob-cap { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--sq-ink-3); text-align: left; }
   .lp-mob-whole { position: absolute; inset: 0 0 auto; height: calc(100% - 44px); padding: 0; border: 0; background: transparent; cursor: zoom-in; }
   .lp-mob-full { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--sq-surface-3); border-radius: 50%; background: var(--sq-surface); color: var(--sq-ink-2); cursor: pointer; }
   .lp-mob-full::before { content: ""; position: absolute; inset: -8px; }
@@ -706,7 +722,7 @@ onBeforeUnmount(() => {
   .lp-lead { font-size: 18px; }
 }
 @media (min-width: 700px) {
-  .lp-stage { padding: 56px 32px 8px; }
+  .lp-stage { padding: 56px 32px 48px; }
   .lp-panel { width: min(100%, 1044px); margin-top: 48px; perspective: 1800px; }
   .lp-device { transform: rotateX(8deg); transform-origin: 50% 100%; }
   .lp-chip { display: flex; }
@@ -759,23 +775,23 @@ onBeforeUnmount(() => {
   .lp-chip { position: absolute; margin: 0 !important; transform: translateX(-50%); white-space: nowrap; }
   /* Placed by the script under the panel; until then it is not shown, so it never shifts. */
   .sq-js .lp:not(.lp-ready) .lp-chip { visibility: hidden; }
-  .lp-caps { display: flex; flex-direction: column; justify-content: center; position: absolute; z-index: 2; left: var(--pad); top: 0; bottom: 0;
+  /* The chapters start level with the top of the panel. */
+  .lp-caps { display: flex; flex-direction: column; justify-content: flex-start; position: absolute; z-index: 2; left: var(--pad); top: calc(var(--pc) - var(--W) * .3 - 4px);
     width: var(--col); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
   .lp-stage.is-story .lp-caps { opacity: 1; pointer-events: auto; }
   .lp-stage.is-story :is(.lp-bloom, .lp-key, .lp-floor) { opacity: 0; }
   .lp-key { background: radial-gradient(40% 50% at calc(100% - var(--pad) - var(--W) / 2) var(--pc), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%); }
-  /* The stage turns from Night to Day with the scroll (--dk, set by pose()). */
-  .lp-night, .lp-glow { opacity: var(--dk, 1) !important; transition: none; }
-  .lp-fade { display: none; }
+  /* The stage turns from Night to Day with the scroll: the light rises from
+     below with a soft edge (--wp, set by pose()), and the Night screen gives
+     way to the Day one where that edge crosses the glass (--sm, --se). */
+  .lp-night, .lp-glow { opacity: 1 !important; transition: none;
+    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--wp, 0) * (100% + 140px) - 140px), #000 calc(var(--wp, 0) * (100% + 140px)));
+    mask-image: linear-gradient(to top, transparent calc(var(--wp, 0) * (100% + 140px) - 140px), #000 calc(var(--wp, 0) * (100% + 140px))); }
+  .lp-nscr { -webkit-mask-image: linear-gradient(to top, transparent calc(var(--sm, -999px) - var(--se, 20px)), #000 calc(var(--sm, -999px) + var(--se, 20px)));
+    mask-image: linear-gradient(to top, transparent calc(var(--sm, -999px) - var(--se, 20px)), #000 calc(var(--sm, -999px) + var(--se, 20px))); }
   .lp-glow { background: radial-gradient(34% 40% at calc(100% - var(--pad) - var(--W) / 2) calc(var(--pc) + 4%), rgba(62, 106, 225, .30), rgba(62, 106, 225, 0) 70%),
     radial-gradient(52% 62% at calc(100% - var(--pad) - var(--W) / 2) var(--pc), rgba(26, 32, 48, .95), rgba(13, 17, 23, 0) 75%); }
   .lp-lab { display: block; }
-  .lp-cue { position: absolute; z-index: 2; left: calc(100% - var(--pad) - var(--W) / 2); top: min(calc(var(--pc) + var(--W) * .3 + 76px), calc(var(--Hs) - 84px)); transform: translateX(-50%);
-    display: inline-flex; flex-direction: column; align-items: center; gap: 10px; color: #a9adb6 !important; font: 500 13px/1 var(--sq-font); text-decoration: none; }
-  .lp-cue:hover { color: #fff !important; }
-  .lp-stage.is-story .lp-cue { pointer-events: none; }
-  .lp-cue-line { position: relative; width: 1px; height: 34px; overflow: hidden; background: rgba(255, 255, 255, .16); }
-  .lp-cue-line::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #9db5f5; animation: lp-cue 1.8s var(--ease) infinite; }
   /* The stacked list stays for screen readers, without its pictures. */
   .lp-still { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
   .lp-still .sq-shot { display: none; }
@@ -836,9 +852,7 @@ onBeforeUnmount(() => {
 
 @keyframes lp-enter { from { transform: translate3d(0, 56px, 0); } to { transform: none; } }
 @keyframes lp-cam { from { transform: perspective(2000px) rotateX(14deg) translate3d(0, 48px, 0) scale(.96); } to { transform: perspective(2000px) rotateX(0deg) translate3d(0, 0, 0) scale(1); } }
-@keyframes lp-cue { from { transform: translateY(0); } to { transform: translateY(350%); } }
 @keyframes lp-tap { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
-@keyframes lp-ping { 0% { opacity: .6; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.4); } }
 /* Transform only: the headline is painted from the first frame. */
 @keyframes lp-rise-k { from { transform: translate3d(0, 14px, 0); } to { transform: none; } }
 .lp-rise { animation: lp-rise-k .8s var(--ease) both; }
@@ -847,7 +861,8 @@ onBeforeUnmount(() => {
 /* Reduced motion: no pin, no entrance, no loop, no tilt, no spotlight. The
    panel shows the saved shot, a real capture; the overlay stays hidden. */
 @media (prefers-reduced-motion: reduce) {
-  .lp-rise, .lp-enter, .lp-live::after, .lp-cue-line::after { animation: none !important; }
+  .lp-rise, .lp-enter { animation: none !important; }
+  .lp-pause { display: none; }
   .lp-svg { display: none; }
   .lp-note-t { display: none; }
   .lp-note-r { display: inline; }

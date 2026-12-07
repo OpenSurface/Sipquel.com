@@ -1,6 +1,6 @@
 <script setup>
 import ScaleList from '../.vitepress/theme/ScaleList.vue'
-import { RELEASE } from '../.vitepress/theme/site'
+import { OTA_NOW } from '../.vitepress/theme/site'
 </script>
 
 # Supported devices
@@ -85,7 +85,7 @@ Sipquel integrates the **12 scale protocol families used by GaggiMate**, with th
 <Release>
 
 ::: info Next release
-The 12 scale families arrive with the next firmware release. The current over-the-air release, {{ RELEASE.label }}, supports fewer; ask in the [beta](/guide/beta) which ones yours offers.
+The 12 scale families arrive with the next firmware release. {{ OTA_NOW }} supports fewer; ask in the [beta](/guide/beta) which ones yours offers.
 :::
 
 </Release>
@@ -100,12 +100,5 @@ To connect, open **Devices → Add device → Scale**, choose your model and con
 
 - **Tested:** used with the real device. Gaggiuino so far with water-only shots; Motto80 readings and targets; BOOKOO Themis weight and Tare, on one scale.
 - **Experimental:** implemented, but not yet tested with the real device, or only in part.
-<Release>
-
-- **Next release:** in the firmware, not yet in an over-the-air update.
-
-This site shows {{ RELEASE.shows }}, planned for the next release. Features without a label are in it too; the current over-the-air release, {{ RELEASE.label }}, has fewer of them.
-
-</Release>
 
 Missing your gear? Say so when you [join the beta](/guide/beta).

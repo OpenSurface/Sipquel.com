@@ -1,5 +1,5 @@
 <script setup>
-import { INSTALLER, RELEASE, RELEASED } from '../.vitepress/theme/site'
+import { INSTALLER, OTA_NOW, RELEASE } from '../.vitepress/theme/site'
 </script>
 
 # FAQ
@@ -27,7 +27,7 @@ Coffees, recipes, baskets and the journal are stored on the panel's flash, or on
 
 ## Does the panel use the internet?
 
-Yes, for four things.<Release> This describes {{ RELEASE.shows }}, planned for the next release. The current over-the-air release, {{ RELEASE.label }}, does not have Coffee News or community recipes; a panel shows its version in **Settings → Updates**.</Release>
+Yes, for four things.<Release> This describes {{ RELEASE.shows }}, planned for the next release. {{ OTA_NOW }} does not have Coffee News or community recipes; a panel shows its version in **Settings → Updates**.</Release>
 
 - It sets its clock from a network time server.
 - It checks the Sipquel.com repository on GitHub for updates once a day (a setting, on by default), and when you tap **Check for updates**.
