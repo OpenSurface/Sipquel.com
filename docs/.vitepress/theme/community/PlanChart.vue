@@ -45,7 +45,8 @@ const plan = computed(() => {
   if (end > lastT) dashed.push([[lastT, level], [end, level]])
   pts.push([end, level], [end, 0])
   const water = Math.max(r.water || level || 1, level)
-  const tMax = Math.ceil(end / 30) * 30 || 60
+  // Cards end at the brew's own end, so every card's plot reaches its edge.
+  const tMax = props.mini ? end || 60 : Math.ceil(end / 30) * 30 || 60
   return { solid, dashed, marks, water, tMax, endAt, pts }
 })
 const x = (t) => pad.value.l + (t / plan.value.tMax) * (W.value - pad.value.l - pad.value.r)

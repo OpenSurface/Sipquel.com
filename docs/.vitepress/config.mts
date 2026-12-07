@@ -32,7 +32,7 @@ export default defineConfig({
   head: [
     // Lets the landing hold back the hero panel's floor shadow until the
     // script has placed it (no layout shift); without scripts it simply shows.
-    ['script', {}, "document.documentElement.classList.add('sq-js')"],
+    ['script', {}, "document.documentElement.classList.add('sq-js');if(['/','/index.html','/index'].indexOf(location.pathname)>=0)document.documentElement.classList.add('sq-nav-dark')"],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#f6f6f7' }],
     ['meta', { property: 'og:type', content: 'website' }],

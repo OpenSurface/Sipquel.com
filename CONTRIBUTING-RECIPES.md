@@ -3,7 +3,7 @@
 The community library is a folder of small JSON files in this repository,
 [`community/recipes/`](community/recipes). Every recipe that is merged here
 appears on [sipquel.com/recipes](https://sipquel.com/recipes/) and, from the
-next firmware release, on panels under **Recipes > Community**, where it can
+next firmware release, on panels under **Recipes → Community**, where it can
 be saved as a new recipe.
 A saved recipe never changes anything else on the panel: it is not selected,
 nothing is sent to the machine or grinder, and the owner's own recipes are

@@ -106,6 +106,26 @@ const closeups = [
 const cropVars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
 
 const root = ref<HTMLElement | null>(null)
+const exitEl = ref<HTMLElement | null>(null)
+const cue = ref<HTMLElement | null>(null)
+// The hero stage is dark; the navigation bar follows it.
+const navDark = (on: boolean) => document.documentElement.classList.toggle('sq-nav-dark', on)
+let navRaf = 0
+const onScrollNav = () => {
+  if (pinned || navRaf) return
+  navRaf = requestAnimationFrame(() => { navRaf = 0; const b = stage.value?.getBoundingClientRect().bottom ?? 0; navDark(b > 64 + 24) })
+}
+// The panel turns in only once its capture is decoded, so the turn never
+// plays on an empty slab; the screen is painted from the first frame.
+const go = ref(false)
+function goWhenDecoded() {
+  const img = liveImg.value
+  const done = () => { go.value = true }
+  const t = window.setTimeout(done, 1500)
+  if (!img) return done()
+  const p = img.decode ? img.decode() : Promise.resolve()
+  p.catch(() => {}).then(() => { clearTimeout(t); done() })
+}
 const stage = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const heroText = ref<HTMLElement | null>(null)
@@ -146,6 +166,9 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 // first impression of a shot that ends on time.
 const START = 14
 tShot = START
+// The hero replays from 0 s: an empty chart, then the curve drawn as the
+// shot runs, as it is on the panel (the slow start shows the pace warning).
+const HSTART = 0
 const smooth = (x: number) => x * x * (3 - 2 * x)
 const need = (...ids: string[]) => { for (const id of ids) want[id] = true }
 // Switch to a capture only once it has arrived; until then the panel keeps
@@ -154,7 +177,7 @@ const show = (id: string) => { if (id === 'shot' || loaded[id]) screen.value = i
 const render = (t: number) => { for (const v of views) v.render(t) }
 
 function clearInline() {
-  for (const el of [panel.value, heroText.value, caps$.value, shadow.value, glare.value, chip.value]) el?.removeAttribute('style')
+  for (const el of [panel.value, heroText.value, caps$.value, shadow.value, glare.value, chip.value, stage.value, exitEl.value, cue.value]) el?.removeAttribute('style')
 }
 
 function density() {
@@ -212,15 +235,15 @@ function tapAt(x: number, y: number, key: string) {
 // loop the shot alone.
 function hero(dt: number) {
   heroT += dt
-  const run = SHOT.end - START, hold = 1.2, done = 4.6, home = 2.8
+  const run = SHOT.end - HSTART, hold = 1.2, done = 4.6, home = 2.8
   if (phone && !whole.value) {
     if (heroT > run + 2.4) heroT = 0
-    render(Math.min(SHOT.end, START + heroT))
+    render(Math.min(SHOT.end, HSTART + heroT))
     return
   }
   if (heroT > run + hold + done + home) { heroT = 0; cycle++; lastTapKey = ''; return hero(0) }
   if (heroT > run - 8) need('shot-done', 'home')
-  if (heroT < run + hold) { show('shot'); render(Math.min(SHOT.end, START + heroT)) }
+  if (heroT < run + hold) { show('shot'); render(Math.min(SHOT.end, HSTART + heroT)) }
   else if (heroT < run + hold + done) { show('shot-done'); if (heroT > run + hold + 1.8 && screen.value === 'shot-done') tapAt(217, 382, 'star' + cycle) }
   else { show('home'); if (heroT > run + hold + done + home - 1.3 && screen.value === 'home') tapAt(894, 304, 'brew' + cycle) }
 }
@@ -271,7 +294,17 @@ function frame(now: number) {
       fillBar.value!.style.transform = 'scaleX(0)'
       if (s > -T * 0.9) need('home', 'dose')
     } else { tShot = Math.max(START, tShot); story(Math.max(0, s)) }
-    document.documentElement.classList.toggle('sq-nav-dark', dark.value && r.bottom > L.stick + 40)
+    // As the story ends the stage stays where it is and fades, and the next
+    // band slides up over it (the section clips the stage at its own end),
+    // so no half panel ever sits under the navigation bar.
+    const off = Math.max(0, L.stick + vh - r.bottom), out = clamp(off / (0.6 * vh))
+    if (off > 0) {
+      stage.value!.style.transform = `translate3d(0,${off.toFixed(1)}px,0)`
+      caps$.value!.style.opacity = String(1 - out); caps$.value!.style.transform = `translate3d(0,${(-24 * out).toFixed(1)}px,0)`
+      exitEl.value!.style.opacity = String(1 - out)
+    } else if (stage.value!.style.transform) { stage.value!.style.transform = ''; caps$.value!.style.opacity = ''; caps$.value!.style.transform = ''; exitEl.value!.style.opacity = '' }
+    cue.value!.style.opacity = String(clamp(1 - eNow * 4))
+    navDark(r.bottom > L.stick + 40 && (dark.value || cap.value < 0))
     raf = requestAnimationFrame(frame)
   } else {
     hero(dt)
@@ -306,7 +339,7 @@ function mountViews() {
 const onMode = () => {
   pinned = !!mq?.matches; phone = !!mqPhone?.matches
   screen.value = 'shot'; cap.value = -1; dark.value = false; heroT = 0; lit.value = -1
-  document.documentElement.classList.remove('sq-nav-dark')
+  onScrollNav()
   cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0
   mountViews(); layout(); if (pinned) pose(0, performance.now()); kick()
 }
@@ -316,7 +349,10 @@ onMounted(() => {
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ready.value = true
   if (liveImg.value?.complete && liveImg.value.naturalWidth) liveOk.value = true
-  if (reduced) return // the <picture> already shows the real mid-shot capture; nothing moves
+  window.addEventListener('scroll', onScrollNav, { passive: true })
+  onScrollNav()
+  if (reduced) { go.value = true; return } // the <picture> already shows the real mid-shot capture; nothing moves
+  goWhenDecoded()
   mq = window.matchMedia(PINNED); mqPhone = window.matchMedia(PHONE)
   pinned = mq.matches; phone = mqPhone.matches
   mountViews()
@@ -327,7 +363,7 @@ onMounted(() => {
   const F = "'Hanken Grotesk'"
   Promise.all(['300 128px', '400 15px', '500 17px', '600 18px'].map((f) => document.fonts?.load(`${f} ${F}`, '0123456789.g')))
     .catch(() => {}).then(() => { views.forEach((v) => v.redraw()); layout() })
-  io = new IntersectionObserver((es) => { inView = es[0].isIntersecting; visible = inView && !document.hidden; if (!inView) document.documentElement.classList.remove('sq-nav-dark'); kick() })
+  io = new IntersectionObserver((es) => { inView = es[0].isIntersecting; visible = inView && !document.hidden; if (!inView) navDark(false); kick() })
   io.observe(root.value!)
   ro = new ResizeObserver(() => { layout(); kick() })
   ro.observe(stage.value!)
@@ -341,15 +377,17 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf); clearTimeout(timer); io?.disconnect(); ro?.disconnect()
   mq?.removeEventListener('change', onMode); mqPhone?.removeEventListener('change', onMode)
   window.removeEventListener('pointermove', onMove)
+  window.removeEventListener('scroll', onScrollNav)
+  cancelAnimationFrame(navRaf)
   document.removeEventListener('visibilitychange', onVis)
   document.documentElement.classList.remove('sq-nav-dark')
 })
 </script>
 
 <template>
-  <section ref="root" class="lp" :class="{ 'lp-ready': ready }" aria-label="Sipquel">
+  <section ref="root" class="lp" :class="{ 'lp-ready': ready, 'lp-go': go }" aria-label="Sipquel">
     <div ref="stage" class="lp-stage is-hero" :class="{ 'is-story': cap >= 0, 'is-dark': dark, 'is-whole': whole, 'is-lit': lit >= 0 }">
-      <div class="lp-bg" aria-hidden="true"><span class="lp-key" /><span class="lp-floor" /><span class="lp-bloom" /><span class="lp-night" /></div>
+      <div class="lp-bg" aria-hidden="true"><span class="lp-key" /><span class="lp-floor" /><span class="lp-bloom" /><span class="lp-night" /><span class="lp-glow" /></div>
 
       <div ref="heroText" class="lp-hero">
         <div class="lp-hero-in">
@@ -368,7 +406,7 @@ onBeforeUnmount(() => {
                 <svg class="sq-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </template>
           </div>
-          <p class="lp-devnote lp-rise lp-d3">This site shows development firmware planned for the next release. The current over-the-air release is 0.4.5.</p>
+          <p class="lp-devnote is-top lp-rise lp-d3">This site shows development firmware planned for the next release. The current over-the-air release is 0.4.5.</p>
         </div>
       </div>
 
@@ -400,7 +438,7 @@ onBeforeUnmount(() => {
 
       <span ref="shadow" class="lp-shadow" aria-hidden="true" />
       <div ref="panel" class="lp-panel">
-        <div class="lp-enter">
+        <div ref="exitEl" class="lp-enter">
           <div class="lp-device">
             <div class="lp-screen">
               <div class="lp-cam">
@@ -428,6 +466,8 @@ onBeforeUnmount(() => {
       </div>
       <p ref="chip" class="lp-chip"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">The panel’s shot screen, replaying a sample shot by the firmware’s rules</span><span class="lp-note-r">The panel’s shot screen, 15.0 s into a sample shot</span></p>
       <button type="button" class="lp-whole" :aria-pressed="whole" @click="toggleWhole">Show the close-ups</button>
+      <p class="lp-devnote is-low">This site shows development firmware planned for the next release. The current over-the-air release is 0.4.5.</p>
+      <a ref="cue" class="lp-cue" href="#lp-tour" @click.prevent="goTo(0)"><span class="lp-cue-line" aria-hidden="true" />Scroll for the tour</a>
 
       <div ref="caps$" class="lp-caps">
         <div class="lp-rail" role="group" aria-label="Tour chapters">
@@ -465,9 +505,10 @@ onBeforeUnmount(() => {
 <style>
 /* ------------------------------------------------------------ the flow hero
    (phones, tablets, short windows and reduced motion) */
-.lp { position: relative; overflow-y: clip; --lp-len: 6.6; --ease: cubic-bezier(.2, .8, .2, 1); }
+.lp { position: relative; overflow-y: clip; --lp-len: 6.45; --ease: cubic-bezier(.2, .8, .2, 1); }
 .Layout:has(.lp) .VPLocalNav { display: none; }
-.lp-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 8px; overflow: clip; }
+.lp-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 56px; overflow: clip; }
+.lp-cue { display: none; }
 .lp-hero { position: relative; z-index: 2; width: 100%; max-width: 760px; text-align: center; }
 .lp-panel { position: relative; z-index: 1; width: 100%; margin: 36px 0 0; }
 .lp-shadow, .lp-caps, .lp-mob, .lp-lab { display: none; }
@@ -480,6 +521,26 @@ onBeforeUnmount(() => {
 .lp-floor { top: auto !important; height: 46%; transition: opacity .8s ease;
   background: radial-gradient(70% 100% at 50% 100%, rgba(236, 226, 212, .62), rgba(236, 226, 212, 0) 70%), linear-gradient(rgba(240, 234, 226, 0), rgba(240, 234, 226, .5)); }
 .lp-night { background: #0b0c0f; opacity: 0; transition: opacity .7s var(--ease); }
+/* The hero is a dark stage: a cool light behind the panel, a faint floor
+   under it. It gives way to the light page as the tour starts. */
+.lp-stage:not(.is-story) .lp-night { opacity: 1; }
+.lp-glow { opacity: 0; transition: opacity .7s var(--ease);
+  background: radial-gradient(42% 34% at 50% 74%, rgba(62, 106, 225, .30), rgba(62, 106, 225, 0) 70%),
+    radial-gradient(70% 46% at 50% 76%, rgba(26, 32, 48, .95), rgba(13, 17, 23, 0) 75%),
+    linear-gradient(rgba(255, 255, 255, 0) 88%, rgba(255, 255, 255, .03)); }
+.lp-stage:not(.is-story) .lp-glow { opacity: 1; }
+.lp-stage:not(.is-story) .lp-kicker { color: #9aa0aa; }
+.lp-stage:not(.is-story) .lp-kicker .sq-pill { background: rgba(110, 145, 240, .18); color: #a9c0fa; }
+.lp-stage:not(.is-story) .lp-hero h1 { color: #f4f5f7; }
+.lp-stage:not(.is-story) :is(.lp-lead, .lp-chip, .lp-mob-cap) { color: #a9adb6; }
+.lp-stage:not(.is-story) .lp-devnote { color: #858a94; }
+.lp-stage:not(.is-story) .lp-cta .sq-btn-ghost { background: rgba(255, 255, 255, .06); color: #f4f5f7 !important; border-color: rgba(255, 255, 255, .2); }
+.lp-stage:not(.is-story) .lp-cta .sq-btn-ghost:hover { border-color: rgba(255, 255, 255, .4); }
+.lp-stage:not(.is-story) :is(.lp-whole, .lp-mob-full) { background: rgba(255, 255, 255, .08); color: #f4f5f7; border-color: rgba(255, 255, 255, .2); }
+.lp-stage:not(.is-story) .lp-device, .lp-stage:not(.is-story) .lp-mob-win { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 0 0 1px rgba(255, 255, 255, .06),
+    0 2px 2px rgba(0, 0, 0, .5), 0 60px 140px -40px rgba(62, 106, 225, .5); }
+.lp-stage:not(.is-story) .lp-shadow { background: radial-gradient(closest-side, rgba(150, 175, 255, .22), rgba(150, 175, 255, 0)); }
+.lp-devnote.is-low { display: none; }
 
 .lp-kicker { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: 0; font-size: 14px; font-weight: 500; color: var(--sq-ink-3); }
 /* .sqh h1 (Home.vue) resets margins: win on specificity so the auto margins centre the box. */
@@ -496,12 +557,13 @@ onBeforeUnmount(() => {
 .sq-js .lp:not(.lp-ready) .lp-shadow { visibility: hidden; animation: lp-unhide 0s linear 2.5s forwards; }
 @keyframes lp-unhide { to { visibility: visible; } }
 .lp-enter { position: relative; animation: lp-enter 1s var(--ease) both; }
-.lp-panel > .lp-enter { transform-origin: 50% 80%; animation: lp-cam 1.2s var(--ease) both; }
+.lp-panel > .lp-enter { transform-origin: 50% 80%; animation: lp-cam 1.4s var(--ease) both; }
+/* Held at its first pose, screen already painted, until the capture is decoded. */
+.sq-js .lp:not(.lp-go) .lp-panel > .lp-enter { animation-play-state: paused; }
 .lp-device { position: relative; padding: clamp(5px, 1%, 11px); border-radius: clamp(12px, 1.7vw, 20px); background: #0d0e11;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .05),
     0 2px 3px rgba(16, 24, 40, .12), 0 40px 90px -30px rgba(16, 24, 40, .34); transition: box-shadow .7s ease; }
 .lp-screen { position: relative; aspect-ratio: 1024 / 600; overflow: hidden; border-radius: clamp(4px, .55vw, 8px); background: #f6f6f6; container-type: inline-size; }
-.lp-screen::after { content: ""; position: absolute; inset: 0; z-index: 4; background: #050608; pointer-events: none; animation: lp-power .6s ease .15s both; }
 .lp-cam { position: absolute; inset: 0; }
 .lp-scr { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .45s ease; }
 .lp-scr.on { opacity: 1; }
@@ -540,7 +602,8 @@ onBeforeUnmount(() => {
 @media (max-width: 699px) {
   .lp-stage:not(.is-whole) .lp-panel { display: none; }
   .lp-stage:not(.is-whole) .lp-mob { display: grid; }
-  .lp-mob { position: relative; z-index: 1; width: 100%; max-width: 440px; gap: 10px; margin: 32px 0 0; }
+  /* .lp-stage: a later figure reset would otherwise zero the margin. */
+  .lp-stage .lp-mob { position: relative; z-index: 1; width: 100%; max-width: 440px; gap: 10px; margin: 28px 0 0; }
   .lp-mob-win { padding: 6px; border-radius: 18px; background: #0d0e11; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 60px -30px rgba(16, 24, 40, .4); }
   .lp-mob-scr { position: relative; overflow: hidden; border-radius: 12px; background: #f6f6f6; aspect-ratio: var(--w) / var(--h); }
   .lp-mob-scr picture, .lp-mob-scr picture > img, .lp-mob-scr .lp-svg { position: absolute; display: block; max-width: none; inset: auto; height: auto;
@@ -570,6 +633,21 @@ onBeforeUnmount(() => {
 @media (min-width: 1024px) {
   .lp-stage .lp-hero h1 { font-size: clamp(56px, 5.6vw, 80px); }
   .lp-device { transform: rotateX(5deg); }
+}
+/* Tablets in landscape and small laptops: two-line headline, the panel high
+   enough that most of it is in the first view, the release note under it. */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .lp-stage { padding-top: 30px; }
+  .lp-hero { max-width: 860px; }
+  .lp-stage .lp-hero h1 { max-width: 820px; margin-top: 14px; font-size: 46px; }
+  .lp-lead { max-width: 720px; margin-top: 14px !important; font-size: 17px; }
+  .lp-cta { margin-top: 20px; }
+  .lp-panel { width: min(100%, 860px); margin-top: 30px; }
+  .lp-device { transform: rotateX(4deg); }
+}
+@media (min-width: 700px) and (max-width: 1179px), (prefers-reduced-motion: reduce), (max-height: 599px) {
+  .lp-devnote.is-top { display: none; }
+  .lp-devnote.is-low { display: block; max-width: 40em; text-align: center; }
 }
 
 /* ---------------------------------------------------------- pinned story */
@@ -606,7 +684,15 @@ onBeforeUnmount(() => {
   .lp-stage.is-story :is(.lp-bloom, .lp-key, .lp-floor) { opacity: 0; }
   .lp-key { background: radial-gradient(40% 50% at calc(100% - var(--pad) - var(--W) / 2) var(--pc), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%); }
   .lp-stage.is-dark .lp-night { opacity: 1; }
+  .lp-glow { background: radial-gradient(34% 40% at calc(100% - var(--pad) - var(--W) / 2) calc(var(--pc) + 4%), rgba(62, 106, 225, .30), rgba(62, 106, 225, 0) 70%),
+    radial-gradient(52% 62% at calc(100% - var(--pad) - var(--W) / 2) var(--pc), rgba(26, 32, 48, .95), rgba(13, 17, 23, 0) 75%); }
   .lp-lab { display: block; }
+  .lp-cue { position: absolute; z-index: 2; left: calc(100% - var(--pad) - var(--W) / 2); top: min(calc(var(--pc) + var(--W) * .3 + 76px), calc(var(--Hs) - 84px)); transform: translateX(-50%);
+    display: inline-flex; flex-direction: column; align-items: center; gap: 10px; color: #a9adb6 !important; font: 500 13px/1 var(--sq-font); text-decoration: none; }
+  .lp-cue:hover { color: #fff !important; }
+  .lp-stage.is-story .lp-cue { pointer-events: none; }
+  .lp-cue-line { position: relative; width: 1px; height: 34px; overflow: hidden; background: rgba(255, 255, 255, .16); }
+  .lp-cue-line::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #9db5f5; animation: lp-cue 1.8s var(--ease) infinite; }
   /* The stacked list stays for screen readers, without its pictures. */
   .lp-still { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
   .lp-still .sq-shot { display: none; }
@@ -667,7 +753,7 @@ onBeforeUnmount(() => {
 
 @keyframes lp-enter { from { transform: translate3d(0, 56px, 0); } to { transform: none; } }
 @keyframes lp-cam { from { transform: perspective(2000px) rotateX(14deg) translate3d(0, 48px, 0) scale(.96); } to { transform: perspective(2000px) rotateX(0deg) translate3d(0, 0, 0) scale(1); } }
-@keyframes lp-power { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lp-cue { from { transform: translateY(0); } to { transform: translateY(350%); } }
 @keyframes lp-tap { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes lp-ping { 0% { opacity: .6; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.4); } }
 /* Transform only: the headline is painted from the first frame. */
@@ -678,8 +764,7 @@ onBeforeUnmount(() => {
 /* Reduced motion: no pin, no entrance, no loop, no tilt, no spotlight. The
    panel shows the saved shot, a real capture; the overlay stays hidden. */
 @media (prefers-reduced-motion: reduce) {
-  .lp-rise, .lp-enter, .lp-screen::after, .lp-live::after { animation: none !important; }
-  .lp-screen::after { opacity: 0; }
+  .lp-rise, .lp-enter, .lp-live::after, .lp-cue-line::after { animation: none !important; }
   .lp-svg { display: none; }
   .lp-note-t { display: none; }
   .lp-note-r { display: inline; }

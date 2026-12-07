@@ -52,7 +52,7 @@ import Crop from '../.vitepress/theme/Crop.vue'
       <li>Live shot readings and curves</li>
       <li>Profiles and profile selection</li>
     </ul>
-    <p class="sq-devcards-n">Tested with a simulator, not yet with a real controller. Set the bench is not available yet, and GaggiMate's API has no shot history to link to.</p>
+    <p class="sq-devcards-n">Tested with a simulator, not yet with a real controller. Set the bench is not available yet, and Sipquel does not read GaggiMate's stored shots yet.</p>
   </article>
   <article>
     <span class="sq-pill is-warn">Experimental</span>

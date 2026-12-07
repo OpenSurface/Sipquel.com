@@ -220,6 +220,32 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
   .sq-shot.has-crop .sq-shot-exp { display: grid; }
 }
 
+/* A part of the screen is a flat card, never framed as the whole panel: the
+   glass is kept for full-screen captures only. */
+.sq-shot.is-tight .sq-glass { padding: 0; background: var(--sq-surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--sq-line), 0 18px 40px -28px rgba(16, 24, 40, .28); }
+.sq-shot.is-tight .sq-glass::before, .sq-shot.is-tight .sq-glass::after { display: none; }
+.sq-shot.is-tight .sq-glass-screen { border-radius: 12px; }
+.sq-shot.is-tight { max-width: calc(var(--w) * 1px); }
+@media (max-width: 699px) {
+  .sq-shot.has-crop:not(.is-full) .sq-glass { padding: 0; background: var(--sq-surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--sq-line), 0 18px 40px -28px rgba(16, 24, 40, .28); }
+  .sq-shot.has-crop:not(.is-full) .sq-glass::before, .sq-shot.has-crop:not(.is-full) .sq-glass::after { display: none; }
+  .sq-shot.has-crop:not(.is-full) .sq-glass-screen { border-radius: 12px; }
+}
+
+/* Text stays a readable column on these pages without the outline. */
+.sq-wfig .VPDoc.has-sidebar .content-container { max-width: 760px !important; }
+/* Pages with wide figures (How it works, What it is, Install): full screens break out of
+   the text column to the capture's own width or the room there is. */
+@media (min-width: 1100px) {
+  .sq-wfig .vp-doc .sq-shot:not(.is-tight) { --bw: min(960px, calc(100vw - var(--vp-sidebar-width, 0px) - 128px)); width: var(--bw); max-width: none; margin-left: calc((100% - var(--bw)) / 2); margin-right: 0; }
+  .sq-wfig .VPDoc:not(.has-sidebar) .vp-doc .sq-shot:not(.is-tight) { --bw: min(960px, calc(100vw - 128px)); }
+}
+
+/* Recipe pages: the plan beside the steps on wide screens. */
+@media (min-width: 1280px) {
+  .sq-recipe .VPDoc:not(.has-sidebar) :is(.container, .content, .content-container) { max-width: 1180px !important; }
+}
+
 /* ------------------------------------------------------------- buttons */
 .sq-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px;
   border-radius: 12px; border: 1px solid transparent; font-family: var(--sq-font); font-size: 16px; font-weight: 600; letter-spacing: -.005em;

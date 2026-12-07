@@ -1,4 +1,5 @@
 ---
+pageClass: sq-wfig
 title: Install Sipquel
 description: Install Sipquel on a new 7-inch ESP32-P4 panel from your browser.
 sidebar: false
@@ -35,7 +36,7 @@ import { INSTALLER } from './.vitepress/theme/site'
 - **The panel:** a GUITION **JC1060P470C**, the 7-inch ESP32-P4 touch panel with 1024 × 600 pixels and 16 MB of flash. Other boards are not supported.
 - **A computer with Chrome or Edge** on Windows, macOS, Linux or ChromeOS. The installer talks to the panel over Web Serial, which Safari and iPhone or iPad browsers do not offer.
 - **A USB-C cable that carries data.** Many charging cables carry power only.
-- **Direct power from the computer.** Plug the panel straight into the computer, not into a hub or a charger.
+- **Direct power from the computer.** For installing, plug the panel straight into the computer, not a hub.
 
 The panel has more than one USB-C port. If the browser lists no device, try the other port.
 

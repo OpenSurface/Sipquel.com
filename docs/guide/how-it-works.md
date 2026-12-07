@@ -1,3 +1,8 @@
+---
+pageClass: sq-wfig
+aside: false
+---
+
 # How it works
 
 <p class="lead">Sipquel runs on an ESP32-P4 touch panel and talks to your gear over Bluetooth and Wi-Fi. A morning espresso goes like this.</p>
@@ -10,7 +15,7 @@ This page describes development firmware planned for the next release. The curre
 
 Home shows the coffee in the hopper and its rest window, the recipe's dose, yield, ratio and time, and each device with its state. One blue button leads to the next step: **Start brew** opens Brew.
 
-<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home with the house espresso recipe: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the scale, grinder and machine connected, and Start brew." caption="Home with a scale, a grinder and a machine on the bench." />
+<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home, right-hand column: the House espresso card with 18.0 g in, 36.0 g out, 1:2.00 in 30 s and Start brew, the last shot at 29.8 s rated five stars, and 142 g of beans left." caption="Home: the House espresso recipe and Start brew, the last shot and the beans left." />
 
 ## 2. Set the bench
 

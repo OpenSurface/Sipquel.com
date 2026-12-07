@@ -1,4 +1,5 @@
 ---
+pageClass: sq-recipe
 aside: false
 outline: false
 ---

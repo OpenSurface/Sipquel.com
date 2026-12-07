@@ -1,8 +1,13 @@
+---
+pageClass: sq-wfig
+aside: false
+---
+
 # What Sipquel is
 
 <p class="lead">Sipquel is firmware for the GUITION JC1060P470C, a 7-inch ESP32-P4 touch panel. It connects to your scale and grinder over Bluetooth and to a Gaggiuino (or, experimentally, a GaggiMate) espresso machine over Wi-Fi.</p>
 
-<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out, the scale, grinder and machine connected, the last shot rated five stars and 142 g of beans left." caption="Home: the coffee on the bench, its recipe, the devices and how the last brew went." />
+<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home, right-hand column: the House espresso card with 18.0 g dose, 36.0 g yield, 1:2.00 and 30 s, and Start brew; Last shot 29.8 s rated five stars; Beans left 142 g on day 12 of its rest window; Something else? with Pour-over and Immersion." caption="Home: the selected recipe and Start brew, the last shot, the beans left and the other brew methods." />
 
 ## On the screen
 
@@ -21,7 +26,7 @@
 
 ## What it does not do
 
-- **It is not a phone app.** The panel is the instrument; `sipquel.local` in a browser is a second screen when you want one.
+- **It is not a phone app.** Everything runs on the panel; `sipquel.local` in a browser is an optional second screen.
 - **It never starts or stops a shot.** You use the machine's brew switch. A paired Fellow kettle heats only when you tap Heat water.
 - **It does not upload your brews.** Your journal, coffees and recipes are stored on the panel or its microSD card. The panel downloads updates and, from the next release, Coffee News and community recipes.
 

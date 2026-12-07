@@ -9,7 +9,7 @@
 | Chip | ESP32-P4 with 16 MB flash, plus an ESP32-C6 for Wi-Fi and Bluetooth |
 | Connections | Up to three Bluetooth links: scale and grinder tested together, the kettle is experimental. Wi-Fi for the espresso machine and your browser |
 | Storage | On the panel, or on a microSD card |
-| Power | 5 V over USB-C, straight from a computer or a good USB power supply |
+| Power | 5 V over USB-C, from a computer port or a 5 V USB power supply |
 
 ## Installing
 

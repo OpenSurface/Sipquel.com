@@ -16,6 +16,11 @@ const tab = ref(tabs[0][0])
 const likesLive = !data.ratingsUnavailable && !data.ratingsStale && data.items.some(i => i.issue)
 const sort = ref(likesLive ? 'liked' : 'name')
 const query = ref('')
+// Bound, not literal: a fully static share card is compiled into one static
+// block, and VitePress's lean-chunk step then cut into the v-else branch and
+// left a syntax error.
+const SUBMIT = '/recipes/submit'
+const SHARE = { k: 'Your recipe', h: 'Share a recipe', p: 'Fill in a form on GitHub. A bot checks it and opens a pull request for review; once it is merged, the recipe appears here.' }
 
 const counts = computed(() => Object.fromEntries(tabs.map(([k]) => [k, data.items.filter(i => i.category === k).length])))
 const shown = computed(() => {
@@ -71,16 +76,16 @@ const shown = computed(() => {
           <span>{{ summary(item.recipe).time }}</span>
         </span>
       </a>
-      <a class="rc-card rc-share" href="/recipes/submit">
-        <span class="rc-card-top"><span class="rc-method">Your recipe</span></span>
-        <strong class="rc-name">Share a recipe</strong>
-        <span class="rc-author">Fill in a form on GitHub. A bot checks it and opens a pull request for review; once it is merged, the recipe appears here.</span>
-        <span class="rc-share-go">Share a recipe <span aria-hidden="true">→</span></span>
+      <a class="rc-card rc-share" :href="SUBMIT">
+        <span class="rc-card-top"><span class="rc-method">{{ SHARE.k }}</span></span>
+        <strong class="rc-name">{{ SHARE.h }}</strong>
+        <span class="rc-author">{{ SHARE.p }}</span>
+        <span class="rc-share-go">{{ SHARE.h }} <span aria-hidden="true">→</span></span>
       </a>
     </div>
     <p v-else class="rc-empty">
       No {{ CATEGORY_LABELS[tab].toLocaleLowerCase() }} recipes{{ query ? ' match that search' : ' yet' }}.
-      <a href="/recipes/submit">Share one of yours.</a>
+      <a :href="SUBMIT">Share one of yours.</a>
     </p>
 
     <div class="rc-actions">

@@ -158,4 +158,10 @@ const cells = computed(() => {
 .rc-panel { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 16px; background: var(--sq-accent-soft); font-size: 15px; }
 .rc-panel strong { color: var(--sq-accent-ink); }
 .rc-meta { font-size: 13.5px; color: var(--sq-ink-3); }
+/* Wide screens: everything in the left column, the steps beside it. */
+@media (min-width: 1280px) {
+  .rc-detail { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  .rc-detail > * { grid-column: 1; }
+  .rc-detail > .rc-steps { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: calc(var(--vp-nav-height) + 24px); margin-top: 0; }
+}
 </style>

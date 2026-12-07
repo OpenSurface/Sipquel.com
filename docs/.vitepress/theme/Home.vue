@@ -42,15 +42,17 @@ const tiles: Tile[] = [
   { id: 'compare', src: 'compare', k: 'Dial in', h: 'Two shots, side by side.',
     p: 'Dose, yield, ratio, time, first drip, peak, grind and rating, against this coffee’s best.',
     crop: [664, 72, 336, 326], alt: 'Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5.' },
-  { id: 'insights', src: 'insights', cls: 'is-wide', k: 'Insights', h: 'Shot time against grind, for each coffee.',
-    p: 'Each saved shot of a coffee plotted by collar setting and time, with a fitted line and the time window. Beside it the brew mix by coffee or method, for 7 days, 30 days, a year or the whole journal.',
-    crop: [24, 284, 640, 240], m: [24, 284, 316, 240], alt: 'Journal insights for Kenya Gatomboya AA: seven shots plotted as shot time against the collar setting from 125 to 135 µm, with a fitted line and the time window, and the brew mix by coffee: Kenya Gatomboya AA 126 g, Brazil Daterra 90 g, Ethiopia Guji Hambela 72 g.' },
+  { id: 'insights', src: 'insights', cls: 'is-wide', k: 'Insights', h: 'Ratings, shot times and the brew mix.',
+    p: 'The average rating and how the ratings spread, how many shots landed in the time window, the grams brewed by coffee or by method, and the best-rated brews. For 7 days, 30 days, a year or the whole journal.',
+    crop: [352, 120, 648, 404], m: [352, 120, 312, 404], alt: 'Journal insights for all 16 saved brews: average rating 4.1 of 5 with all 16 rated, shot time ±1.4 s with 12 of 16 in the 28 to 32 s window, the brew mix by coffee: Kenya Gatomboya AA 126 g, Brazil Daterra 90 g, Ethiopia Guji Hambela 72 g, and the best three brews by rating, all five stars.' },
 ]
 const taste = ref<'tuner' | 'recipe'>('tuner')
 
 // Standby: the bench layout or Coffee News, the panel's two standby layouts.
 // On a phone each shows as two readable windows of the same capture.
-const standby = ref<'bench' | 'news'>('bench')
+// Coffee News first: the bench layout's status line still draws the brew
+// (cup) glyph, which is to change in the firmware.
+const standby = ref<'bench' | 'news'>('news')
 const standbyWins = {
   bench: [{ r: [48, 48, 470, 170], alt: 'The standby clock at 07:42.' },
     { r: [48, 272, 618, 248], alt: 'In the hopper: Kenya Gatomboya AA, day 12, 124 g left, in its best window. Last shot: 1:2.01 in 29.5 s, just now, four stars.' }],
@@ -104,7 +106,7 @@ const display = computed(() => (scrub.value ? [numbers[0].v, scrub.value.w.toFix
 const drawn = ref(true)
 let countRaf = 0
 function countUp() {
-  const t0 = performance.now(), D = 2600
+  const t0 = performance.now(), D = 1500
   const step = (now: number) => {
     const u = Math.min(1, (now - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2
     play.value = u < 1 ? e * SAVED.end : null
@@ -116,15 +118,19 @@ function countUp() {
 
 const page = ref<HTMLElement | null>(null)
 const nums = ref<HTMLElement | null>(null)
+const numsBand = ref<HTMLElement | null>(null)
+const canReplay = ref(false)
 const strip = ref<HTMLElement | null>(null)
 let rio: IntersectionObserver | null = null
 let nio: IntersectionObserver | null = null
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+  canReplay.value = true
+  // The band rests on the finished shot and replays it once, quickly, when
+  // it is 40 % in view.
   if (nums.value && nums.value.getBoundingClientRect().top > window.innerHeight) {
-    drawn.value = false
-    nio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { nio!.disconnect(); drawn.value = true; countUp() } }, { rootMargin: '0px 0px -20% 0px' })
-    nio.observe(nums.value)
+    nio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { nio!.disconnect(); countUp() } }, { threshold: 0.4 })
+    nio.observe(numsBand.value!)
   }
   const els = page.value!.querySelectorAll<HTMLElement>('[data-reveal]')
   rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); rio!.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
@@ -164,7 +170,7 @@ function scrollStrip(dir: number) {
     <Story />
 
     <!-- The sample shot, as the journal saved it -->
-    <section class="sqh-numbers" aria-labelledby="sqh-num-title">
+    <section ref="numsBand" class="sqh-numbers" aria-labelledby="sqh-num-title">
       <div class="sqh-wrap">
         <h2 id="sqh-num-title" class="sqh-eyebrow">The 07:42 shot</h2>
         <div ref="nums" class="sqh-nums">
@@ -176,7 +182,7 @@ function scrollStrip(dir: number) {
         </div>
         <figure class="sqh-chart">
           <ShotChart :drawn="drawn" :upto="play" @scrub="(v) => (scrub = v)" />
-          <figcaption><span><i class="k-p" />Pressure, bar</span><span><i class="k-w" />Cup weight, g</span><span class="sqh-chart-note">Move along the curve: out and time follow it. Pressure and cup weight as the journal saved this sample shot.</span></figcaption>
+          <figcaption><span><i class="k-p" />Pressure, bar</span><span><i class="k-w" />Cup weight, g</span><span class="sqh-chart-note">Move along the curve: out and time follow it. Pressure and cup weight as the journal saved this sample shot.</span><button v-if="canReplay" type="button" class="sqh-replay" @click="countUp">Replay <span aria-hidden="true">↻</span></button></figcaption>
         </figure>
       </div>
     </section>
@@ -218,9 +224,10 @@ function scrollStrip(dir: number) {
             <p>Pour-over and immersion, each credited: James Hoffmann’s Better 1-Cup, Ultimate V60, Chemex, AeroPress and French Press, Tetsu Kasuya’s 4:6, Scott Rao’s two pours, Wendelien van Bunnik’s 2019 World AeroPress Championship recipe, and recipes from April Coffee Roasters, Fellow, Kurasu Kyoto, ProjectBarista and after George Howell.</p>
           </div>
           <div class="sqh-crop-box">
-            <div class="sqh-crop" :style="vars([24, 132, 976, 392], [24, 132, 380, 392])">
-              <img :src="shot('brewers')" width="1024" height="600" loading="lazy" decoding="async" alt="Choose a brewer: V60 with 4 recipes, Kalita Wave, Chemex, Origami, April, Stagg, Melitta, AeroPress with 2, French press, and Clever with none yet, each drawn as the panel shows it.">
+            <div class="sqh-crop" :style="vars([24, 132, 778, 392], [24, 132, 380, 392])">
+              <img :src="shot('brewers')" width="1024" height="600" loading="lazy" decoding="async" alt="Choose a brewer on the panel: V60 with 4 recipes, Kalita Wave, Chemex, Origami, Stagg, Melitta, AeroPress with 2 and French press, each drawn as the panel shows it.">
             </div>
+            <p class="sqh-spec-cap">Eight of the brewers on the panel’s Choose a brewer screen. <a href="/recipes/">Community recipes <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
         <article class="sqh-spec is-updates" data-reveal style="--d: 70ms">
@@ -427,6 +434,9 @@ function scrollStrip(dir: number) {
 .sqh-chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 18px; font-size: 14px; color: var(--sq-ink-2); }
 .sqh-chart figcaption > span { display: inline-flex; align-items: center; gap: 8px; }
 .sqh-chart-note { margin-left: auto; color: var(--sq-ink-3); }
+.sqh-replay { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 600 13.5px/1 var(--sq-font); cursor: pointer; }
+.sqh-replay:hover { border-color: var(--sq-ink-4); }
+.sqh-replay:focus-visible { outline: 2px solid var(--sq-accent); outline-offset: 2px; }
 .k-p, .k-w { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--sq-accent); }
 .k-w { background: #b0466a; }
 
@@ -482,19 +492,26 @@ function scrollStrip(dir: number) {
 .sqh-spec-copy a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sqh-spec .sqh-crop-box { flex-direction: column; align-items: center; }
 .sqh-spec-cap { align-self: stretch; margin-top: 12px; font-size: 13px; color: var(--sq-ink-4); text-align: center; }
+.sqh-spec-cap a { margin-left: 6px; color: var(--sq-accent-ink); font-weight: 600; white-space: nowrap; }
+.sqh-spec-cap a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Updates: what you see, in order, then the fine print. */
 .sqh-spec.is-updates { grid-column: 1 / -1; }
 .sqh-spec.is-updates h3 { margin-top: 12px; font-size: clamp(22px, 1.9vw, 27px); letter-spacing: -.03em; }
 .sqh-upd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: upd; }
-.sqh-upd li { position: relative; margin: 0; padding: 20px 20px 20px 62px; border-radius: 16px; background: var(--sq-bg); counter-increment: upd; }
-.sqh-upd li::before { content: counter(upd); position: absolute; left: 18px; top: 16px; font-size: 32px; line-height: 1; font-weight: 300; letter-spacing: -.04em; color: var(--sq-accent); font-variant-numeric: tabular-nums; }
+.sqh-upd li { position: relative; margin: 0; padding: 22px 24px 24px; border-radius: 16px; background: var(--sq-bg); counter-increment: upd; }
+.sqh-upd li::before { content: counter(upd); display: block; margin-bottom: 14px; font-size: 40px; line-height: 1; font-weight: 300; letter-spacing: -.04em; color: var(--sq-accent); font-variant-numeric: tabular-nums; }
 .sqh-upd b { display: block; font-size: 16px; font-weight: 600; color: var(--sq-ink); }
 .sqh-upd span { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--sq-ink-3); }
 .sqh-spec-foot { font-size: 13.5px !important; line-height: 1.5; color: var(--sq-ink-3); }
 @media (min-width: 1024px) {
   .sqh-spec.is-recipes { display: grid; grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr); column-gap: 40px; align-items: center; }
-  .sqh-spec.is-updates { display: grid; grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr); column-gap: 40px; row-gap: 18px; align-items: center; }
-  .sqh-spec.is-updates .sqh-spec-foot { grid-column: 2; }
+  }
+/* Updates: the copy on top, then the three steps in one full-width row of
+   equal tiles, each numeral above its words. */
+@media (min-width: 1024px) {
+  .sqh-spec.is-updates .sqh-spec-copy { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 44px; align-items: end; }
+  .sqh-spec.is-updates .sqh-spec-copy > :not(:last-child) { grid-column: 1; }
+  .sqh-spec.is-updates .sqh-spec-copy > p:last-child { grid-column: 2; grid-row: 1 / span 2; margin-top: 0 !important; max-width: none; }
 }
 
 /* Works with */
