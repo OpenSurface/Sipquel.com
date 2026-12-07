@@ -1,3 +1,8 @@
+/* A local fallback with Hanken Grotesk's widths and line metrics (measured:
+   text 2.4 % wider than Arial; ascent 1.0, descent 0.303, no line gap), so
+   the swap to the web font does not re-wrap a line or move the page. */
+@font-face { font-family: 'Hanken Fallback'; src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Roboto');
+  size-adjust: 102.4%; ascent-override: 97.7%; descent-override: 29.6%; line-gap-override: 0%; }
 /* sipquel.com - the Sipquel dashboard look, shared with the 7-inch panel and
    the sipquel.local companion: a light grey canvas, white cards (radius 16,
    one soft shadow), ink type, light numerals and ONE blue accent for the
@@ -25,7 +30,7 @@
   --sq-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 6px 20px rgba(16, 24, 40, .05);
   --sq-shadow-lift: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 32px rgba(16, 24, 40, .08);
   --sq-r: 16px;
-  --sq-font: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sq-font: 'Hanken Grotesk', 'Hanken Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --vp-font-family-base: var(--sq-font);
   --vp-c-bg: var(--sq-bg);
@@ -74,7 +79,7 @@ body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; 
 html.sq-nav-dark { --vp-nav-bg-color: #0b0c0f; --vp-nav-home-bg-color: #0b0c0f; }
 html.sq-nav-dark2 { --vp-nav-bg-color: rgba(11, 12, 15, .82); --vp-nav-home-bg-color: rgba(11, 12, 15, .82); }
 .VPNavBar .divider-line, .VPNavBar:not(.home) .divider-line, .VPNavBar.has-sidebar .divider-line { background: var(--sq-line); }
-html.sq-nav-dark .VPNavBar .divider-line, html.sq-nav-dark2 .VPNavBar .divider-line { background: rgba(255, 255, 255, .08); }
+html.sq-nav-dark .VPNavBar .divider-line, html.sq-nav-dark2 .VPNavBar .divider-line { background: rgba(255, 255, 255, .08) !important; }
 html.sq-nav-dark :is(.VPNavBarTitle .title, .VPNavBarMenuLink, .VPSocialLink, .VPNavBarHamburger, .DocSearch-Button-Placeholder, .DocSearch-Search-Icon),
 html.sq-nav-dark2 :is(.VPNavBarTitle .title, .VPNavBarMenuLink, .VPSocialLink, .VPNavBarHamburger, .DocSearch-Button-Placeholder, .DocSearch-Search-Icon) { color: #e8e9ec !important; }
 html.sq-nav-dark :is(.VPNavBarHamburger .top, .VPNavBarHamburger .middle, .VPNavBarHamburger .bottom),
@@ -192,18 +197,27 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 .sq-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 40%); opacity: .5; }
 .sq-glass-screen { position: relative; aspect-ratio: 1024 / 600; overflow: hidden; border-radius: clamp(3px, .5vw, 7px); background: #f6f6f6; }
 .sq-glass-screen img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; margin: 0; max-width: none !important; }
-.sq-shot-cap { display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--sq-ink-3); text-align: center; }
-/* Phones: the window is a tap target; a button under it says what it does. */
+.sq-shot-foot { display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; }
+.sq-shot-cap { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; font-size: 14px; line-height: 1.5; color: var(--sq-ink-3); text-align: center; }
+/* Phones: the window is a tap target; a small expand glyph at the right of the caption line does the same. */
 .sq-shot-hit, .sq-shot-exp { display: none; }
 .sq-shot-hit { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }
-.sq-shot-exp { align-items: center; gap: 8px; margin-top: 12px; min-height: 40px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 600 13.5px/1 var(--sq-font); cursor: pointer; }
-.sq-shot-exp svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sq-shot-exp { flex: none; place-items: center; width: 28px; height: 28px; margin-left: auto; padding: 0; border: 1px solid var(--sq-surface-3); border-radius: 50%; background: var(--sq-surface); color: var(--sq-ink-2); cursor: pointer; position: relative; }
+.sq-shot-exp::before { content: ""; position: absolute; inset: -8px; }
+.sq-shot-exp svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sq-shot-exp:focus-visible { outline: 2px solid var(--sq-accent); outline-offset: 3px; }
+.sq-shot:has(.sq-shot-cap) .sq-shot-cap { text-align: left; justify-content: flex-start; }
+.sq-shot.is-tight .sq-glass-screen { aspect-ratio: var(--w) / var(--h); }
+.sq-shot.is-tight .sq-glass-screen img { inset: auto; height: auto; width: calc(1024 / var(--w) * 100%); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
+.sq-shot-foot:not(:has(.sq-shot-cap)) { margin-top: 0; }
+@media (max-width: 699px) { .sq-shot-foot:not(:has(.sq-shot-cap)) { margin-top: 10px; } }
+.sq-shot.is-tight { max-width: calc(var(--w) * 1px + 22px); margin-left: auto; margin-right: auto; }
+@media (min-width: 700px) { .sq-shot:has(.sq-shot-cap) .sq-shot-cap { text-align: center; justify-content: center; } }
 @media (max-width: 699px) {
   .sq-shot.has-crop:not(.is-full) .sq-glass-screen { aspect-ratio: var(--w) / var(--h); }
   .sq-shot.has-crop:not(.is-full) .sq-glass-screen img { inset: auto; height: auto; width: calc(1024 / var(--w) * 100%); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
   .sq-shot.has-crop .sq-shot-hit { display: block; }
-  .sq-shot.has-crop .sq-shot-exp { display: inline-flex; }
+  .sq-shot.has-crop .sq-shot-exp { display: grid; }
 }
 
 /* ------------------------------------------------------------- buttons */

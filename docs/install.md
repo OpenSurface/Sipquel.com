@@ -55,7 +55,7 @@ If the installer cannot connect, hold the panel's **BOOT** button, press and rel
 
 ## The first start
 
-The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time, Scale, Grinder, Machine and Mode**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**. Mode is how you brew: espresso, pour-over, or a choice on Home each time.
+The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time zone, Scale, Grinder, Machine and How you brew**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**. How you brew sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time.
 
 <Panel src="/screens/onboard-wifi.webp" crop="14,62,470,460" alt="First-run setup, step 2 of 7: Join your Wi-Fi. Connected, with a QR code for http://sipquel.local/ and the network listed." caption="Setup, step 2 of 7: Wi-Fi, with a QR code for sipquel.local." />
 

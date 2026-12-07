@@ -9,8 +9,9 @@ import DeviceArt from '../DeviceArt.vue'
 import PlanChart from './PlanChart.vue'
 import { credit } from './credit.mjs'
 
-const tabs = Object.entries(CATEGORY_LABELS)
-const tab = ref('pour-over')
+// Pour-over first: it has the most recipes, and the first pill is the one shown.
+const tabs = Object.entries(CATEGORY_LABELS).sort(([a], [b]) => (a === 'pour-over' ? -1 : b === 'pour-over' ? 1 : 0))
+const tab = ref(tabs[0][0])
 // Likes show only when the counts are current; otherwise no numbers at all.
 const likesLive = !data.ratingsUnavailable && !data.ratingsStale && data.items.some(i => i.issue)
 const sort = ref(likesLive ? 'liked' : 'name')
@@ -52,7 +53,7 @@ const shown = computed(() => {
       </label>
     </div>
 
-    <div v-if="shown.length" class="rc-grid">
+    <div v-if="shown.length" class="rc-grid" :data-r3="(shown.length + 1) % 3" :data-r2="(shown.length + 1) % 2">
       <a v-for="item in shown" :key="item.id" class="rc-card" :href="`/recipes/${item.id}`">
         <span class="rc-card-top">
           <span class="rc-method">{{ summary(item.recipe).method }}</span>
@@ -70,6 +71,12 @@ const shown = computed(() => {
           <span>{{ summary(item.recipe).time }}</span>
         </span>
       </a>
+      <a class="rc-card rc-share" href="/recipes/submit">
+        <span class="rc-card-top"><span class="rc-method">Your recipe</span></span>
+        <strong class="rc-name">Share a recipe</strong>
+        <span class="rc-author">Fill in a form on GitHub. A bot checks it and opens a pull request for review; once it is merged, the recipe appears here.</span>
+        <span class="rc-share-go">Share a recipe <span aria-hidden="true">→</span></span>
+      </a>
     </div>
     <p v-else class="rc-empty">
       No {{ CATEGORY_LABELS[tab].toLocaleLowerCase() }} recipes{{ query ? ' match that search' : ' yet' }}.
@@ -77,8 +84,7 @@ const shown = computed(() => {
     </p>
 
     <div class="rc-actions">
-      <a class="sq-btn sq-btn-primary" href="/recipes/submit">Share a recipe</a>
-      <a class="sq-btn sq-btn-ghost" href="/recipes/submit#what-happens-next">How it works</a>
+      <a class="sq-btn sq-btn-ghost" href="/recipes/submit#what-happens-next">How sharing works</a>
     </div>
   </div>
 </template>
@@ -92,7 +98,15 @@ const shown = computed(() => {
 .rc-search { flex: 1 1 220px; }
 .rc-search input { width: 100%; padding: 0 18px; }
 .rc-empty { color: var(--sq-ink-3); font-size: 15px; }
-.rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.rc-gallery { container-type: inline-size; }
+.rc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@container (min-width: 520px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rc-grid[data-r2="1"] .rc-share { grid-column: 1 / -1; } }
+@container (min-width: 800px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rc-grid[data-r2] .rc-share { grid-column: auto; }
+  .rc-grid[data-r3="2"] .rc-share { grid-column: span 2; } .rc-grid[data-r3="1"] .rc-share { grid-column: 1 / -1; } }
+.rc-share { justify-content: flex-start; background: transparent; box-shadow: inset 0 0 0 1.5px var(--sq-surface-3); }
+.rc-share:hover { box-shadow: inset 0 0 0 1.5px var(--sq-accent); }
+.rc-share .rc-author { max-width: 34em; margin-top: 6px; line-height: 1.5; }
+.rc-share-go { margin-top: auto; padding-top: 18px; font-size: 15px; font-weight: 600; color: var(--sq-accent-ink); }
 .rc-card { display: flex; flex-direction: column; gap: 2px; padding: 22px 22px 18px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow);
   color: var(--sq-ink); text-decoration: none !important; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
 .rc-card:hover { transform: translateY(-3px); box-shadow: var(--sq-shadow-lift); }
@@ -101,9 +115,9 @@ const shown = computed(() => {
 .rc-name { margin-top: 10px; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
 .rc-author { font-size: 14px; color: var(--sq-ink-3); }
 .rc-ratio { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; }
-.rc-ratio b { font-size: 40px; font-weight: 300; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.rc-ratio b { font-size: 44px; font-weight: 400; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .rc-ratio span { font-size: 14px; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; }
-.rc-visual { display: block; height: 64px; margin: 16px 0 10px; }
+.rc-visual { display: block; height: 64px; margin: 16px 0 12px; }
 .rc-art { height: 64px; width: 90px; }
 .rc-facts { display: flex; gap: 14px; padding-top: 12px; border-top: 1px solid var(--sq-line); font-size: 13.5px; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; }
 .rc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }

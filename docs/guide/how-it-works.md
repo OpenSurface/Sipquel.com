@@ -10,7 +10,7 @@ This page describes development firmware planned for the next release. The curre
 
 Home shows the coffee in the hopper and its rest window, the recipe's dose, yield, ratio and time, and each device with its state. One blue button leads to the next step: **Start brew** opens Brew.
 
-<Panel src="/screens/home.webp" crop="412,14,588,340" alt="Home with the house espresso recipe: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the scale, grinder and machine connected, and Start brew." caption="Home with a scale, a grinder and a machine on the bench." />
+<Panel src="/screens/home.webp" crop="412,14,588,510" tight alt="Home with the house espresso recipe: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the scale, grinder and machine connected, and Start brew." caption="Home with a scale, a grinder and a machine on the bench." />
 
 ## 2. Set the bench
 

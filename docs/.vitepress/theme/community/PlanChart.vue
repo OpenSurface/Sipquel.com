@@ -12,7 +12,7 @@ const props = defineProps({ recipe: { type: Object, required: true }, mini: { ty
 const box = ref(null)
 const measured = ref(720)
 const W = computed(() => (props.mini ? 240 : measured.value))
-const H = computed(() => (props.mini ? 56 : 250))
+const H = computed(() => (props.mini ? 64 : 250))
 const pad = computed(() => (props.mini ? { l: 2, r: 2, t: 6, b: 4 } : { l: 48, r: 16, t: 52, b: 30 }))
 let ro = null
 onMounted(() => {
@@ -25,7 +25,7 @@ onBeforeUnmount(() => ro && ro.disconnect())
 const plan = computed(() => {
   const r = props.recipe
   let cursor = 0, level = 0
-  const solid = [], dashed = [], marks = []
+  const solid = [], dashed = [], marks = [], pts = [[0, 0]]
   let lastT = 0
   for (const step of r.steps || []) {
     const at = Number.isInteger(step.at) ? step.at : cursor
@@ -34,6 +34,7 @@ const plan = computed(() => {
     if (step.k === 'pour' && typeof step.to === 'number') {
       if (at > lastT) dashed.push([[lastT, level], [at, level]])
       solid.push([[at, level], [at + dur, step.to]])
+      pts.push([at, level], [at + dur, step.to])
       marks.push({ t: at, n: marks.length + 1 })
       level = step.to
       lastT = at + dur
@@ -42,13 +43,16 @@ const plan = computed(() => {
   const endAt = r.end ? (r.end.target ?? r.end.at ?? 0) : 0
   const end = Math.max(cursor, endAt, lastT + 10)
   if (end > lastT) dashed.push([[lastT, level], [end, level]])
+  pts.push([end, level], [end, 0])
   const water = Math.max(r.water || level || 1, level)
   const tMax = Math.ceil(end / 30) * 30 || 60
-  return { solid, dashed, marks, water, tMax, endAt }
+  return { solid, dashed, marks, water, tMax, endAt, pts }
 })
 const x = (t) => pad.value.l + (t / plan.value.tMax) * (W.value - pad.value.l - pad.value.r)
 const y = (g) => H.value - pad.value.b - (g / plan.value.water) * (H.value - pad.value.t - pad.value.b)
 const d = (segs) => segs.map(([a, b]) => `M${x(a[0]).toFixed(1)} ${y(a[1]).toFixed(1)}L${x(b[0]).toFixed(1)} ${y(b[1]).toFixed(1)}`).join('')
+// The water in the brewer: the area under the plan.
+const area = computed(() => plan.value.pts.map(([t, g], i) => `${i ? 'L' : 'M'}${x(t).toFixed(1)} ${y(g).toFixed(1)}`).join('') + 'Z')
 const xTicks = computed(() => [0, plan.value.tMax / 2, plan.value.tMax])
 const yTicks = computed(() => [0, Math.round(plan.value.water / 2), plan.value.water])
 </script>
@@ -73,6 +77,7 @@ const yTicks = computed(() => [0, Math.round(plan.value.water / 2), plan.value.w
         </g>
       </g>
     </template>
+    <path class="rc-plan-area" :d="area" />
     <path class="rc-plan-dash" :d="d(plan.dashed)" />
     <path class="rc-plan-line" :d="d(plan.solid)" />
   </svg>
@@ -83,6 +88,8 @@ const yTicks = computed(() => [0, Math.round(plan.value.water / 2), plan.value.w
 .rc-plan-box { width: 100%; }
 .rc-plan { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sq-font); }
 .rc-plan:not(.is-mini) { height: 250px; }
+.rc-plan-area { fill: var(--sq-accent); opacity: .07; stroke: none; }
+.rc-plan.is-mini .rc-plan-area { opacity: .14; }
 .rc-plan-line { fill: none; stroke: var(--sq-ink); stroke-width: 2.2; stroke-linecap: round; }
 .rc-plan-dash { fill: none; stroke: var(--sq-ink-3); stroke-width: 1.6; stroke-dasharray: 3 4; }
 .rc-plan.is-mini .rc-plan-line { stroke: var(--sq-accent); stroke-width: 2; }

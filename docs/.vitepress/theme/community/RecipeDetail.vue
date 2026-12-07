@@ -125,6 +125,8 @@ const cells = computed(() => {
 .rc-kicker a { color: var(--sq-accent-ink); }
 .rc-title { margin-top: 12px !important; }
 .rc-sub { color: var(--sq-ink-3); margin-top: 4px; }
+/* Two lines are kept on a phone, so a late font cannot re-wrap the line and push the page down. */
+@media (max-width: 640px) { .rc-sub { min-height: 3.5em; min-height: 2lh; } }
 .rc-targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 28px 0; border-top: 1px solid var(--sq-line); border-bottom: 1px solid var(--sq-line); }
 /* Every row is ruled across the whole grid; a short last row's last cell spans what is left. */
 .rc-targets div { padding: 16px 16px 16px 0; box-shadow: 0 1px 0 var(--sq-line); }

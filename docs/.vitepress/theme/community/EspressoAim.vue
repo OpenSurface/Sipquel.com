@@ -32,9 +32,8 @@ const a = computed(() => {
     <div class="ea-row">
       <span class="ea-k">Out</span>
       <div class="ea-bar"><span class="ea-fill" style="width: 100%" /></div>
-      <b class="ea-v">{{ a.yield }} g</b>
+      <b class="ea-v">{{ a.yield }} g <span class="ea-ratio">· 1:{{ a.ratio }}</span></b>
     </div>
-    <p class="ea-ratio">1:{{ a.ratio }}</p>
     <div class="ea-time">
       <span class="ea-k">Stop</span>
       <div class="ea-track">
@@ -48,13 +47,14 @@ const a = computed(() => {
 
 <style>
 .ea { display: grid; gap: 12px; font-family: var(--sq-font); }
-.ea-row, .ea-time { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px; align-items: center; gap: 14px; }
+.ea-row, .ea-time { display: grid; grid-template-columns: 44px minmax(0, 1fr) 118px; align-items: center; gap: 14px; }
 .ea-k { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-3); }
 .ea-bar { height: 14px; border-radius: 999px; background: var(--sq-bg); overflow: hidden; }
 .ea-fill { display: block; height: 100%; border-radius: inherit; background: #bd405a; }
 .ea-fill.is-dose { background: var(--sq-ink-2); }
 .ea-v { font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--sq-ink); font-variant-numeric: tabular-nums; text-align: right; }
-.ea-ratio { margin: -4px 0 6px !important; padding-left: 58px; font-size: 13.5px; color: var(--sq-ink-3); }
+.ea-ratio { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--sq-ink-3); white-space: nowrap; }
+.ea-row:nth-child(2) { margin-bottom: 6px; }
 .ea-time { grid-template-columns: 44px minmax(0, 1fr); padding-bottom: 26px; }
 .ea-track { position: relative; height: 34px; border-radius: 10px; background: var(--sq-bg); }
 .ea-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--sq-line); }

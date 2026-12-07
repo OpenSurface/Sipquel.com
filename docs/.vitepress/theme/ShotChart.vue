@@ -5,7 +5,9 @@ import { savedShot } from './shot'
 // The 07:42 sample shot as the journal saved it: pressure (bar, left) and cup
 // weight (g, right) over its 29.5 s, the first drip and the peak marked. The
 // SVG is drawn at its own width so the labels stay at their size on a phone.
-const props = defineProps<{ drawn: boolean }>()
+// upto: while the landing replays the shot, the second it has reached; the
+// curves are drawn to there with a cursor on them.
+const props = defineProps<{ drawn: boolean; upto?: number | null }>()
 // Moving along the chart (mouse, pen or finger) reads the saved curve at that
 // second; the landing shows it in its big numbers too.
 const emit = defineEmits<{ scrub: [v: { t: number; w: number } | null] }>()
@@ -40,6 +42,11 @@ function onMove(ev: PointerEvent) {
   emit('scrub', { t: S.t[i], w: S.w[i] })
 }
 function onLeave() { if (at.value >= 0) { at.value = -1; emit('scrub', null) } }
+// How far the curves are drawn: nothing before the band arrives, to the replay
+// cursor while it runs, then the whole shot.
+const cur = computed(() => (!props.drawn ? -1 : props.upto == null ? S.end : Math.min(S.end, props.upto)))
+const ci = computed(() => (props.upto == null || cur.value < 0 ? -1 : Math.max(0, Math.min(S.t.length - 1, S.t.findIndex((t) => t >= cur.value)))))
+const clipW = computed(() => (cur.value < 0 ? 0 : ci.value >= 0 ? x(S.t[ci.value]) : W.value))
 const readX = computed(() => (at.value < 0 ? 0 : Math.min(W.value - pad.value.r - 150, Math.max(pad.value.l + 6, x(S.t[at.value]) + 10))))
 
 let ro: ResizeObserver | null = null
@@ -56,6 +63,7 @@ onBeforeUnmount(() => ro?.disconnect())
     <svg :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H" role="img" @pointermove="onMove" @pointerdown="onMove" @pointerleave="onLeave" @pointercancel="onLeave"
       aria-label="Pressure and cup weight over the 29.5 s shot: pressure rises to 9.0 bar by 7 s, holds, then eases to 6.9 bar; the first drip is at 7.3 s and the cup reaches 36.2 g.">
       <defs>
+        <clipPath id="sc-clip"><rect x="0" y="0" :width="clipW" :height="H" /></clipPath>
         <linearGradient id="sc-fill" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stop-color="#3e6ae1" stop-opacity=".2" />
           <stop offset="1" stop-color="#3e6ae1" stop-opacity="0" />
@@ -71,21 +79,28 @@ onBeforeUnmount(() => ro?.disconnect())
         <text :x="W - pad.r + 10" :y="pad.t - 18" class="sc-unit is-w">g</text>
         <text v-for="t in ticksT" :key="'t' + t" :x="x(t)" :y="H - 10" text-anchor="middle">{{ t }} s</text>
       </g>
-      <path class="sc-fill" :d="fillP" fill="url(#sc-fill)" />
-      <g class="sc-mark">
+      <g clip-path="url(#sc-clip)">
+        <path class="sc-fill" :d="fillP" fill="url(#sc-fill)" />
+        <path class="sc-w" :d="dW" />
+        <path class="sc-p" :d="dP" />
+      </g>
+      <g class="sc-mark" :class="{ on: cur >= S.drip }">
         <line :x1="x(S.drip)" :x2="x(S.drip)" :y1="pad.t" :y2="yP(0)" />
         <text :x="x(S.drip) + 8" :y="pad.t + 12">First drip {{ S.drip.toFixed(1) }} s</text>
       </g>
-      <path class="sc-w" :d="dW" pathLength="1" />
-      <path class="sc-p" :d="dP" pathLength="1" />
-      <g class="sc-peak">
+      <g class="sc-peak" :class="{ on: cur >= S.peakAt }">
         <circle class="sc-halo" :cx="x(S.peakAt)" :cy="yP(S.peak)" r="9" />
         <circle :cx="x(S.peakAt)" :cy="yP(S.peak)" r="4" />
         <text :x="x(S.drip) + 8" :y="yP(S.peak) + 20">Peak {{ S.peak.toFixed(1) }} bar</text>
       </g>
-      <g class="sc-end">
+      <g class="sc-end" :class="{ on: cur >= S.end }">
         <circle class="sc-halo is-w" :cx="x(S.end)" :cy="yW(S.w[S.w.length - 1])" r="8" />
         <circle :cx="x(S.end)" :cy="yW(S.w[S.w.length - 1])" r="3.5" />
+      </g>
+      <g v-if="ci >= 0 && at < 0" class="sc-cursor" aria-hidden="true">
+        <line :x1="x(S.t[ci])" :x2="x(S.t[ci])" :y1="pad.t - 6" :y2="yP(0)" />
+        <circle class="is-p" :cx="x(S.t[ci])" :cy="yP(S.p[ci])" r="5" />
+        <circle v-if="S.w[ci] > 0" class="is-w" :cx="x(S.t[ci])" :cy="yW(S.w[ci])" r="4.5" />
       </g>
       <g v-if="at >= 0" class="sc-scrub" aria-hidden="true">
         <line :x1="x(S.t[at])" :x2="x(S.t[at])" :y1="pad.t - 6" :y2="yP(0)" />
@@ -110,10 +125,14 @@ onBeforeUnmount(() => ro?.disconnect())
 .sc-unit { font-weight: 600; }
 .sc-unit.is-p { fill: var(--sq-accent-ink) !important; }
 .sc-unit.is-w { fill: #b0466a !important; }
-.sc-p, .sc-w { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sc-p, .sc-w { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .sc-p { stroke: var(--sq-accent); stroke-width: 2.6; }
 .sc-w { stroke: #b0466a; stroke-width: 2; }
-.sc-fill, .sc-mark, .sc-peak, .sc-end { opacity: 0; }
+.sc-mark, .sc-peak, .sc-end { opacity: 0; transition: opacity .35s ease; }
+.sc-mark.on, .sc-peak.on, .sc-end.on { opacity: 1; }
+.sc-cursor line { stroke: var(--sq-ink); stroke-width: 1; opacity: .35; }
+.sc-cursor circle.is-p { fill: var(--sq-accent); stroke: var(--sq-surface); stroke-width: 2; }
+.sc-cursor circle.is-w { fill: #b0466a; stroke: var(--sq-surface); stroke-width: 2; }
 .sc-mark line { stroke: var(--sq-ink-3); stroke-width: 1.2; stroke-dasharray: 2 4; }
 .sc-mark text, .sc-peak text { font-size: 13px; font-weight: 600; fill: var(--sq-ink-2); }
 .sc svg { touch-action: pan-y; cursor: crosshair; }
@@ -129,10 +148,5 @@ onBeforeUnmount(() => ro?.disconnect())
 .sc-scrub .t { font-weight: 600; fill: var(--sq-ink); }
 .sc-scrub .p { fill: var(--sq-accent-ink); }
 .sc-scrub .w { fill: #9c3b5d; }
-.sc.on .sc-p, .sc.on .sc-w { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.2, .8, .2, 1) .1s; }
-.sc.on .sc-fill { opacity: 1; transition: opacity .9s ease 1.1s; }
-.sc.on .sc-mark { opacity: 1; transition: opacity .5s ease .5s; }
-.sc.on .sc-peak { opacity: 1; transition: opacity .5s ease .7s; }
-.sc.on .sc-end { opacity: 1; transition: opacity .5s ease 1.5s; }
 @media (prefers-reduced-motion: reduce) { .sc * { transition: none !important; } }
 </style>

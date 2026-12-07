@@ -55,7 +55,11 @@ export default defineConfig({
   // in its own type and nothing reflows when they arrive, and the hero's
   // capture, which is the largest paint. The default Inter face is not shipped.
   transformHead({ assets, pageData }) {
-    if (pageData.relativePath !== 'index.md') return
+    const fonts = assets
+      .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
+      .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
+    // Every page preloads its type, so text is set in it from the first paint.
+    if (pageData.relativePath !== 'index.md') return fonts as any
     return [
       // The <picture> shows the still capture with reduced motion: preload only the one it shows.
       ['link', { rel: 'preload', as: 'image', href: '/screens/shot-live.avif', type: 'image/avif', fetchpriority: 'high', media: '(prefers-reduced-motion: no-preference)' }],

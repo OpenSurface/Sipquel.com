@@ -4,6 +4,7 @@ import BetaButton from './BetaButton.vue'
 import Crop from './Crop.vue'
 import ShotChart from './ShotChart.vue'
 import Story from './Story.vue'
+import { savedShot } from './shot'
 import { INSTALLER, KOFI_URL } from './site'
 
 // Every screen is a capture of development firmware planned for the next
@@ -54,7 +55,7 @@ const standbyWins = {
   bench: [{ r: [48, 48, 470, 170], alt: 'The standby clock at 07:42.' },
     { r: [48, 272, 618, 248], alt: 'In the hopper: Kenya Gatomboya AA, day 12, 124 g left, in its best window. Last shot: 1:2.01 in 29.5 s, just now, four stars.' }],
   news: [{ r: [48, 48, 470, 170], alt: 'The standby clock at 20:42.' },
-    { r: [48, 232, 690, 288], alt: 'A Coffee News story from World Coffee Portal, 4 Dec 2026: The Global Coffee Sustainability Summit heads to São Paulo in 2027, with a photograph of coffee cherries drying on raised beds.' }],
+    { r: [48, 232, 928, 288], alt: 'A Coffee News story from Coffee Intelligence, 1 Dec 2026: Online reviews are losing credibility, but coffee shops still depend on them, with a QR code to read it.' }],
 }
 const cropVars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
 
@@ -84,27 +85,32 @@ const gallery = [
   { id: 'devices', title: 'Devices', m: [16, 72, 488, 452], alt: 'Devices: a Themis scale at 82 % battery, a Motto80 idle at 125 µm, a kettle entered by hand at 100 °C and a Gaggiuino ready at 93.0 °C.' },
   { id: 'home-pour', title: 'Home, pour-over', m: [0, 0, 412, 532], alt: 'Home in pour-over: Colombia Pink Bourbon at its peak, the Better 1-Cup V60 recipe, and the last brew rated five stars.' },
   { id: 'bench-simple', title: 'Simple bench', m: [96, 76, 420, 340], alt: 'The simple bench layout: Better 1-Cup on a V60 with 15.0 g of coffee, 250 g of water, the kettle at 100 °C, grind 650 µm, and Prepare brew.' },
-  { id: 'home-night', title: 'Home, Night theme', m: [0, 0, 412, 532], alt: 'Home in the Night theme: Kenya Gatomboya AA, the house espresso recipe, and the scale, grinder and machine with their state.' },
   { id: 'settings', title: 'Settings', m: [340, 76, 480, 400], alt: 'Settings, Display: brightness, the Night, Day or Auto theme, the bench layout, the standby layout and how often the news refreshes.' },
 ]
 const vars = (r: number[], m?: number[]) => { const q = m ?? r; return { '--cx': r[0], '--cy': r[1], '--cw': r[2], '--ch': r[3], '--mx': q[0], '--my': q[1], '--mw': q[2], '--mh': q[3] } }
 const hotStyle = (h: Hot) => ({ '--hx': h.r[0], '--hy': h.r[1], '--hw': h.r[2], '--hh': h.r[3] })
 
-// The numbers count up once as the band arrives, and the curve draws once
-// (never with reduced motion; the markup always holds the saved values).
-const shown = ref(numbers.map((n) => n.v))
+// As the band arrives the shot replays once: one time t sweeps the saved
+// curve, the chart draws to t with a cursor on it, and out and time read the
+// curve at t. The dose is a fixed fact and does not count. Never with reduced
+// motion; the markup always holds the saved values.
+const SAVED = savedShot()
+const wAt = (t: number) => { const i = SAVED.t.findIndex((v) => v >= t); return SAVED.w[i < 0 ? SAVED.w.length - 1 : i] }
+const play = ref<number | null>(null)
 // Moving along the chart reads the saved curve at that second.
 const scrub = ref<{ t: number; w: number } | null>(null)
-const display = computed(() => (scrub.value ? [numbers[0].v, scrub.value.w.toFixed(1), scrub.value.t.toFixed(1)] : shown.value))
+const display = computed(() => (scrub.value ? [numbers[0].v, scrub.value.w.toFixed(1), scrub.value.t.toFixed(1)]
+  : play.value != null ? [numbers[0].v, wAt(play.value).toFixed(1), play.value.toFixed(1)] : numbers.map((n) => n.v)))
 const drawn = ref(true)
 let countRaf = 0
 function countUp() {
-  const t0 = performance.now(), D = 1500
+  const t0 = performance.now(), D = 2600
   const step = (now: number) => {
-    const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3)
-    shown.value = numbers.map((n) => { const v = parseFloat(n.v), a = 0; return (a + (v - a) * e).toFixed(1) })
+    const u = Math.min(1, (now - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2
+    play.value = u < 1 ? e * SAVED.end : null
     countRaf = u < 1 ? requestAnimationFrame(step) : 0
   }
+  play.value = 0
   countRaf = requestAnimationFrame(step)
 }
 
@@ -154,7 +160,7 @@ function scrollStrip(dir: number) {
 </script>
 
 <template>
-  <div ref="page" class="sqh">
+  <main id="main" ref="page" class="sqh">
     <Story />
 
     <!-- The sample shot, as the journal saved it -->
@@ -169,7 +175,7 @@ function scrollStrip(dir: number) {
           </div>
         </div>
         <figure class="sqh-chart">
-          <ShotChart :drawn="drawn" @scrub="(v) => (scrub = v)" />
+          <ShotChart :drawn="drawn" :upto="play" @scrub="(v) => (scrub = v)" />
           <figcaption><span><i class="k-p" />Pressure, bar</span><span><i class="k-w" />Cup weight, g</span><span class="sqh-chart-note">Move along the curve: out and time follow it. Pressure and cup weight as the journal saved this sample shot.</span></figcaption>
         </figure>
       </div>
@@ -221,12 +227,12 @@ function scrollStrip(dir: number) {
           <div class="sqh-spec-copy">
             <p class="sqh-tile-k">Updates</p>
             <h3>Signed updates over Wi-Fi</h3>
-            <p>The panel checks for a new version once a day, or when you ask. Nothing installs until you say so, and you keep brewing while it downloads.</p>
+            <p>The panel checks for a new version once a day (a setting, on by default), or when you ask. Nothing installs until you say so, and you keep brewing while it downloads.</p>
           </div>
           <ol class="sqh-upd">
             <li><b>Settings → Updates</b><span>Shows the new version and its release notes.</span></li>
             <li><b>Install</b><span>Downloads in the background and checks it against the signed update list.</span></li>
-            <li><b>Restart now</b><span>Starts the new version. If Home and your settings do not load, the panel goes back to the previous one.</span></li>
+            <li><b>Restart now</b><span>Starts the new version. It is kept once it reaches Home with your settings loaded; until then, a restart returns to the previous one.</span></li>
           </ol>
           <p class="sqh-spec-foot">The update list is signed with ECDSA P-256 and checked against a key built into the firmware; the download must match its SHA-256 and size.</p>
         </article>
@@ -310,7 +316,7 @@ function scrollStrip(dir: number) {
               <picture>
                 <source type="image/avif" srcset="/screens/news-night.avif">
                 <img class="is-news" :src="shot('news-night')" width="1024" height="600" loading="lazy" decoding="async" :aria-hidden="standby !== 'news'"
-                  alt="Coffee News on standby in the Night theme at 20:42: a World Coffee Portal story from 4 December 2026, The Global Coffee Sustainability Summit heads to São Paulo in 2027, with a photograph of coffee cherries drying on raised beds and a QR code to read it.">
+                  alt="Coffee News on standby in the Night theme at 20:42 on Saturday 5 December: a Coffee Intelligence story from 1 December 2026, Online reviews are losing credibility, but coffee shops still depend on them, with a QR code to read it.">
               </picture>
             </div>
           </div>
@@ -322,12 +328,12 @@ function scrollStrip(dir: number) {
             </div>
           </div>
           <figcaption v-if="standby === 'bench'">The bench layout in the Night theme, a moment after the 07:42 shot.</figcaption>
-          <figcaption v-else>A real feed item from 4 December, on standby the next evening. Stand-in photo by Luai Al-Mamari (<a href="https://commons.wikimedia.org/wiki/File:Yemeni_Coffee_Natural_Processing.jpg" target="_blank" rel="noopener">CC BY-SA 4.0<span class="sq-sr"> (opens in a new tab)</span></a>). Coffee News comes with the next release.</figcaption>
+          <figcaption v-else>Coffee News on standby: the headline, its publisher and date, and a QR code to read the story on your phone. Coffee News comes with the next release.</figcaption>
         </figure>
         <ul class="sqh-night-list" data-reveal>
           <li><b>Wakes into Brew</b>A touch wakes standby. A weight change on the scale, a grinder start or a shot starting lights the screen and opens Brew. When the screen is fully off, you choose 1, 2 or 3 taps to wake it.</li>
           <li><b>Night, Day or Auto</b>Auto switches to Day at 07:00 and back to Night at 20:00, local time.</li>
-          <li><b>Coffee News <span class="sqh-night-tag">Next release</span></b>Headlines from 14 coffee sites, with the article’s photo when it has one and a QR code to open the story on your phone. Refreshed every minute, 15 minutes, hour, 3 hours or day, as you choose.</li>
+          <li><b>Coffee News <span class="sqh-night-tag">Next release</span></b>Headlines from 14 coffee sites, each with its publisher, date and a QR code to open the story on your phone. Refreshed every minute, 15 minutes, hour, 3 hours or day, as you choose.</li>
         </ul>
       </div>
     </section>
@@ -338,7 +344,7 @@ function scrollStrip(dir: number) {
         <header class="sqh-head">
           <p class="sqh-eyebrow">Real captures</p>
           <h2 id="sqh-film-title">More screens</h2>
-          <p>Beans, grinder, devices, pour-over, the Night theme and settings.</p>
+          <p>Beans, grinder, devices, pour-over, the simple bench and settings.</p>
         </header>
         <div class="sqh-film-nav">
           <button type="button" aria-label="Previous screens" @click="scrollStrip(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
@@ -383,7 +389,7 @@ function scrollStrip(dir: number) {
         <span aria-hidden="true">♥</span> Sipquel is free to install. <a :href="KOFI_URL" target="_blank" rel="noopener">Support its development on Ko-fi<span class="sq-sr"> (opens in a new tab)</span></a>
       </p>
     </section>
-  </div>
+  </main>
 </template>
 
 <style>
@@ -406,7 +412,7 @@ function scrollStrip(dir: number) {
 
 /* Numbers, then the saved curve drawn properly */
 .sqh-numbers { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(48px, 6vw, 88px); padding: clamp(72px, 8vw, 112px) 0 clamp(56px, 6vw, 88px); background: var(--sq-surface); border-top: 1px solid var(--sq-line); border-bottom: 1px solid var(--sq-line); }
-@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) { .sqh-numbers { margin-top: 0; } }
+@media (min-width: 1180px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) { .sqh-numbers { margin-top: 0; } }
 .sqh-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
 .sqh-num b { position: relative; display: flex; align-items: baseline; gap: .06em; font-size: clamp(80px, 10.5vw, 160px); line-height: .9; font-weight: 300; letter-spacing: -.065em; color: var(--sq-ink); font-variant-numeric: tabular-nums; }
 .sqh-num:nth-child(2) b { color: var(--sq-accent); }

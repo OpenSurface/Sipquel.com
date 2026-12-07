@@ -24,7 +24,7 @@ import { INSTALLER } from './site'
 // shot.ts). Scroll drives transforms and opacity only.
 
 const shot = (id: string) => `/screens/${id}.webp`
-const PINNED = '(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)'
+const PINNED = '(min-width: 1180px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)'
 const PHONE = '(max-width: 699px)'
 
 type Cap = { n: string; label: string; title: string; text: string }
@@ -72,8 +72,8 @@ const T = 0.55 // hero to the story, in window heights; --lp-len in the CSS foll
 const spots = CH.flatMap((c, ch) => c.spots.map((s) => ({ ...s, ch })))
 // A lit card is lifted: the same pixels of the same capture, a little forward.
 const spotStyle = (r: number[], img?: string) => ({ left: (r[0] / 1024) * 100 + '%', top: (r[1] / 600) * 100 + '%', width: (r[2] / 1024) * 100 + '%', height: (r[3] / 600) * 100 + '%',
-  ...(img ? { backgroundImage: `url(/screens/${img}.webp)`, backgroundSize: `${(1024 / r[2]) * 100}% auto`,
-    backgroundPosition: `${r[2] < 1024 ? (r[0] / (1024 - r[2])) * 100 : 0}% ${r[3] < 600 ? (r[1] / (600 - r[3])) * 100 : 0}%` } : {}) })
+  ...(img ? { '--bg': `url(/screens/${img}.webp)`, '--bs': `${(1024 / r[2]) * 100}% auto`,
+    '--bp': `${r[2] < 1024 ? (r[0] / (1024 - r[2])) * 100 : 0}% ${r[3] < 600 ? (r[1] / (600 - r[3])) * 100 : 0}%` } : {}) })
 // The label sits under the glass, centred under its card, kept inside the panel's width.
 const labelLeft = (r: number[]) => Math.min(80, Math.max(20, ((r[0] + r[2] / 2) / 1024) * 100)) + '%'
 
@@ -243,10 +243,10 @@ function story(s: number) {
   else show(l < 0.52 ? 'journal' : 'compare')
   if (i !== 3 && i !== 0) lastTapKey = ''
   // A spotlight only on the screen it was chosen for.
-  lit.value = spots.findIndex((o) => o.ch === i && l >= o.from && l <= o.to)
+  const total = CH.reduce((a, c) => a + c.span, 0)
+  lit.value = s > total - 0.04 ? -1 : spots.findIndex((o) => o.ch === i && l >= o.from && l <= o.to)
   need('home', 'dose', 'ready', 'shot-done')
   if (s > 0.8) need('pour', 'pour-done', 'journal', 'compare')
-  const total = CH.reduce((a, c) => a + c.span, 0)
   fillBar.value!.style.transform = `scaleX(${clamp(s / total).toFixed(4)})`
 }
 
@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
 <template>
   <section ref="root" class="lp" :class="{ 'lp-ready': ready }" aria-label="Sipquel">
     <div ref="stage" class="lp-stage is-hero" :class="{ 'is-story': cap >= 0, 'is-dark': dark, 'is-whole': whole, 'is-lit': lit >= 0 }">
-      <div class="lp-bg" aria-hidden="true"><span class="lp-bloom" /><span class="lp-night" /></div>
+      <div class="lp-bg" aria-hidden="true"><span class="lp-key" /><span class="lp-floor" /><span class="lp-bloom" /><span class="lp-night" /></div>
 
       <div ref="heroText" class="lp-hero">
         <div class="lp-hero-in">
@@ -393,8 +393,8 @@ onBeforeUnmount(() => {
           <span class="lp-note-r">Close-ups of the panel’s shot screen, 15.0 s into a sample shot.</span>
         </figcaption>
         <button type="button" class="lp-mob-whole" tabindex="-1" aria-hidden="true" @click="toggleWhole" />
-        <button type="button" class="lp-mob-full" @click="toggleWhole">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>Show the whole screen
+        <button type="button" class="lp-mob-full" aria-label="Show the whole screen" title="Show the whole screen" @click="toggleWhole">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
         </button>
       </figure>
 
@@ -451,7 +451,7 @@ onBeforeUnmount(() => {
        pinned tour this list is kept for screen readers only. -->
   <section class="lp-still sqh-wrap" aria-label="How a brew goes">
     <article v-for="s in still" :id="'lp-still-' + s.cap" :key="s.id" class="lp-still-row" data-reveal>
-      <Panel :src="shot(s.id)" :alt="altOf(s)" :crop="s.crop" />
+      <Panel :src="shot(s.id)" :alt="altOf(s)" :crop="s.crop" defer />
       <div>
         <p class="lp-cap-k"><span>{{ caps[s.cap].n }}</span>{{ caps[s.cap].label }}</p>
         <h2>{{ caps[s.cap].title }}</h2>
@@ -465,7 +465,7 @@ onBeforeUnmount(() => {
 <style>
 /* ------------------------------------------------------------ the flow hero
    (phones, tablets, short windows and reduced motion) */
-.lp { position: relative; --lp-len: 6.0; --ease: cubic-bezier(.2, .8, .2, 1); }
+.lp { position: relative; overflow-y: clip; --lp-len: 6.6; --ease: cubic-bezier(.2, .8, .2, 1); }
 .Layout:has(.lp) .VPLocalNav { display: none; }
 .lp-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 8px; overflow: clip; }
 .lp-hero { position: relative; z-index: 2; width: 100%; max-width: 760px; text-align: center; }
@@ -475,6 +475,10 @@ onBeforeUnmount(() => {
 .lp-bg, .lp-bg > span { position: absolute; inset: 0; pointer-events: none; }
 .lp-bg { z-index: -1; background: radial-gradient(120% 70% at 50% 0%, #fff 0%, var(--sq-bg) 62%); }
 .lp-bloom { background: radial-gradient(50% 42% at 66% 52%, rgba(62, 106, 225, .13), rgba(62, 106, 225, 0) 70%); transition: opacity .8s ease; }
+/* The light stage: a soft key light behind the panel and a faint warm floor under it. */
+.lp-key { background: radial-gradient(46% 52% at 50% 62%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%); transition: opacity .8s ease; }
+.lp-floor { top: auto !important; height: 46%; transition: opacity .8s ease;
+  background: radial-gradient(70% 100% at 50% 100%, rgba(236, 226, 212, .62), rgba(236, 226, 212, 0) 70%), linear-gradient(rgba(240, 234, 226, 0), rgba(240, 234, 226, .5)); }
 .lp-night { background: #0b0c0f; opacity: 0; transition: opacity .7s var(--ease); }
 
 .lp-kicker { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: 0; font-size: 14px; font-weight: 500; color: var(--sq-ink-3); }
@@ -492,6 +496,7 @@ onBeforeUnmount(() => {
 .sq-js .lp:not(.lp-ready) .lp-shadow { visibility: hidden; animation: lp-unhide 0s linear 2.5s forwards; }
 @keyframes lp-unhide { to { visibility: visible; } }
 .lp-enter { position: relative; animation: lp-enter 1s var(--ease) both; }
+.lp-panel > .lp-enter { transform-origin: 50% 80%; animation: lp-cam 1.2s var(--ease) both; }
 .lp-device { position: relative; padding: clamp(5px, 1%, 11px); border-radius: clamp(12px, 1.7vw, 20px); background: #0d0e11;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .05),
     0 2px 3px rgba(16, 24, 40, .12), 0 40px 90px -30px rgba(16, 24, 40, .34); transition: box-shadow .7s ease; }
@@ -514,16 +519,16 @@ onBeforeUnmount(() => {
 /* The note: plain muted text under the glass, never inside the turned panel. */
 .lp-chip { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 0 !important; color: var(--sq-ink-3); font: 500 13px/1.3 var(--sq-font); text-align: center; }
 
-/* Spotlights: the rest of the screen darkens and loses some colour; the card
-   is lifted, its own pixels a little forward with a soft shadow. */
-.lp-spot { position: absolute; z-index: 3; border-radius: 1.6cqw; opacity: 0; pointer-events: none; background-repeat: no-repeat;
-  transition: opacity .45s ease, transform .6s var(--ease), box-shadow .6s var(--ease);
-  box-shadow: 0 0 0 200cqw rgba(15, 17, 22, .32); }
-.lp-spot.is-lift { box-shadow: 0 0 0 200cqw rgba(15, 17, 22, .32), 0 1.8cqw 4cqw rgba(0, 0, 0, .18), 0 0 0 1px rgba(16, 24, 40, .06); }
+/* Spotlights: a light vignette with a feathered edge round the card, the rest
+   of the screen still in colour; the card is lifted, its own pixels forward
+   with a soft shadow. */
+.lp-spot { position: absolute; z-index: 3; border-radius: 1.6cqw; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.lp-spot::before, .lp-spot::after { content: ""; position: absolute; border-radius: inherit; }
+.lp-spot::before { inset: -4cqw; box-shadow: 0 0 0 100cqw rgba(10, 12, 16, .18); filter: blur(4cqw); }
+.lp-spot::after { inset: 0; background: var(--bg, none) no-repeat; background-size: var(--bs, auto); background-position: var(--bp, 0 0); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.lp-spot.is-lift::after { box-shadow: 0 0 0 1px rgba(16, 24, 40, .06); }
 .lp-spot.on { opacity: 1; }
-.lp-spot.is-lift.on { transform: scale(1.04); }
-.lp-cam .lp-scr { transition: opacity .45s ease, filter .45s ease; }
-.lp-stage.is-lit .lp-cam img.lp-scr, .lp-stage.is-lit .lp-scr-live picture { filter: saturate(.6); }
+.lp-spot.is-lift.on::after { transform: scale(1.06); box-shadow: 0 2.4cqw 4.8cqw rgba(0, 0, 0, .18), 0 0 0 1px rgba(16, 24, 40, .06); }
 /* Labels: under the glass, a hairline up to it. */
 .lp-lab { position: absolute; top: calc(100% + 30px); transform: translate(-50%, 6px); padding: 9px 15px; border-radius: 999px; white-space: nowrap; opacity: 0; pointer-events: none;
   background: var(--sq-surface); color: var(--sq-ink); font: 600 14px/1 var(--sq-font); box-shadow: 0 0 0 1px var(--sq-line), 0 10px 28px -12px rgba(16, 24, 40, .25);
@@ -542,9 +547,11 @@ onBeforeUnmount(() => {
     width: calc(1024 / var(--w) * 100%); aspect-ratio: 1024 / 600; left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
   .lp-mob-scr picture > img { left: 0; top: 0; width: 100%; }
   .lp-mob-cap { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--sq-ink-3); text-align: left; }
-  .lp-mob-whole { position: absolute; inset: 0 0 auto; height: calc(100% - 92px); padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-  .lp-mob-full { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 600 13.5px/1 var(--sq-font); cursor: pointer; }
-  .lp-mob-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lp-mob-whole { position: absolute; inset: 0 0 auto; height: calc(100% - 44px); padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+  .lp-mob-full { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--sq-surface-3); border-radius: 50%; background: var(--sq-surface); color: var(--sq-ink-2); cursor: pointer; }
+  .lp-mob-full::before { content: ""; position: absolute; inset: -8px; }
+  .lp-mob-cap { padding-right: 40px; }
+  .lp-mob-full svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .lp-whole { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 600 13.5px/1 var(--sq-font); cursor: pointer; }
   .lp-stage.is-whole .lp-whole { display: inline-flex; align-items: center; margin: 22px auto 0; }
   .lp-panel { max-width: 440px; }
@@ -556,26 +563,28 @@ onBeforeUnmount(() => {
 }
 @media (min-width: 700px) {
   .lp-stage { padding: 56px 32px 8px; }
-  .lp-panel { width: min(100%, 960px); margin-top: 48px; perspective: 1800px; }
+  .lp-panel { width: min(100%, 1044px); margin-top: 48px; perspective: 1800px; }
   .lp-device { transform: rotateX(8deg); transform-origin: 50% 100%; }
   .lp-chip { display: flex; }
 }
 @media (min-width: 1024px) {
   .lp-stage .lp-hero h1 { font-size: clamp(56px, 5.6vw, 80px); }
-  .lp-device { transform: none; }
+  .lp-device { transform: rotateX(5deg); }
 }
 
 /* ---------------------------------------------------------- pinned story */
-@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1180px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .lp { height: calc((100vh - var(--vp-nav-height)) * var(--lp-len)); height: calc((100svh - var(--vp-nav-height)) * var(--lp-len)); }
   .lp-stage { display: block; position: sticky; top: var(--vp-nav-height); height: calc(100vh - var(--vp-nav-height)); height: calc(100svh - var(--vp-nav-height));
     padding: 0; overflow: hidden; contain: layout paint;
-    --Hs: calc(100vh - var(--vp-nav-height)); --pad: max(40px, (100vw - 1440px) / 2 + 48px); --col: clamp(330px, 32vw, 470px); --gap: clamp(40px, 4vw, 64px);
+    --Hs: calc(100vh - var(--vp-nav-height)); --pad: max(40px, (100vw - 1440px) / 2 + 48px); --col: clamp(340px, 30vw, 440px); --gap: clamp(40px, 4vw, 64px);
     /* Never wider than the capture's own pixels plus the glass. */
-    --W: min(1044px, 100vw - 2 * var(--pad) - var(--col) - var(--gap), (var(--Hs) - 170px) / 0.6); }
+    --W: min(1044px, 100vw - 2 * var(--pad) - var(--col) - var(--gap), (var(--Hs) - 150px) / 0.6);
+    /* The panel's centre: about 110 px under the nav, never below the middle. */
+    --pc: min(var(--Hs) / 2, 104px + var(--W) * 0.31); }
   @supports (height: 100svh) { .lp-stage { --Hs: calc(100svh - var(--vp-nav-height)); } }
   /* The words and the chapters share the left column. */
-  .lp-hero { position: absolute; left: var(--pad); top: 0; bottom: 0; width: var(--col); max-width: none; display: flex; align-items: center; text-align: left; will-change: transform, opacity; }
+  .lp-hero { position: absolute; left: var(--pad); top: 0; height: calc(2 * var(--pc)); width: var(--col); max-width: none; display: flex; align-items: center; text-align: left; will-change: transform, opacity; }
   .lp-hero-in { padding-bottom: 2vh; }
   .lp-kicker { justify-content: flex-start; }
   .lp-stage .lp-hero h1 { margin: 22px 0 0; max-width: none; font-size: clamp(42px, min(4.2vw, 7.4vh), 66px); line-height: 1.0; }
@@ -583,28 +592,32 @@ onBeforeUnmount(() => {
   .lp-cta { justify-content: flex-start; flex-wrap: nowrap; margin-top: 30px; }
   .lp-devnote { margin: 26px 0 0 !important; }
   .lp-cta .sq-btn { padding: 0 20px; white-space: nowrap; }
-  .lp-panel { position: absolute; left: calc(100% - var(--pad) - var(--W) / 2); top: calc(var(--Hs) / 2 - 8px); width: var(--W); margin: 0; perspective: none; will-change: transform;
+  .lp-panel { position: absolute; left: calc(100% - var(--pad) - var(--W) / 2); top: var(--pc); width: var(--W); margin: 0; perspective: none; will-change: transform;
     /* Close to the hero pose the script sets: turned towards the words. */
     transform: translate(-50%, -50%) translate3d(-10px, 0, 0) perspective(2400px) rotateX(2deg) rotateY(-6deg); }
   .lp-shadow { display: block; }
+  .lp-device { transform: none; }
   .lp-chip { position: absolute; margin: 0 !important; transform: translateX(-50%); white-space: nowrap; }
   /* Placed by the script under the panel; until then it is not shown, so it never shifts. */
   .sq-js .lp:not(.lp-ready) .lp-chip { visibility: hidden; }
   .lp-caps { display: flex; flex-direction: column; justify-content: center; position: absolute; z-index: 2; left: var(--pad); top: 0; bottom: 0;
     width: var(--col); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
   .lp-stage.is-story .lp-caps { opacity: 1; pointer-events: auto; }
-  .lp-stage.is-story .lp-bloom { opacity: 0; }
+  .lp-stage.is-story :is(.lp-bloom, .lp-key, .lp-floor) { opacity: 0; }
+  .lp-key { background: radial-gradient(40% 50% at calc(100% - var(--pad) - var(--W) / 2) var(--pc), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%); }
   .lp-stage.is-dark .lp-night { opacity: 1; }
   .lp-lab { display: block; }
   /* The stacked list stays for screen readers, without its pictures. */
   .lp-still { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
   .lp-still .sq-shot { display: none; }
 }
-@media (min-width: 1024px) and (max-width: 1179px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1180px) and (max-width: 1279px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .lp-cta .sq-btn { padding: 0 18px; }
   .lp-cta .sq-btn-arrow { display: none; }
 }
-@media (min-width: 1024px) and (min-height: 640px) and (max-height: 780px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1180px) and (min-height: 600px) and (max-height: 780px) and (prefers-reduced-motion: no-preference) {
+  .lp-stage .lp-hero h1 { font-size: clamp(40px, min(4vw, 7vh), 58px); }
+  .lp-devnote { margin-top: 18px !important; }
   .lp-lead { font-size: 16.5px; margin-top: 16px !important; }
   .lp-cta { margin-top: 22px; }
 }
@@ -653,6 +666,7 @@ onBeforeUnmount(() => {
 }
 
 @keyframes lp-enter { from { transform: translate3d(0, 56px, 0); } to { transform: none; } }
+@keyframes lp-cam { from { transform: perspective(2000px) rotateX(14deg) translate3d(0, 48px, 0) scale(.96); } to { transform: perspective(2000px) rotateX(0deg) translate3d(0, 0, 0) scale(1); } }
 @keyframes lp-power { from { opacity: 1; } to { opacity: 0; } }
 @keyframes lp-tap { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes lp-ping { 0% { opacity: .6; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.4); } }
