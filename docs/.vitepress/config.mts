@@ -38,7 +38,10 @@ export default defineConfig({
     // Lets the landing hold back the hero panel's floor shadow until the
     // script has placed it (no layout shift); without scripts it simply shows.
     ['script', {}, "document.documentElement.classList.add('sq-js');if(['/','/index.html','/index'].indexOf(location.pathname)>=0)document.documentElement.classList.add('sq-nav-dark')"],
+    ['link', { rel: 'icon', href: '/favicon.ico', sizes: '48x48' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+    ['link', { rel: 'manifest', href: '/site.webmanifest' }],
     ['meta', { name: 'theme-color', content: '#f6f6f7' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Sipquel' }],
