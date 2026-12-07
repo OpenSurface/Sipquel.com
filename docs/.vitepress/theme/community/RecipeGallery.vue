@@ -7,6 +7,7 @@ import { data } from './recipes.data.mjs'
 import { CATEGORY_LABELS, summary } from '../../../../community/tools/labels.mjs'
 import DeviceArt from '../DeviceArt.vue'
 import PlanChart from './PlanChart.vue'
+import { credit } from './credit.mjs'
 
 const tabs = Object.entries(CATEGORY_LABELS)
 const tab = ref('pour-over')
@@ -58,7 +59,7 @@ const shown = computed(() => {
           <span v-if="likesLive && item.issue" class="rc-likes" :aria-label="`${item.likes} likes`">♥ {{ item.likes }}</span>
         </span>
         <strong class="rc-name">{{ item.recipe.name }}</strong>
-        <span class="rc-author">{{ item.recipe.author }}</span>
+        <span class="rc-author">{{ credit(item.recipe) }}</span>
         <span class="rc-ratio"><b>{{ summary(item.recipe).ratio }}</b><span>{{ summary(item.recipe).amounts }}</span></span>
         <span class="rc-visual" aria-hidden="true">
           <PlanChart v-if="item.recipe.steps && item.recipe.steps.length" :recipe="item.recipe" mini />

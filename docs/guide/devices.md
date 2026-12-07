@@ -9,9 +9,9 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
 
 <div class="sq-devcards">
   <article>
-    <DeviceArt name="gaggia" />
+    <DeviceArt name="gaggiuino" />
     <span class="sq-pill is-good">Tested</span>
-    <h3>Gaggiuino</h3>
+    <h2>Gaggiuino</h2>
     <p class="sq-devcards-k">Espresso machine · Wi-Fi</p>
     <ul>
       <li>Live pressure, flow, temperature and the shot curve</li>
@@ -23,7 +23,7 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
   <article>
     <DeviceArt name="motto80" />
     <span class="sq-pill is-good">Tested</span>
-    <h3>BOOKOO Motto80</h3>
+    <h2>BOOKOO Motto80</h2>
     <p class="sq-devcards-k">Grinder · Bluetooth</p>
     <ul>
       <li>Reads the grind size shown on the grinder</li>
@@ -35,19 +35,19 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
   <article>
     <DeviceArt name="themis" />
     <span class="sq-pill is-good">Tested</span>
-    <h3>BOOKOO Themis</h3>
+    <h2>BOOKOO Themis</h2>
     <p class="sq-devcards-k">Scale · Bluetooth</p>
     <ul>
       <li>Live weight and Tare</li>
       <li>Locks the dose when the weight is still</li>
       <li>Weighs every shot and every pour</li>
     </ul>
-    <p class="sq-devcards-n">Themis Mini and Themis Ultra.</p>
+    <p class="sq-devcards-n">Tested with one Themis on the bench. The Mini and the Ultra share one driver; testing both models is still open.</p>
   </article>
   <article>
-    <DeviceArt name="gaggia" />
+    <DeviceArt name="gaggimate" />
     <span class="sq-pill is-warn">Experimental</span>
-    <h3>GaggiMate</h3>
+    <h2>GaggiMate</h2>
     <p class="sq-devcards-k">Espresso machine · Wi-Fi</p>
     <ul>
       <li>Live shot readings and curves</li>
@@ -58,7 +58,7 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
   <article>
     <DeviceArt name="kettle" />
     <span class="sq-pill is-warn">Experimental</span>
-    <h3>Fellow Stagg EKG+, EKG Pro, EKG Pro Studio</h3>
+    <h2>Fellow Stagg EKG+, EKG Pro, EKG Pro Studio</h2>
     <p class="sq-devcards-k">Kettle · Bluetooth</p>
     <ul>
       <li>Water temperature, target and power</li>
@@ -67,18 +67,11 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
     </ul>
     <p class="sq-devcards-n">Not yet tested with a real kettle.</p>
   </article>
-  <article>
-    <DeviceArt name="decent" />
-    <span class="sq-pill is-grey">Not integrated</span>
-    <h3>Decent Espresso</h3>
-    <p class="sq-devcards-k">Espresso machine</p>
-    <ul>
-      <li>Listed in Devices; there is no driver yet</li>
-    </ul>
-  </article>
 </div>
 
 On every machine you start and stop the shot yourself, with the machine's brew switch.
+
+**Not supported yet:** Decent Espresso machines appear in the panel's Devices list, but there is no driver.
 
 ## What each machine gets
 
@@ -106,9 +99,8 @@ To connect, open **Devices → Add device → Scale**, choose your model and con
 
 ## What the statuses mean
 
-- **Tested:** used with the real device. Gaggiuino so far with water-only shots; Motto80 readings and targets; BOOKOO Themis weight and Tare.
+- **Tested:** used with the real device. Gaggiuino so far with water-only shots; Motto80 readings and targets; BOOKOO Themis weight and Tare, on one scale.
 - **Experimental:** implemented, but not yet tested with the real device, or only in part.
-- **Not integrated:** no driver.
 - **Next release:** in the firmware, not yet in an over-the-air update.
 
 Missing your gear? Say so when you [join the beta](/guide/beta).

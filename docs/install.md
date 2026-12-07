@@ -9,7 +9,12 @@ next: false
 
 # Install Sipquel
 
-<p class="lead">Put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
+<script setup>
+import { INSTALLER } from './.vitepress/theme/site'
+</script>
+
+<p class="lead" v-if="INSTALLER">Put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
+<p class="lead" v-else>From the next release, you put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Until then, new panels are set up through the beta.</p>
 
 <Installer />
 
@@ -37,7 +42,8 @@ The panel has more than one USB-C port. If the browser lists no device, try the 
 
 <ol class="sq-timeline">
   <li><b>Connect</b> the panel to the computer with the data cable. The screen may stay dark; that is fine.</li>
-  <li><b>Tick the box</b> above to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
+  <li v-if="INSTALLER"><b>Tick the box</b> above to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
+  <li v-else><b>When the installer is published:</b> tick the box in the card above to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
   <li><b>Choose the panel</b> in the browser's list. It appears as <em>USB JTAG/serial debug unit</em>, <em>USB Single Serial</em> or similar.</li>
   <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. It does not ask about erasing: it always erases the whole panel first.</li>
   <li><b>Wait</b> while it erases the panel, then writes and checks Sipquel (about 6 MB) and an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>
@@ -54,7 +60,7 @@ The panel shows the Sipquel logo and checks its parts. Because storage is empty,
 
 ## After that: updates over the air
 
-You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its notes. The panel downloads it while you keep brewing, checks its signature, and restarts only when you tap **Restart now**. If the new version does not reach Home, the panel goes back to the version it was running.
+You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its notes. The panel downloads it in the background, checks its signature, and restarts only when you tap **Restart now**. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
 
 ## If something goes wrong
 
@@ -62,4 +68,5 @@ You never need this page again for that panel. When a new version is out, **Sett
 - **It stops part-way:** nothing on a new panel is lost. Start again from step 1.
 - **The panel stays dark after the install:** press **RESET** once. If it is still dark, ask in the [beta on Discord](https://discord.gg/UugAvUumBP) with a photo of the board.
 
-The browser installer is new. Report how it went in the beta, even when it worked.
+<p v-if="INSTALLER">The browser installer is new. Report how it went in the beta, even when it worked.</p>
+<p v-else>The browser installer has not been published yet. Ask in the beta for help with a new panel.</p>

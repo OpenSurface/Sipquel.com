@@ -13,7 +13,8 @@
 // first drip, the 3-second projection, the pacer, "Best here" from the best
 // rated shot's curve, the pace pill and its warning. The result was compared
 // with the firmware's own frames of the same shot every 1.5 s.
-// Like the panel, the screen changes four times a second.
+// The replay steps once per fixture sample, every 250 ms. On the panel a
+// shot redraws as each machine reading arrives, which is no faster than that.
 
 export const SHOT = { drip: 7.3, end: 29.5, dose: 18, target: 36, plan: 30, tol: 2 }
 const TICK = 0.25
@@ -308,4 +309,12 @@ export function savedCurve(w: number, h: number) {
   const line = (v: (p: Pt) => number, max: number) =>
     LIVE.map((p, i) => `${i ? 'L' : 'M'}${x(p.tds / 10).toFixed(1)} ${(h - (v(p) / max) * h).toFixed(1)}`).join('')
   return { pressure: line((p) => p.p / 100, 12), weight: line((p) => p.w / 10, 40) }
+}
+
+/** The whole saved shot as the journal keeps it: time, pressure and cup
+ *  weight per sample, with its first drip and peak, for the numbers band. */
+export function savedShot() {
+  const t = LIVE.map((p) => p.tds / 10), p = LIVE.map((q) => q.p / 100), w = LIVE.map((q) => q.w / 10)
+  const peak = p.reduce((a, v, i) => (v > p[a] ? i : a), 0)
+  return { t, p, w, drip: firstDrip(LIVE.length - 1), peakAt: t[peak], peak: p[peak], end: SHOT.end }
 }

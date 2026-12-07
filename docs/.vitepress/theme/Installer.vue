@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { INSTALLER } from './site'
 
 // The browser installer for a NEW panel, built on ESP Web Tools 10.5.2
 // (package.json pins it exactly; it brings esptool-js 0.7.x, the first that
@@ -21,7 +22,9 @@ const MANIFEST = '/firmware/p4_7inch/web/manifest.json'
 const EXPECTED_OFFSETS = [0x2000, 0x8000, 0xe000, 0x10000, 0xc90000]
 
 type State = 'checking' | 'unavailable' | 'unsupported' | 'ready'
-const state = ref<State>('checking')
+// Decided at build time: with no installer in this build the page is
+// rendered in its final state, with no request and no swap.
+const state = ref<State>(INSTALLER ? 'checking' : 'unavailable')
 const version = ref('')
 const confirmed = ref(false)
 
@@ -40,6 +43,7 @@ async function present(url: string) {
 }
 
 onMounted(async () => {
+  if (!INSTALLER) return
   let m: Manifest
   try {
     const r = await fetch(MANIFEST, { cache: 'no-store' })

@@ -1,6 +1,6 @@
 ---
 title: Community recipes
-description: Espresso, pour-over and immersion recipes shared by Sipquel owners. Free to use (CC0).
+description: Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0).
 aside: false
 outline: false
 pageClass: sq-wide
@@ -12,7 +12,7 @@ import RecipeGallery from '../.vitepress/theme/community/RecipeGallery.vue'
 
 # Community recipes
 
-<p class="lead">Espresso, pour-over and immersion recipes shared by Sipquel owners. Free to use (CC0). From the next firmware release, save them on your panel from <strong>Recipes → Community</strong>: a download is saved as a new recipe and changes nothing else.</p>
+<p class="lead">Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0). From the next firmware release, save them on your panel from <strong>Recipes → Community</strong>: a download is saved as a new recipe and changes nothing else.</p>
 
 <RecipeGallery />
 

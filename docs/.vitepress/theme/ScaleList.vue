@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 // Shared by the homepage and guide so model names and support labels stay together.
 const scales = [
-  { brand: 'BOOKOO', models: ['Themis Mini', 'Themis Ultra'], aliases: '', tested: true },
+  { brand: 'BOOKOO', models: ['Themis Mini', 'Themis Ultra'], aliases: '', tested: true, note: 'One Themis tested; both models share the driver' },
   { brand: 'Acaia', models: ['Lunar', 'Pearl', 'Pyxis', 'Umbra Lunar'], aliases: 'ACAIA, PROCH', tested: false },
   { brand: 'Decent', models: ['Decent Scale', 'EspressiScale'], aliases: '', tested: false },
   { brand: 'DiFluid', models: ['Microbalance', 'Microbalance Ti'], aliases: '', tested: false },
@@ -41,6 +41,7 @@ const filtered = computed(() => {
         <span class="sq-scale-models">{{ scale.models.join(', ') }}</span>
         <span class="sq-scale-alias">{{ scale.aliases ? 'Bluetooth: ' + scale.aliases : '' }}</span>
         <span class="sq-scale-status" :class="{ 'is-tested': scale.tested }">{{ scale.tested ? 'Hardware tested' : 'Software checked' }}</span>
+        <span v-if="scale.note" class="sq-scale-note">{{ scale.note }}</span>
       </li>
     </ul>
     <div v-else class="sq-scale-empty">
@@ -65,6 +66,7 @@ const filtered = computed(() => {
 .sq-scale-catalogue .sq-scale-models { font-size: 15px; color: var(--sq-ink-2); }
 .sq-scale-catalogue .sq-scale-alias { font-size: 13px; color: var(--sq-ink-4); overflow-wrap: anywhere; }
 .sq-scale-status { justify-self: end; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--sq-surface-2); color: var(--sq-ink-3); font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.sq-scale-note { grid-column: 1 / -1; font-size: 13px; color: var(--sq-ink-3); }
 .sq-scale-status.is-tested { color: var(--sq-good); background: var(--sq-good-soft); }
 .sq-scale-empty { padding: 24px; border-radius: 14px; background: var(--sq-surface-2); }
 .sq-scale-catalogue .sq-scale-empty p { margin: 0 0 14px; color: var(--sq-ink-2); }

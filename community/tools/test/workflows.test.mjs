@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const dir = path.resolve(here, '..', '..', '..', '.github', 'workflows')
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.yml')).map(f => [f, fs.readFileSync(path.join(dir, f), 'utf8')])
+// A Windows checkout (core.autocrlf) reads the YAML with CRLF; the checks are about content.
+const files = fs.readdirSync(dir).filter(f => f.endsWith('.yml')).map(f => [f, fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n')])
 
 // Expressions that carry text an outsider controls.
 const UNTRUSTED = /\$\{\{\s*(github\.event\.(issue|comment|review|pull_request|discussion|head_commit|commits|pages|workflow_run)\.[^}]*(body|title|name|ref|label|message|email|login|head_branch|display_title)|github\.head_ref|inputs\.)[^}]*\}\}/

@@ -2,8 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import BetaButton from './BetaButton.vue'
 import DeviceArt from './DeviceArt.vue'
+import ShotChart from './ShotChart.vue'
 import Story from './Story.vue'
-import { savedCurve } from './shot'
 import { INSTALLER, KOFI_URL } from './site'
 
 // Every screen is a capture of the next firmware release, rendered by the
@@ -20,73 +20,72 @@ const numbers = [
   { v: '36.2', u: 'g', k: 'out', s: 'Stop weight 36.0 g' },
   { v: '29.5', u: 's', k: 'time', s: 'Inside the 30.0 ± 2.0 s window' },
 ]
-const curve = savedCurve(1200, 260)
 
-// What the panel does: every picture is a window on a real capture.
-// crop is the part that must show (x, y, w, h in the panel's 1024 x 600
-// pixels); on wider screens every window shows the panel at one scale and
-// grows down to fill its tile, never past yb.
-type Tile = { id: string; src: string; cls?: string; k: string; h: string; p: string; crop: [number, number, number, number]; m?: [number, number, number, number]; yb?: number; alt: string }
+// What the panel does. Every picture is one whole card or group of cards cut
+// from a real capture (x, y, w, h in the panel's 1024 x 600 pixels), shown no
+// larger than the capture's own pixels; m is the window a phone shows.
+type Hot = { r: [number, number, number, number]; show: 'tuner' | 'recipe'; label: string }
+type Tile = { id: string; src: string; cls?: string; k: string; h: string; p: string; crop: [number, number, number, number]; m?: [number, number, number, number]; alt: string; hot?: Hot[] }
 const tiles: Tile[] = [
-  { id: 'bench', src: 'ready', cls: 'is-wide', k: 'Set the bench', h: 'Recipe targets, written to the machine and grinder.',
+  { id: 'bench', src: 'ready', cls: 'is-wide', k: 'Set the bench', h: 'Targets, written to the machine and grinder.',
     p: 'Set the bench writes the brew temperature, dose and stop weight into the Gaggiuino’s active profile and reads them back. The Motto80 gets its preset, burr speed and feeder speed. You turn the collar by hand to the target shown.',
-    crop: [452, 72, 560, 456], yb: 530, alt: 'The Classic 9 bar profile with the collar at 125 µm by hand, the held dose of 18.0 g, a 9.8 s grind and 142 g left in the bag, the espresso machine at its 93.0 °C boiler target, and the Set bench button.' },
+    crop: [452, 72, 548, 452], m: [452, 72, 548, 380], alt: 'The Classic 9 bar profile with the collar at 125 µm by hand, the held dose of 18.0 g, a 9.8 s grind and 142 g left in the bag, the espresso machine at its 93.0 °C boiler target and 80 % water, and the Collar check, Devices and Set bench buttons.' },
   { id: 'bag', src: 'bag', k: 'Freshness', h: 'Rest window from the roast date.',
     p: 'Days since roast and the best-to day for its roast level. Grams left come off with every brew.',
-    crop: [36, 80, 360, 254], alt: 'A bag at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, on a bar from rest to best to past.' },
+    crop: [24, 72, 392, 444], alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of 250 g left, about 7 shots, in the hopper.' },
+  { id: 'tuner', src: 'tuner', cls: 'is-full', k: 'Recipe tuner', h: 'Sweeter or brighter, lighter or stronger.',
+    p: 'On the 4:6 recipe, Taste and Strength rewrite the pour plan as a Sipquel guide. Tap Sweeter or Balanced on the screen: Sweeter moves the bloom from 60 g to 50 g.',
+    crop: [16, 186, 992, 322], m: [16, 186, 530, 322], alt: 'The 4:6 recipe on a V60: 20.0 g of coffee, 300 g of water, five pours on the brew plan, the steps, and the Taste and Strength choices.',
+    hot: [{ r: [28, 458, 98, 40], show: 'recipe', label: 'Sweeter' }, { r: [140, 458, 98, 40], show: 'tuner', label: 'Balanced' }] },
   { id: 'compare', src: 'compare', k: 'Dial in', h: 'Two shots, side by side.',
     p: 'Dose, yield, ratio, time, first drip, peak, grind and rating, against this coffee’s best.',
-    crop: [652, 72, 360, 330], yb: 402, alt: 'Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5.' },
-  { id: 'tuner', src: 'tuner', cls: 'is-wide', k: 'Recipe tuner', h: 'Sweeter or brighter, lighter or stronger.',
-    p: 'On Tetsu Kasuya’s 4:6 method the Taste and Strength choices rewrite the pour plan. Try it: the bloom moves from 60 g to 50 g.',
-    crop: [24, 190, 976, 330], m: [24, 190, 540, 300], yb: 600, alt: 'The 4:6 method on a V60: 20.0 g of coffee, 300 g of water, five pours on the brew plan, and the Taste and Strength choices.' },
-  { id: 'insights', src: 'insights', cls: 'is-full', k: 'Insights', h: 'Shot times, streaks and ratings across the whole journal.',
-    p: 'Brews, the average rating, how many shots landed in the time window, shot time against grind size for each coffee, the brew mix and the best-rated brews. For 7 days, 30 days, a year or everything.',
-    crop: [14, 110, 996, 422], m: [14, 110, 322, 420], yb: 530, alt: 'Journal insights for all 16 brews: average rating 4.1, 12 of 16 shots in the 28 to 32 s window, shot time against grind for Kenya Gatomboya AA, the brew mix and the best-rated brews.' },
+    crop: [664, 72, 336, 326], alt: 'Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5.' },
+  { id: 'insights', src: 'insights', cls: 'is-wide', k: 'Insights', h: 'Shot times, streaks and ratings across the journal.',
+    p: 'The average rating, how many shots landed in the time window, the brew mix by coffee or method and the best-rated brews, for 7 days, 30 days, a year or everything.',
+    crop: [352, 120, 648, 404], m: [680, 120, 320, 404], alt: 'Journal insights for all 16 brews: average rating 4.1 of 5, 12 of 16 shots in the 28 to 32 s window, the brew mix by coffee and the three best-rated brews.' },
 ]
 const taste = ref<'tuner' | 'recipe'>('tuner')
 
-const specs = [
-  { k: 'Grind advice', v: 'After enough comparable shots of a coffee, the panel suggests the next collar setting. You adjust it by hand and taste.' },
-  { k: 'Taste notes', v: 'Rate each brew from 1 to 5, add a note, and score balance and five taste attributes from 0 to 5.' },
-  { k: 'Maintenance', v: 'Backflush after a set number of brews, descale after a set number of days, clean the grinder after a set number of grinds.' },
-  { k: '13 built-in recipes', v: 'Pour-over and immersion, each credited: Hoffmann’s Better 1-Cup, Ultimate V60, Chemex, AeroPress and French Press, Kasuya’s 4:6, Rao’s two pours, the 2019 World AeroPress champion, April, Fellow Stagg XF, Kurasu’s Origami, Kalita pulses and Melitta pulses.' },
-  { k: 'Gaggiuino history', v: 'Import the shots the machine stored itself into the journal.' },
-  { k: 'Three Bluetooth links', v: 'Scale, grinder and kettle at once, through the panel’s ESP32-C6 radio.' },
-  { k: 'Brew timer and sound', v: 'The panel keeps its own brew time and plays cues through its speaker.' },
-  { k: 'Time zones', v: 'Sixteen zones with their own daylight rules. Journal days and Insights follow local midnight.' },
-  { k: 'Signed updates', v: 'The update manifest is checked against a key built into the firmware, and the image’s SHA-256 while it downloads. If the new version does not reach Home, the panel goes back to the one before.' },
-  { k: 'Online', v: 'The panel goes online to set its clock, check sipquel.com for updates, fetch Coffee News for standby and load community recipes when you open them. It does not upload your brews.' },
+// The panel's facts, as large numbers.
+const facts = [
+  { n: '13', k: 'Built-in recipes', v: 'Pour-over and immersion, each credited: Hoffmann, Kasuya, Rao, April, Fellow, Kurasu and more.' },
+  { n: '12', k: 'Bluetooth scale families', v: 'BOOKOO Themis is tested on hardware; the others are software checked.', tag: 'Next release' },
+  { n: '3', k: 'Bluetooth links', v: 'Scale and grinder tested together; the kettle is experimental.' },
+  { n: '16', k: 'Time zones', v: 'Each with its own daylight rules. Journal days and Insights follow local midnight.' },
+  { n: '5 s', k: 'Shortest shot kept', v: 'Saving is on by default. A shot under 5 s is not filed.' },
+  { n: 'SHA-256', k: 'Signed updates', v: 'Checked against a key built into the firmware. They download in the background; you choose when to restart.' },
 ]
 
 const devices = [
-  { art: 'gaggia', name: 'Gaggiuino', kind: 'Espresso machine, Wi-Fi', s: 'Tested', p: 'Live pressure, flow, temperature and the shot curve. Set the bench writes recipe targets.', n: 'Tested with water-only shots so far.' },
-  { art: 'motto80', name: 'BOOKOO Motto80', kind: 'Grinder, Bluetooth', s: 'Tested', p: 'Reads the grind size and records every grind. Sets the preset, burr and feeder speed.', n: 'The collar stays manual.' },
-  { art: 'themis', name: 'BOOKOO Themis', kind: 'Scale, Bluetooth', s: 'Tested', p: 'Live weight and Tare for the dose, every shot and every pour.', n: 'Mini and Ultra.' },
+  { art: 'gaggiuino', name: 'Gaggiuino', kind: 'Espresso machine · Wi-Fi', s: 'Tested', p: 'Live pressure, flow, temperature and the shot curve. Set the bench writes recipe targets.', n: 'Tested with water-only shots so far.' },
+  { art: 'motto80', name: 'BOOKOO Motto80', kind: 'Grinder · Bluetooth', s: 'Tested', p: 'Reads the grind size and records every grind. Sets the preset, burr and feeder speed.', n: 'The collar stays manual.' },
+  { art: 'themis', name: 'BOOKOO Themis', kind: 'Scale · Bluetooth', s: 'Tested', p: 'Live weight and Tare for the dose, each shot and each pour.', n: 'Tested with one Themis; the Mini and Ultra share one driver.' },
 ]
 const devicesMore = [
-  { name: 'GaggiMate', s: 'Experimental', p: 'Live readings, curves and profile selection. Tested with a simulator.' },
-  { name: 'Fellow Stagg EKG+ / Pro', s: 'Experimental', p: 'Water temperature and target; heats only when you tap. Not yet tested with a real kettle.' },
-  { name: '12 Bluetooth scale families', s: 'Next release', p: 'Acaia, Decent, DiFluid, Felicita, Timemore, Varia and more. BOOKOO is the one tested on hardware.', href: '/guide/devices#bluetooth-scales' },
+  { art: 'gaggimate', name: 'GaggiMate', s: 'Experimental', p: 'Live readings, curves and profile selection. Tested with a simulator, not yet a real controller.' },
+  { art: 'kettle', name: 'Fellow Stagg EKG+ / Pro', s: 'Experimental', p: 'Water temperature and target; heats only when you tap. Not yet tested with a real kettle.' },
+  { art: 'themis', name: '12 Bluetooth scale families', s: 'Next release', p: 'Acaia, Decent, DiFluid, Felicita, Timemore, Varia and more. Software checked.', href: '/guide/devices#bluetooth-scales' },
 ]
 
 const web = [
-  { id: 'web-overview', alt: 'The companion’s Home on a phone: the espresso recipe with dose, yield, ratio and time, Go to Brew, Tare scale, and the coffee with its rest window and grams left.' },
-  { id: 'web-shot', alt: 'The companion’s Brew page during a shot: 27.0 g in the cup at 22 s, pressure 7.6 bar, cup flow 1.8 g/s, boiler 93.1 °C and the live chart.' },
-  { id: 'web-journal', alt: 'The companion’s journal: brews grouped by day with dose, yield and time, ratings and on-time marks.' },
+  { id: 'web-journal', t: 'Journal', alt: 'The companion’s journal on a phone: today’s Kenya Gatomboya AA shot at 07:41, rated 4, and yesterday’s brews of the other coffees.' },
+  { id: 'web-overview', t: 'Home', alt: 'The companion’s Home on a phone: the next shot, House espresso on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.0, 30 s, a Go to Brew button, and Kenya Gatomboya AA on day 12 of its rest window.' },
+  { id: 'web-shot', t: 'Brew', alt: 'The companion’s Brew page 21 s into a shot: 26.0 g of 36.0 g in the cup, 7.7 bar, 1.8 g/s, the boiler at 93.1 °C, and the live chart of pressure, pump flow and cup weight.' },
 ]
 
+// m: the window a phone shows, so the text stays readable.
 const gallery = [
-  { id: 'recipes', title: 'Recipes', alt: 'Espresso recipes: House espresso, Long and light and Ristretto, with the targets, shots pulled and average rating of the house espresso.' },
-  { id: 'brewers', title: 'Brewers', alt: 'Choose a brewer: V60, Kalita Wave, Chemex, Origami, April, Stagg, Melitta, AeroPress, French press and Clever, each with its number of recipes.' },
-  { id: 'beans', title: 'Beans', alt: 'Beans by freshness: four coffees at their peak with the grams left in each bag, and Kenya Gatomboya AA in the hopper.' },
-  { id: 'bag', title: 'A bag', alt: 'Kenya Gatomboya AA on day 12, best to day 28, 142 g of 250 g left, its recipes and its best-rated brews.' },
-  { id: 'grinder', title: 'Grinder', alt: 'The Motto80 page: idle at 125 µm, at the recipe, with burr and feeder speeds, lifetime grinds and the last grind.' },
-  { id: 'devices', title: 'Devices', alt: 'Devices: a Themis scale at 82 % battery, a Motto80 idle at 125 µm, a kettle entered by hand at 100 °C and a Gaggiuino ready at 93.0 °C.' },
-  { id: 'home-pour', title: 'Home, pour-over', alt: 'Home in pour-over: Colombia Pink Bourbon at its peak, the Better 1-Cup V60 recipe, and the last brew rated five stars.' },
-  { id: 'bench-simple', title: 'Simple bench', alt: 'The simple bench layout: Better 1-Cup on a V60 with 15.0 g of coffee, 250 g of water, the kettle at 100 °C, grind 650 µm, and Prepare brew.' },
-  { id: 'settings', title: 'Settings', alt: 'Settings, Display: brightness, the Night, Day or Auto theme, the bench layout, the standby layout and how often the news refreshes.' },
+  { id: 'recipes', title: 'Recipes', m: [528, 76, 476, 452], alt: 'Espresso recipes: House espresso, Long and light and Ristretto, with the targets, shots pulled and average rating of the house espresso.' },
+  { id: 'brewers', title: 'Brewers', m: [14, 124, 400, 412], alt: 'Choose a brewer: V60, Kalita Wave, Chemex, Origami, April, Stagg, Melitta, AeroPress, French press and Clever, each with its number of recipes.' },
+  { id: 'beans', title: 'Beans', m: [16, 120, 330, 340], alt: 'Beans by freshness: four coffees at their peak with the grams left in each bag, and Kenya Gatomboya AA in the hopper.' },
+  { id: 'grinder', title: 'Grinder', m: [20, 70, 396, 446], alt: 'The Motto80 page: idle at 125 µm, at the recipe, with burr and feeder speeds, lifetime grinds and the last grind.' },
+  { id: 'devices', title: 'Devices', m: [16, 72, 488, 452], alt: 'Devices: a Themis scale at 82 % battery, a Motto80 idle at 125 µm, a kettle entered by hand at 100 °C and a Gaggiuino ready at 93.0 °C.' },
+  { id: 'home-pour', title: 'Home, pour-over', m: [0, 0, 412, 532], alt: 'Home in pour-over: Colombia Pink Bourbon at its peak, the Better 1-Cup V60 recipe, and the last brew rated five stars.' },
+  { id: 'bench-simple', title: 'Simple bench', m: [96, 76, 420, 340], alt: 'The simple bench layout: Better 1-Cup on a V60 with 15.0 g of coffee, 250 g of water, the kettle at 100 °C, grind 650 µm, and Prepare brew.' },
+  { id: 'settings', title: 'Settings', m: [340, 76, 480, 400], alt: 'Settings, Display: brightness, the Night, Day or Auto theme, the bench layout, the standby layout and how often the news refreshes.' },
 ]
+const vars = (r: number[], m?: number[]) => { const q = m ?? r; return { '--cx': r[0], '--cy': r[1], '--cw': r[2], '--ch': r[3], '--mx': q[0], '--my': q[1], '--mw': q[2], '--mh': q[3] } }
+const hotStyle = (h: Hot) => ({ '--hx': h.r[0], '--hy': h.r[1], '--hw': h.r[2], '--hh': h.r[3] })
 
 // The numbers count up once as the band arrives, and the curve draws once
 // (never with reduced motion; the markup always holds the saved values).
@@ -94,10 +93,10 @@ const shown = ref(numbers.map((n) => n.v))
 const drawn = ref(true)
 let countRaf = 0
 function countUp() {
-  const t0 = performance.now(), D = 1100
+  const t0 = performance.now(), D = 1500
   const step = (now: number) => {
     const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3)
-    shown.value = numbers.map((n) => { const v = parseFloat(n.v), a = 10; return (a + (v - a) * e).toFixed(1) })
+    shown.value = numbers.map((n) => { const v = parseFloat(n.v), a = 0; return (a + (v - a) * e).toFixed(1) })
     countRaf = u < 1 ? requestAnimationFrame(step) : 0
   }
   countRaf = requestAnimationFrame(step)
@@ -112,7 +111,7 @@ onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
   if (nums.value && nums.value.getBoundingClientRect().top > window.innerHeight) {
     drawn.value = false
-    nio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { nio!.disconnect(); drawn.value = true; countUp() } }, { rootMargin: '0px 0px -15% 0px' })
+    nio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { nio!.disconnect(); drawn.value = true; countUp() } }, { rootMargin: '0px 0px -20% 0px' })
     nio.observe(nums.value)
   }
   const els = page.value!.querySelectorAll<HTMLElement>('[data-reveal]')
@@ -146,9 +145,6 @@ function scrollStrip(dir: number) {
   const card = el.querySelector('figure') as HTMLElement | null
   el.scrollBy({ left: dir * ((card?.offsetWidth || 600) + 20), behavior: 'smooth' })
 }
-// A phone shows the m window when a tile has one: the wide crops are too small
-// to read at 350 px.
-const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop[0], '--cy': t.crop[1], '--cw': t.crop[2], '--ch': t.crop[3], '--mx': m[0], '--my': m[1], '--mw': m[2], '--mh': m[3], '--yb': t.yb ?? 520 } }
 </script>
 
 <template>
@@ -158,7 +154,7 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
     <!-- The sample shot, as the journal saved it -->
     <section class="sqh-numbers" aria-labelledby="sqh-num-title">
       <div class="sqh-wrap">
-        <h2 id="sqh-num-title" class="sqh-eyebrow">The 07:42 sample shot, as the journal saved it</h2>
+        <h2 id="sqh-num-title" class="sqh-eyebrow">The 07:42 shot</h2>
         <div ref="nums" class="sqh-nums">
           <div v-for="(n, i) in numbers" :key="n.k" class="sqh-num">
             <b><span class="sq-sr">{{ n.v }} {{ n.u }}</span><span aria-hidden="true">{{ shown[i] }}</span><small aria-hidden="true">{{ n.u }}</small></b>
@@ -166,11 +162,10 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
             <span class="sqh-num-s">{{ n.s }}</span>
           </div>
         </div>
-        <svg class="sqh-curve" :class="{ on: drawn }" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
-          <path class="sqh-curve-p" :d="curve.pressure" pathLength="1" />
-          <path class="sqh-curve-w" :d="curve.weight" pathLength="1" />
-        </svg>
-        <p class="sqh-num-foot">Run through the firmware’s own shot and journal code: ratio 1:2.01, first drip at 7.3 s, peak 9.0 bar. Above, its pressure <i class="k-p" /> and cup weight <i class="k-w" /> over the 29.5 s.</p>
+        <figure class="sqh-chart">
+          <ShotChart :drawn="drawn" />
+          <figcaption><span><i class="k-p" />Pressure, bar</span><span><i class="k-w" />Cup weight, g</span><span class="sqh-chart-note">Pressure and cup weight over 29.5 s, as the journal saved this sample shot.</span></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -179,7 +174,7 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
       <header class="sqh-head">
         <p class="sqh-eyebrow">Features</p>
         <h2>What the panel does</h2>
-        <p>Every picture below is cut from the panel’s own screens.</p>
+        <p>Every picture below is a card cut from the panel’s own screens.</p>
       </header>
       <div class="sqh-bento">
         <article v-for="(t, i) in tiles" :key="t.id" class="sqh-tile" :class="t.cls" data-reveal :style="{ '--d': (i % 3) * 70 + 'ms' }">
@@ -187,24 +182,29 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
             <p class="sqh-tile-k">{{ t.k }}</p>
             <h3>{{ t.h }}</h3>
             <p>{{ t.p }}</p>
-            <div v-if="t.id === 'tuner'" class="sq-seg sqh-taste" role="group" aria-label="Taste">
-              <button type="button" :aria-pressed="taste === 'recipe'" @click="taste = 'recipe'">Sweeter</button>
-              <button type="button" :aria-pressed="taste === 'tuner'" @click="taste = 'tuner'">Balanced</button>
-            </div>
           </div>
-          <div class="sqh-crop" :style="cropVars(t)">
-            <template v-if="t.id === 'tuner'">
-              <img :src="shot('tuner')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'tuner' }" :alt="taste === 'tuner' ? t.alt + ' Balanced: bloom to 60 g.' : ''">
-              <img :src="shot('recipe')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'recipe' }" :alt="taste === 'recipe' ? t.alt + ' Sweeter: bloom to 50 g, then 120 g.' : ''">
-            </template>
-            <img v-else :src="shot(t.src)" width="1024" height="600" loading="lazy" decoding="async" :alt="t.alt">
+          <div class="sqh-crop-box">
+            <div class="sqh-crop" :class="{ 'has-hot': t.hot }" :style="vars(t.crop, t.m)">
+              <template v-if="t.id === 'tuner'">
+                <img :src="shot('tuner')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'tuner' }" :alt="taste === 'tuner' ? t.alt + ' Balanced is chosen: the bloom goes to 60 g.' : ''">
+                <img :src="shot('recipe')" width="1024" height="600" loading="lazy" decoding="async" :class="{ off: taste !== 'recipe' }" :alt="taste === 'recipe' ? t.alt + ' Sweeter is chosen: the bloom goes to 50 g, then 120 g.' : ''">
+                <button v-for="h in t.hot" :key="h.label" type="button" class="sqh-hot" :class="{ on: taste === h.show }" :style="hotStyle(h)" :aria-pressed="taste === h.show" @click="taste = h.show">
+                  <span class="sq-sr">Taste: {{ h.label }}</span>
+                </button>
+              </template>
+              <img v-else :src="shot(t.src)" width="1024" height="600" loading="lazy" decoding="async" :alt="t.alt">
+            </div>
           </div>
         </article>
       </div>
 
-      <dl class="sqh-specs" data-reveal>
-        <div v-for="s in specs" :key="s.k"><dt>{{ s.k }}</dt><dd>{{ s.v }}</dd></div>
-      </dl>
+      <ul class="sqh-facts" data-reveal>
+        <li v-for="f in facts" :key="f.k">
+          <b>{{ f.n }}</b>
+          <span class="sqh-facts-k">{{ f.k }}<span v-if="f.tag" class="sq-pill is-grey">{{ f.tag }}</span></span>
+          <span class="sqh-facts-v">{{ f.v }}</span>
+        </li>
+      </ul>
     </section>
 
     <!-- Works with -->
@@ -226,9 +226,12 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
       </div>
       <ul class="sqh-devmore" data-reveal>
         <li v-for="d in devicesMore" :key="d.name">
-          <span class="sq-pill" :class="d.s === 'Experimental' ? 'is-warn' : 'is-grey'">{{ d.s }}</span>
-          <b><a v-if="d.href" :href="d.href">{{ d.name }}</a><template v-else>{{ d.name }}</template></b>
-          <span>{{ d.p }}</span>
+          <DeviceArt :name="d.art" class="sqh-devmore-art" />
+          <div>
+            <span class="sq-pill" :class="d.s === 'Experimental' ? 'is-warn' : 'is-grey'">{{ d.s }}</span>
+            <b><a v-if="d.href" :href="d.href">{{ d.name }}</a><template v-else>{{ d.name }}</template></b>
+            <span>{{ d.p }}</span>
+          </div>
         </li>
       </ul>
     </section>
@@ -247,11 +250,12 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
             <li>Coffees: add, edit, freeze and thaw</li>
             <li>Recipes, Bluetooth pairing, Motto80 speeds and presets, updates</li>
           </ul>
-          <p class="sqh-phone-note">Captured from the next release with sample data.</p>
+          <p class="sqh-phone-note">Captured from the next release with the same sample bench as the panel.</p>
         </div>
-        <div class="sqh-phones" data-reveal>
+        <div class="sqh-phones" data-reveal tabindex="0" role="group" aria-label="Three pages of sipquel.local">
           <figure v-for="(w, i) in web" :key="w.id" class="sqh-ph" :class="'is-' + i">
-            <img :src="shot(w.id)" width="390" height="844" loading="lazy" decoding="async" :alt="w.alt">
+            <div class="sqh-ph-body"><img :src="shot(w.id)" width="390" height="844" loading="lazy" decoding="async" :alt="w.alt"></div>
+            <figcaption>{{ w.t }}</figcaption>
           </figure>
         </div>
       </div>
@@ -262,8 +266,8 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
       <div class="sqh-wrap sqh-wrap-wide">
         <header class="sqh-night-head" data-reveal>
           <p class="sqh-eyebrow">Standby</p>
-          <h2 id="sqh-night-title">A 192-pixel clock and your bench</h2>
-          <p>After a set time the screen dims to standby: a 192-pixel clock with either your bench (the coffee in the hopper and its rest window, the last shot, the next maintenance) or Coffee News, with headlines from 14 coffee sites and a QR code to read the story on your phone.</p>
+          <h2 id="sqh-night-title">The clock and your bench</h2>
+          <p>After a set time the screen dims to standby: a large clock, the coffee in the hopper and its rest window, the last shot and the next maintenance.</p>
         </header>
         <figure class="sqh-night-stage" data-reveal>
           <div class="sqh-night-panel">
@@ -274,9 +278,9 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
           <figcaption>The bench layout in the Night theme, a moment after the 07:42 shot.</figcaption>
         </figure>
         <ul class="sqh-night-list" data-reveal>
-          <li><b>Wakes into Brew</b>A weight change on the scale, a grinder start or a shot starting lights the screen and opens Brew. Tap to wake with 1, 2 or 3 taps.</li>
+          <li><b>Wakes into Brew</b>A touch wakes standby. A weight change on the scale, a grinder start or a shot starting lights the screen and opens Brew. When the screen is fully off, you choose 1, 2 or 3 taps to wake it.</li>
           <li><b>Night, Day or Auto</b>Auto switches to Day at 07:00 and back to Night at 20:00, local time.</li>
-          <li><b>Coffee News</b>Refreshes every minute, 15 minutes, hour, 3 hours or day, as you choose in Settings.</li>
+          <li><b>Coffee News <span class="sqh-night-tag">Next release</span></b>The other standby layout: headlines from 14 coffee sites, with a QR code to open the story on your phone.</li>
         </ul>
       </div>
     </section>
@@ -287,7 +291,7 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
         <header class="sqh-head">
           <p class="sqh-eyebrow">Real captures</p>
           <h2 id="sqh-film-title">More screens</h2>
-          <p>The same dock, cards and type on every page.</p>
+          <p>Recipes, brewers, beans, grinder, devices and settings.</p>
         </header>
         <div class="sqh-film-nav">
           <button type="button" aria-label="Previous screens" @click="scrollStrip(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
@@ -295,8 +299,8 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
         </div>
       </div>
       <div ref="strip" class="sqh-strip" tabindex="0" aria-label="Screens, scroll sideways">
-        <figure v-for="g in gallery" :key="g.id">
-          <div class="sqh-strip-glass"><img :src="shot(g.id)" width="1024" height="600" loading="lazy" decoding="async" :alt="g.alt"></div>
+        <figure v-for="g in gallery" :key="g.id" :style="vars([0, 0, 1024, 600], g.m)">
+          <div class="sqh-strip-glass"><div class="sqh-strip-scr"><img :src="shot(g.id)" width="1024" height="600" loading="lazy" decoding="async" :alt="g.alt"></div></div>
           <figcaption>{{ g.title }}</figcaption>
         </figure>
       </div>
@@ -353,94 +357,97 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
 .sqh-head a { color: var(--sq-accent-ink); font-weight: 600; }
 .sqh-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Numbers, with the saved curve behind them */
-.sqh-numbers { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(48px, 6vw, 88px); padding: clamp(72px, 9vw, 128px) 0 clamp(56px, 7vw, 96px); background: var(--sq-surface); border-top: 1px solid var(--sq-line); border-bottom: 1px solid var(--sq-line); }
-.sqh-curve { display: block; width: 100%; height: clamp(110px, 13vw, 190px); margin-top: 44px; overflow: visible; border-bottom: 1px solid var(--sq-line); }
-.sqh-curve path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.sqh-curve.on path { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s var(--ease) .15s; }
-.sqh-curve-p { stroke: var(--sq-accent); }
-.sqh-curve-w { stroke: rgba(23, 26, 32, .55); }
-.k-p, .k-w { display: inline-block; width: 18px; height: 2px; margin: 0 2px 4px; vertical-align: middle; background: var(--sq-accent); }
-.k-w { background: rgba(23, 26, 32, .55); }
-.sqh-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+/* Numbers, then the saved curve drawn properly */
+.sqh-numbers { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(48px, 6vw, 88px); padding: clamp(72px, 8vw, 112px) 0 clamp(56px, 6vw, 88px); background: var(--sq-surface); border-top: 1px solid var(--sq-line); border-bottom: 1px solid var(--sq-line); }
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) { .sqh-numbers { margin-top: 0; } }
+.sqh-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
 .sqh-num b { position: relative; display: flex; align-items: baseline; gap: .06em; font-size: clamp(80px, 10.5vw, 160px); line-height: .9; font-weight: 300; letter-spacing: -.065em; color: var(--sq-ink); font-variant-numeric: tabular-nums; }
 .sqh-num:nth-child(2) b { color: var(--sq-accent); }
 .sqh-num small { font-size: .24em; font-weight: 400; letter-spacing: 0; color: var(--sq-ink-3); }
 .sqh-num-k { display: block; margin-top: 18px; font-size: clamp(20px, 1.8vw, 24px); font-weight: 600; letter-spacing: -.02em; }
 .sqh-num-s { display: block; margin-top: 4px; font-size: 15.5px; color: var(--sq-ink-3); }
-.sqh-num-foot { margin-top: 24px !important; max-width: 680px; font-size: 15px; line-height: 1.6; color: var(--sq-ink-3); text-wrap: pretty; }
+.sqh-chart { margin-top: 56px !important; padding-top: 28px !important; border-top: 1px solid var(--sq-line) !important; }
+.sqh-chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 18px; font-size: 14px; color: var(--sq-ink-2); }
+.sqh-chart figcaption > span { display: inline-flex; align-items: center; gap: 8px; }
+.sqh-chart-note { margin-left: auto; color: var(--sq-ink-3); }
+.k-p, .k-w { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--sq-accent); }
+.k-w { background: #b0466a; }
 
-/* Bento */
+/* Bento: every picture a whole card, never larger than the capture. */
 .sqh-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.sqh-tile { position: relative; display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 30px 30px 0; overflow: hidden;
+.sqh-tile { position: relative; display: flex; flex-direction: column; gap: 28px; min-width: 0; padding: 30px; overflow: hidden;
   background: var(--sq-surface); border-radius: 24px; box-shadow: var(--sq-shadow); }
 .sqh-tile.is-wide { grid-column: span 2; }
 .sqh-tile.is-full { grid-column: 1 / -1; }
-.sqh-tile-k { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-4); }
+.sqh-tile-k { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-accent-ink); }
 .sqh-tile h3 { margin-top: 12px; font-size: clamp(22px, 1.9vw, 27px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; color: var(--sq-ink); text-wrap: balance; }
 .sqh-tile-copy > p:not(.sqh-tile-k) { margin-top: 12px !important; font-size: 15.5px; line-height: 1.55; color: var(--sq-ink-3); max-width: 520px; text-wrap: pretty; }
-.sqh-taste { margin-top: 20px; }
-/* A window on a real capture, sitting on the tile like the panel's own card.
-   Phones: the window is the crop, scaled to the tile's width. */
-.sqh-crop { --x: var(--mx); --y: var(--my); --w: var(--mw); --h: var(--mh); position: relative; overflow: hidden; border-radius: 14px 14px 0 0; background: #f6f6f6; aspect-ratio: var(--w) / var(--h);
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, .08), 0 -10px 30px -14px rgba(16, 24, 40, .18); margin: 0; transition: transform .5s var(--ease); }
+.sqh-crop-box { display: flex; align-items: flex-end; justify-content: center; flex: 1 1 auto; min-width: 0; }
+/* The window: its own card's proportions, its own pixels at most. Phones show m. */
+.sqh-crop { --x: var(--mx); --y: var(--my); --w: var(--mw); --h: var(--mh); position: relative; overflow: hidden; width: min(100%, calc(var(--w) * 1px)); aspect-ratio: var(--w) / var(--h);
+  border-radius: 16px; background: #f6f6f6; box-shadow: 0 0 0 1px rgba(16, 24, 40, .07), 0 18px 40px -22px rgba(16, 24, 40, .35); transition: transform .5s var(--ease); }
 .sqh-crop img { position: absolute; max-width: none !important; height: auto; display: block; transition: opacity .35s ease;
   width: calc(1024 / var(--w) * 100%); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
 .sqh-crop img.off { opacity: 0; }
 .sqh-tile:hover .sqh-crop { transform: translate3d(0, -4px, 0); }
-/* Wider screens: one scale (--k, never above the panel's own pixels) in every
-   tile. A narrow tile's window is centred on its crop; a wide tile's sits
-   right of the words and runs off the tile's right edge. */
-@media (min-width: 721px) {
-  .sqh-tile { --k: .74; }
-  .sqh-crop { --x: var(--cx); --y: var(--cy); --w: var(--cw); --h: var(--ch); }
-  .sqh-crop { aspect-ratio: auto; flex: 1 1 auto; margin-top: auto; align-self: center; width: min(100%, calc(var(--w) * var(--k) * 1px));
-    min-height: calc(var(--h) * var(--k) * 1px); max-height: calc((var(--yb) - var(--y)) * var(--k) * 1px); }
-  .sqh-crop img { width: calc(1024px * var(--k)); top: calc(var(--y) * var(--k) * -1px); left: calc(50% - (var(--x) + var(--w) / 2) * var(--k) * 1px); }
-  .sqh-tile.is-wide, .sqh-tile.is-full { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.6fr); column-gap: 30px; padding: 32px 0 0 32px; }
-  .sqh-tile.is-full { grid-template-columns: minmax(0, .5fr) minmax(0, 1.6fr); }
-  .sqh-tile.is-wide .sqh-tile-copy, .sqh-tile.is-full .sqh-tile-copy { padding-bottom: 32px; }
-  .sqh-tile.is-wide .sqh-crop, .sqh-tile.is-full .sqh-crop { align-self: end; width: 100%; height: 100%; margin-right: 0; border-radius: 14px 0 0 0; }
-  .sqh-tile.is-wide .sqh-crop img, .sqh-tile.is-full .sqh-crop img { left: calc(var(--x) * var(--k) * -1px); }
+/* The screen's own Taste control is the switch. */
+.sqh-hot { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+  left: calc((var(--hx) - var(--x)) / var(--w) * 100%); top: calc((var(--hy) - var(--y)) / var(--h) * 100%); width: calc(var(--hw) / var(--w) * 100%); height: calc(var(--hh) / var(--h) * 100%); }
+.sqh-hot::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; box-shadow: 0 0 0 2px rgba(62, 106, 225, .9); opacity: 0; transition: opacity .25s ease; }
+.sqh-hot:not(.on)::after { animation: sqh-hint 2.6s ease-in-out infinite; }
+.sqh-hot:hover::after, .sqh-hot:focus-visible::after { opacity: 1; animation: none; }
+.sqh-hot:focus-visible { outline: none; }
+@keyframes sqh-hint { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
+/* Five tracks on a wide screen: a wide card takes three, a narrow one two, so both windows stay near their own size. */
+@media (min-width: 1024px) {
+  .sqh-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sqh-tile { grid-column: span 2; }
+  .sqh-tile.is-wide { grid-column: span 3; }
 }
-@media (min-width: 1100px) { .sqh-tile { --k: .8; } .sqh-tile.is-wide, .sqh-tile.is-full { --k: .9; } }
+@media (min-width: 721px) {
+  .sqh-crop { --x: var(--cx); --y: var(--cy); --w: var(--cw); --h: var(--ch); }
+  /* A wide card stacks its copy over the window, so the window keeps its own pixels. */
+  .sqh-tile.is-full { display: grid; grid-template-columns: minmax(240px, .42fr) minmax(0, 1.58fr); column-gap: 36px; align-items: end; }
+  .sqh-tile.is-full .sqh-tile-copy { align-self: start; }
+}
 
-/* Specs */
-.sqh-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 64px !important; border-top: 1px solid var(--sq-line); }
-.sqh-specs > div { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--sq-line); }
-.sqh-specs dt { font-size: 15.5px; font-weight: 600; color: var(--sq-ink); line-height: 1.5; }
-.sqh-specs dd { font-size: 15.5px; line-height: 1.55; color: var(--sq-ink-3); }
+/* Facts, as large numbers */
+.sqh-facts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sqh-facts li { display: flex; flex-direction: column; margin: 0; padding: 26px 28px 28px; border-radius: 24px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
+.sqh-facts b { font-size: clamp(56px, 5.4vw, 76px); line-height: .95; font-weight: 300; letter-spacing: -.055em; color: var(--sq-ink); font-variant-numeric: tabular-nums; }
+.sqh-facts-k { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: var(--sq-ink); }
+.sqh-facts-v { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--sq-ink-3); }
 
 /* Works with */
 .sqh-devs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .sqh-dev { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border-radius: 24px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
-.sqh-dev-art { width: 100%; height: 170px; margin-bottom: 18px; border-radius: 16px; background: radial-gradient(80% 90% at 50% 100%, #f1f2f5, #fafafb); }
-.sqh-dev-art svg { stroke-width: 1.6; }
+.sqh-dev-art { width: 100%; height: 170px; margin-bottom: 18px; padding: 14px 0 6px; border-radius: 16px; background: radial-gradient(80% 90% at 50% 100%, #f1f2f5, #fafafb); }
 .sqh-dev h3 { margin-top: 14px; font-size: 22px; font-weight: 600; letter-spacing: -.025em; }
-.sqh-dev-kind { margin-top: 2px !important; font-size: 14px; color: var(--sq-ink-4); }
+.sqh-dev-kind { margin-top: 2px !important; font-size: 14px; color: var(--sq-ink-3); }
 .sqh-dev p:not(.sqh-dev-kind) { margin-top: 12px !important; font-size: 15.5px; line-height: 1.55; color: var(--sq-ink-3); }
-.sqh-dev .sqh-dev-n { margin-top: auto !important; padding-top: 12px; font-size: 14px !important; color: var(--sq-ink-4) !important; }
+.sqh-dev .sqh-dev-n { margin-top: auto !important; padding-top: 12px; font-size: 14px !important; color: var(--sq-ink-3) !important; }
 .sqh-devmore { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.sqh-devmore li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 22px 24px; border-radius: 20px; border: 1px solid var(--sq-line); font-size: 14.5px; line-height: 1.5; color: var(--sq-ink-3); }
+.sqh-devmore li { display: flex; gap: 16px; align-items: flex-start; margin: 0; padding: 20px 22px; border-radius: 20px; border: 1px solid var(--sq-line); font-size: 14.5px; line-height: 1.5; color: var(--sq-ink-3); }
+.sqh-devmore li > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.sqh-devmore-art { flex: none; width: 76px; height: 56px; }
 .sqh-devmore b { font-size: 16.5px; font-weight: 600; color: var(--sq-ink); letter-spacing: -.01em; }
 .sqh-devmore a { color: var(--sq-ink); text-decoration: underline; text-decoration-color: var(--sq-surface-3); text-underline-offset: 4px; }
 .sqh-devmore a:hover { text-decoration-color: var(--sq-ink); }
 
-/* Phone */
+/* Phone: three phones in a row, the middle one raised, nothing hidden. */
 .sqh-phone { position: relative; }
-.sqh-phone-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.sqh-phone-in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr); gap: 56px; align-items: center; }
 .sqh-phone h2 { margin-top: 16px; font-size: clamp(36px, 3.8vw, 54px); text-wrap: balance; line-height: 1.02; font-weight: 600; letter-spacing: -.04em; }
 .sqh-phone-copy > p:not(.sqh-eyebrow):not(.sqh-phone-note) { margin-top: 20px !important; font-size: 17px; line-height: 1.55; color: var(--sq-ink-3); max-width: 480px; }
 .sqh-phone ul { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--sq-line); max-width: 480px; }
 .sqh-phone li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--sq-line); font-size: 15.5px; line-height: 1.5; color: var(--sq-ink-2); }
-.sqh-phone-note { margin-top: 16px !important; font-size: 13.5px; color: var(--sq-ink-4); }
-.sqh-phones { position: relative; height: clamp(480px, 46vw, 640px); }
-.sqh-ph { position: absolute; top: 50%; left: 50%; width: clamp(190px, 16.5vw, 240px); padding: 9px; border-radius: 44px; background: #0d0e11;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), 0 40px 80px -30px rgba(16, 24, 40, .45); }
-.sqh-ph img { display: block; width: 100%; height: auto; border-radius: 35px; }
-.sqh-ph.is-0 { transform: translate(-122%, -46%) rotate(-5deg); z-index: 1; }
-.sqh-ph.is-1 { transform: translate(-50%, -52%); z-index: 2; }
-.sqh-ph.is-2 { transform: translate(28%, -46%) rotate(5deg); z-index: 1; }
+.sqh-phone-note { margin-top: 16px !important; font-size: 13.5px; color: var(--sq-ink-3); }
+.sqh-phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); align-items: start; }
+.sqh-ph { min-width: 0; }
+.sqh-ph.is-0, .sqh-ph.is-2 { margin-top: 56px !important; }
+.sqh-ph-body { padding: 7px; border-radius: 34px; background: #0d0e11; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), 0 40px 70px -34px rgba(16, 24, 40, .45); }
+.sqh-ph img { display: block; width: 100%; height: auto; border-radius: 27px; }
+.sqh-ph figcaption { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; color: var(--sq-ink-2); }
 
 /* Standby: the second dark moment */
 .sqh-night { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(96px, 11vw, 160px); padding: clamp(96px, 11vw, 160px) 0 clamp(80px, 9vw, 128px); background: #0b0c0f; color: #e8e9ec; }
@@ -450,7 +457,7 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
 .sqh-night-head { max-width: 780px; margin: 0 auto; text-align: center; }
 .sqh-night h2 { margin-top: 16px; font-size: clamp(40px, 5vw, 72px); line-height: 1; font-weight: 600; letter-spacing: -.045em; color: #fff; }
 .sqh-night-head > p:not(.sqh-eyebrow) { margin-top: 22px !important; font-size: 18px; line-height: 1.6; color: #a9adb6; text-wrap: pretty; }
-.sqh-night-stage { position: relative; width: min(1100px, 100%); margin: clamp(48px, 6vw, 80px) auto 0 !important; }
+.sqh-night-stage { position: relative; width: min(1044px, 100%); margin: clamp(48px, 6vw, 80px) auto 0 !important; }
 .sqh-night-panel { position: relative; padding: clamp(5px, 1%, 11px); border-radius: clamp(12px, 1.7vw, 20px); background: #050608;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 120px -20px rgba(62, 106, 225, .35); }
 .sqh-night-panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 40%); }
@@ -458,16 +465,17 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
 .sqh-night-floor { height: 120px; margin-top: 2px; overflow: hidden; opacity: .1; pointer-events: none; padding: 0 clamp(5px, 1%, 11px);
   -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%); }
 .sqh-night-floor img { display: block; width: 100%; height: auto; transform: scaleY(-1); transform-origin: 50% 0; margin-top: calc(-100% * 600 / 1024 + 0px); filter: blur(1.5px); }
-.sqh-night-stage figcaption { margin-top: -84px; position: relative; text-align: center; font-size: 13.5px; color: #7d818a; }
-.sqh-night-list { list-style: none; margin: 64px auto 0; padding: 0; max-width: 1100px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sqh-night-stage figcaption { margin-top: -84px; position: relative; text-align: center; font-size: 13.5px; color: #9a9ea7; }
+.sqh-night-list { list-style: none; margin: 64px auto 0; padding: 0; max-width: 1044px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .sqh-night-list li { margin: 0; padding: 22px 24px; border-radius: 20px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); font-size: 15px; line-height: 1.55; color: #a9adb6; }
-.sqh-night-list b { display: block; margin-bottom: 6px; color: #f2f3f5; font-size: 16.5px; font-weight: 600; }
+.sqh-night-list b { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: #f2f3f5; font-size: 16.5px; font-weight: 600; }
+.sqh-night-tag { padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: #c9ccd3; font-size: 12px; font-weight: 600; }
 
 /* Filmstrip */
 .sqh-film-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .sqh-film-nav { display: flex; gap: 8px; margin-bottom: 48px; }
 .sqh-film-nav button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--sq-surface-3); background: var(--sq-surface); color: var(--sq-ink); cursor: pointer; transition: border-color .2s ease; }
-.sqh-film-nav button:hover { border-color: var(--sq-ink-4); }
+.sqh-film-nav button:hover { border-color: var(--sq-ink-3); }
 .sqh-film-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sqh-strip { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 max(var(--pad), calc((100vw - 1200px) / 2 + var(--pad)));
   padding: 8px max(var(--pad), calc((100vw - 1200px) / 2 + var(--pad))) 24px; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -475,7 +483,8 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
 .sqh-strip:focus-visible { outline-offset: -4px; }
 .sqh-strip figure { flex: none; width: min(720px, 86vw); scroll-snap-align: start; }
 .sqh-strip-glass { padding: clamp(4px, .9%, 8px); border-radius: clamp(10px, 1.6vw, 18px); background: #0d0e11; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 50px -24px rgba(16, 24, 40, .35); }
-.sqh-strip-glass img { display: block; width: 100%; height: auto; border-radius: clamp(3px, .5vw, 6px); }
+.sqh-strip-scr { position: relative; overflow: hidden; aspect-ratio: 1024 / 600; border-radius: clamp(3px, .5vw, 6px); background: #f6f6f6; }
+.sqh-strip-scr img { position: absolute; inset: 0; display: block; width: 100%; height: auto; max-width: none !important; }
 .sqh-strip figcaption { margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--sq-ink); }
 
 /* Install band and Ko-fi */
@@ -506,41 +515,51 @@ const cropVars = (t: Tile) => { const m = t.m ?? t.crop; return { '--cx': t.crop
 /* Reveal: below the fold only, transform with opacity. */
 .sqh [data-reveal].rv { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .48s ease var(--d, 0ms), transform .9s var(--ease) var(--d, 0ms); }
 .sqh [data-reveal].rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .sqh-crop, .sqh-crop img { transition: none; } .sqh-curve path { stroke-dashoffset: 0 !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sqh-crop, .sqh-crop img { transition: none; } .sqh-hot::after { animation: none !important; } }
 
 @media (max-width: 1023px) {
-  .sqh-bento, .sqh-devs, .sqh-devmore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sqh-tile.is-wide { grid-column: 1 / -1; }
+  .sqh-bento, .sqh-devs, .sqh-devmore, .sqh-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sqh-tile.is-wide, .sqh-tile.is-full { grid-column: 1 / -1; }
   .sqh-final, .sqh-phone-in { grid-template-columns: minmax(0, 1fr); }
-  .sqh-specs { grid-template-columns: minmax(0, 1fr); }
   .sqh-night-list { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+  .sqh-phones { max-width: 720px; }
 }
 @media (max-width: 720px) {
   .sqh-section { margin-top: 88px; }
   .sqh-head { margin-bottom: 32px; }
   .sqh-head h2 { font-size: clamp(34px, 9.6vw, 40px); }
   .sqh-numbers { padding: 64px 0 52px; }
-  .sqh-curve { height: 110px; margin-top: 32px; }
   .sqh-nums { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 26px; }
   .sqh-num { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px; align-items: end; }
   .sqh-num b { grid-row: 1 / 3; font-size: clamp(76px, 25vw, 108px); }
   .sqh-num-k { margin-top: 0; font-size: 18px; }
   .sqh-num-s { font-size: 14px; line-height: 1.35; padding-bottom: 6px; }
-  .sqh-num-foot { margin-top: 30px !important; font-size: 14.5px; }
-  .sqh-bento, .sqh-devs, .sqh-devmore { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .sqh-tile.is-wide, .sqh-tile.is-full { grid-column: auto; }
-  .sqh-tile { padding: 24px 20px 0; gap: 20px; border-radius: 20px; }
-  .sqh-specs > div { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 18px 0; }
-  .sqh-phones { height: 520px; margin: 0 -20px; }
-  .sqh-ph { width: 214px; }
-  .sqh-ph.is-0 { transform: translate(-112%, -46%) rotate(-5deg); }
-  .sqh-ph.is-2 { transform: translate(12%, -46%) rotate(5deg); }
+  .sqh-chart { margin-top: 40px !important; padding-top: 20px !important; }
+  .sqh-chart-note { margin-left: 0; }
+  .sqh-bento, .sqh-devs, .sqh-devmore, .sqh-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sqh-tile { padding: 24px 20px; gap: 22px; border-radius: 20px; }
+  /* A window that runs past the right edge of its card fades out there. */
+  .sqh-tile .sqh-crop { width: 100%; }
+  .sqh-crop.has-hot { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent); }
+  .sqh-facts li { padding: 22px 22px 24px; }
+  /* Phones: one readable phone at a time, Home first, swiped sideways. */
+  .sqh-phones { display: flex; gap: 14px; margin: 0 -20px; padding: 4px 20px 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
+  .sqh-phones::-webkit-scrollbar { display: none; }
+  .sqh-ph { flex: 0 0 min(72vw, 300px); scroll-snap-align: center; }
+  .sqh-ph.is-1 { order: -1; }
+  .sqh-ph.is-0, .sqh-ph.is-2 { margin-top: 0 !important; }
+  .sqh-ph-body { padding: 5px; border-radius: 30px; }
+  .sqh-ph img { border-radius: 25px; }
   .sqh-night-head { text-align: left; }
   .sqh-night-head > p:not(.sqh-eyebrow) { font-size: 17px; }
   .sqh-night-floor { height: 64px; }
   .sqh-night-stage figcaption { margin-top: -36px; text-align: left; }
   .sqh-film-nav { display: none; }
   .sqh-strip { gap: 12px; }
+  /* Phones: each screen as a readable window on its main card. */
+  .sqh-strip-scr { aspect-ratio: var(--mw) / var(--mh); }
+  .sqh-strip-scr img { inset: auto; width: calc(1024 / var(--mw) * 100%); left: calc(var(--mx) / var(--mw) * -100%); top: calc(var(--my) / var(--mh) * -100%); }
+  .sqh-strip figure { width: 78vw; }
   .sqh-cta .sq-btn { flex: 1 1 100%; }
 }
 </style>

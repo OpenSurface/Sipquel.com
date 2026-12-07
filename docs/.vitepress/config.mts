@@ -10,7 +10,7 @@ const SITE = 'https://sipquel.com'
 const HAS_INSTALLER = existsSync(fileURLToPath(new URL('../public/firmware/p4_7inch/web/manifest.json', import.meta.url)))
 const TITLE = 'Sipquel: touch-panel firmware for your espresso machine, grinder and scale'
 const DESCRIPTION =
-  'Sipquel is firmware for the GUITION 7-inch ESP32-P4 touch panel. It reads a Gaggiuino, a BOOKOO Motto80 and a Bluetooth scale live, writes recipe targets to the machine and grinder, and saves every shot to a journal.'
+  'Sipquel is firmware for the GUITION 7-inch ESP32-P4 touch panel. It reads a Gaggiuino, a BOOKOO Motto80 and a BOOKOO Themis scale live, writes recipe targets to the machine and grinder, and saves each shot to a journal.'
 
 export default defineConfig({
   title: 'Sipquel',
@@ -21,7 +21,7 @@ export default defineConfig({
   cleanUrls: true,
   // Notes beside static files (e.g. firmware/p4_7inch/web/README.md) are not pages.
   srcExclude: ['public/**'],
-  lastUpdated: true,
+  lastUpdated: false,
   // The light dashboard look is the only theme; there is no dark toggle.
   appearance: false,
 
@@ -43,7 +43,7 @@ export default defineConfig({
     ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'Sipquel on the 7-inch panel, Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the scale, grinder and machine connected, and Start brew.' }],
+    ['meta', { property: 'og:image:alt', content: 'Sipquel’s live shot screen on the 7-inch panel: 10.7 g of 36.0 g, first drip 7.3 s, on pace, with the extraction chart.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: TITLE }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
@@ -57,7 +57,9 @@ export default defineConfig({
   transformHead({ assets, pageData }) {
     if (pageData.relativePath !== 'index.md') return
     return [
-      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-live.avif', type: 'image/avif', fetchpriority: 'high' }],
+      // The <picture> shows the still capture with reduced motion: preload only the one it shows.
+      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-live.avif', type: 'image/avif', fetchpriority: 'high', media: '(prefers-reduced-motion: no-preference)' }],
+      ['link', { rel: 'preload', as: 'image', href: '/screens/shot.avif', type: 'image/avif', fetchpriority: 'high', media: '(prefers-reduced-motion: reduce)' }],
       ...assets
         .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
         .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),

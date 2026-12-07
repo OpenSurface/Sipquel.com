@@ -27,7 +27,7 @@ Put the beans on your scale. Sipquel reads the weight live and locks the dose wh
 
 ## 4. Brew
 
-- **Espresso:** cup weight in 120-pixel numerals, with pressure, pump flow, cup weight, weight flow and boiler drawn four times a second against the machine's targets and the best-rated shot of this coffee. First drip, the live ratio, a pace pill and an estimated finish time are on the same screen.
+- **Espresso:** cup weight in large numerals, with pressure, pump flow, cup weight, weight flow and boiler redrawn as each machine reading arrives, against the machine's targets and the best-rated shot of this coffee. First drip, the live ratio, a pace pill and an estimated finish time are on the same screen.
 - **Pour-over and immersion:** each step shows its target water and time, with the weight live from your scale. A step can be a pour, bloom, swirl, stir, steep, press or flip, among others.
 
 <Panel src="/screens/shot.webp" crop="14,62,424,468" alt="A live shot at 10.7 g of 36.0 g after 14.5 s: 9.0 bar, 2.1 ml/s, first drip at 7.3 s and on pace, with the extraction chart." caption="A shot in progress, 14.5 s in." />

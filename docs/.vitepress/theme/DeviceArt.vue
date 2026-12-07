@@ -11,7 +11,14 @@ import v60 from './art/v60-server.svg?raw'
 import basket from './art/basket.svg?raw'
 import aeropress from './art/aeropress.svg?raw'
 
-const ART: Record<string, string> = { themis, motto80, gaggia, kettle, decent, v60, basket, aeropress }
+// Gaggiuino and GaggiMate are both controllers fitted inside a Gaggia
+// Classic: the same machine, with the controller's own display beside it, a
+// small rectangular touchscreen for Gaggiuino and a round one for GaggiMate.
+const withDisplay = (svg: string, display: string) =>
+  svg.replace('</svg>', `<g class="sq-art-ctl"><path d="M212 62H222"/>${display}</g></svg>`)
+const gaggiuino = withDisplay(gaggia, '<rect x="222" y="44" width="44" height="34" rx="4"/><rect x="227" y="49" width="34" height="24" rx="2" class="s"/>')
+const gaggimate = withDisplay(gaggia, '<circle cx="244" cy="62" r="21"/><circle cx="244" cy="62" r="15" class="s"/>')
+const ART: Record<string, string> = { themis, motto80, gaggia, gaggiuino, gaggimate, kettle, decent, v60, basket, aeropress }
 defineProps<{ name: string; label?: string }>()
 </script>
 

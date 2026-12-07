@@ -3,13 +3,24 @@
 // draws it: water against time, each pour a solid rise to its target and the
 // time between pours dashed, the pours numbered. Nothing is invented: a step
 // without a target weight adds no water.
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { clock } from '../../../../community/tools/labels.mjs'
 
 const props = defineProps({ recipe: { type: Object, required: true }, mini: { type: Boolean, default: false } })
-const W = computed(() => (props.mini ? 240 : 720))
-const H = computed(() => (props.mini ? 56 : 240))
-const pad = computed(() => (props.mini ? { l: 2, r: 2, t: 6, b: 4 } : { l: 44, r: 16, t: 34, b: 30 }))
+// The full chart is drawn at its own width (measured), so its labels keep
+// their size on a phone; the small card chart scales as a picture.
+const box = ref(null)
+const measured = ref(720)
+const W = computed(() => (props.mini ? 240 : measured.value))
+const H = computed(() => (props.mini ? 56 : 250))
+const pad = computed(() => (props.mini ? { l: 2, r: 2, t: 6, b: 4 } : { l: 48, r: 16, t: 52, b: 30 }))
+let ro = null
+onMounted(() => {
+  if (props.mini || !box.value) return
+  const set = () => { measured.value = Math.max(280, Math.round(box.value.clientWidth)) }
+  set(); ro = new ResizeObserver(set); ro.observe(box.value)
+})
+onBeforeUnmount(() => ro && ro.disconnect())
 
 const plan = computed(() => {
   const r = props.recipe
@@ -43,31 +54,33 @@ const yTicks = computed(() => [0, Math.round(plan.value.water / 2), plan.value.w
 </script>
 
 <template>
-  <svg class="rc-plan" :class="{ 'is-mini': mini }" :viewBox="`0 0 ${W} ${H}`" role="img"
+  <div ref="box" class="rc-plan-box">
+  <svg class="rc-plan" :class="{ 'is-mini': mini }" :viewBox="`0 0 ${W} ${H}`" :width="mini ? undefined : W" :height="mini ? undefined : H" role="img"
     :aria-label="`Plan: ${plan.marks.length} pours to ${plan.water} g over ${clock(plan.tMax)}`">
     <template v-if="!mini">
       <g class="rc-plan-grid">
         <line v-for="g in yTicks" :key="'y' + g" :x1="pad.l" :x2="W - pad.r" :y1="y(g)" :y2="y(g)" />
       </g>
       <g class="rc-plan-axis">
-        <text v-for="g in yTicks" :key="'yl' + g" :x="pad.l - 10" :y="y(g) + 4" text-anchor="end">{{ g }}</text>
-        <text :x="pad.l - 10" :y="pad.t - 14" text-anchor="end">g</text>
+        <text v-for="g in yTicks" :key="'yl' + g" :x="pad.l - 10" :y="y(g) + 4" text-anchor="end">{{ g === plan.water ? g + ' g' : g }}</text>
         <text v-for="t in xTicks" :key="'xl' + t" :x="x(t)" :y="H - 8" :text-anchor="t === 0 ? 'start' : t === plan.tMax ? 'end' : 'middle'">{{ clock(t) }}</text>
       </g>
       <g class="rc-plan-marks">
         <g v-for="m in plan.marks" :key="m.n">
-          <line :x1="x(m.t)" :x2="x(m.t)" :y1="pad.t - 2" :y2="H - pad.b" />
-          <circle :cx="x(m.t)" :cy="pad.t - 14" r="10" />
-          <text :x="x(m.t)" :y="pad.t - 10" text-anchor="middle">{{ m.n }}</text>
+          <line :x1="x(m.t)" :x2="x(m.t)" :y1="pad.t - 22" :y2="H - pad.b" />
+          <circle :cx="x(m.t)" :cy="pad.t - 32" r="10" />
+          <text :x="x(m.t)" :y="pad.t - 28" text-anchor="middle">{{ m.n }}</text>
         </g>
       </g>
     </template>
     <path class="rc-plan-dash" :d="d(plan.dashed)" />
     <path class="rc-plan-line" :d="d(plan.solid)" />
   </svg>
+  </div>
 </template>
 
 <style>
+.rc-plan-box { width: 100%; }
 .rc-plan { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sq-font); }
 .rc-plan-line { fill: none; stroke: var(--sq-ink); stroke-width: 2.2; stroke-linecap: round; }
 .rc-plan-dash { fill: none; stroke: var(--sq-ink-3); stroke-width: 1.6; stroke-dasharray: 3 4; }

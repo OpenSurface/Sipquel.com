@@ -5,6 +5,8 @@ import { computed } from 'vue'
 import { data } from './recipes.data.mjs'
 import { CATEGORY_LABELS, STEP_LABELS, clock, issueUrl, reportUrl, submitUrl, summary } from '../../../../community/tools/labels.mjs'
 import PlanChart from './PlanChart.vue'
+import EspressoAim from './EspressoAim.vue'
+import { credit } from './credit.mjs'
 
 const props = defineProps({ id: { type: String, required: true } })
 const item = computed(() => data.items.find(i => i.id === props.id))
@@ -41,7 +43,22 @@ const grindText = computed(() => {
   if (g.gapUm) parts.push(`collar ${g.gapUm}`)
   if (g.rpm) parts.push(`${g.rpm} rpm`)
   if (g.feedingRpm) parts.push(`feeder ${g.feedingRpm} rpm`)
-  return parts.join(' · ') + (g.grinder === 'motto80' ? ' (Motto80)' : '')
+  return parts.join(' · ')
+})
+const cells = computed(() => {
+  if (!r.value) return []
+  const e = r.value.type === 'espresso'
+  let time = s.value.time
+  if (r.value.toleranceSeconds !== undefined) time += ` ± ${r.value.toleranceSeconds} s`
+  const out = [
+    { k: e ? 'Machine' : 'Brewer', v: s.value.method },
+    { k: e ? 'Dose → yield' : 'Dose → water', v: s.value.amounts },
+    { k: 'Ratio', v: s.value.ratio },
+    { k: 'Temperature', v: s.value.temp },
+    { k: 'Time', v: time, sub: r.value.end && r.value.end.min !== undefined ? `Finish ${clock(r.value.end.min)}–${clock(r.value.end.max)}` : '' },
+  ]
+  if (grindText.value) out.push({ k: 'Grind', v: grindText.value, sub: r.value.grind.grinder === 'motto80' ? 'BOOKOO Motto80' : '' })
+  return out
 })
 </script>
 
@@ -50,21 +67,21 @@ const grindText = computed(() => {
     <p class="rc-kicker"><a href="/recipes/">Community recipes</a> · {{ CATEGORY_LABELS[r.type] }}</p>
     <h1 class="rc-title">{{ r.name }}</h1>
     <p class="rc-sub">
-      by {{ r.author }} ·
+      <template v-if="credit(r) && credit(r) !== 'A Sipquel recipe'">{{ credit(r) }} · </template>
       <template v-if="sharedBy">shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></template>
-      <template v-else>shared by the Sipquel project</template>
+      <template v-else>Shared by the Sipquel project</template>
     </p>
 
-    <dl class="rc-targets" :class="{ 'is-espresso': r.type === 'espresso' }">
-      <div><dt>{{ r.type === 'espresso' ? 'Machine' : 'Brewer' }}</dt><dd>{{ s.method }}</dd></div>
-      <div><dt>{{ r.type === 'espresso' ? 'Dose → yield' : 'Dose → water' }}</dt><dd>{{ s.amounts }}</dd></div>
-      <div><dt>Ratio</dt><dd>{{ s.ratio }}</dd></div>
-      <div><dt>Temperature</dt><dd>{{ s.temp }}</dd></div>
-      <div><dt>Time</dt><dd>{{ s.time }}<template v-if="r.toleranceSeconds !== undefined"> ± {{ r.toleranceSeconds }} s</template><template v-if="r.end && r.end.min !== undefined"> ({{ clock(r.end.min) }}–{{ clock(r.end.max) }})</template></dd></div>
-      <div v-if="grindText"><dt>Grind</dt><dd>{{ grindText }}</dd></div>
+    <dl class="rc-targets" :style="{ '--n': cells.length }">
+      <div v-for="c in cells" :key="c.k"><dt>{{ c.k }}</dt><dd>{{ c.v }}<small v-if="c.sub">{{ c.sub }}</small></dd></div>
     </dl>
 
     <p v-if="r.description" class="rc-description">{{ r.description }}</p>
+
+    <figure v-if="r.type === 'espresso' && r.seconds" class="rc-plan-card">
+      <figcaption><b>The aim</b><span>Stop weight and time window, as the panel’s pace reads them</span></figcaption>
+      <EspressoAim :recipe="r" />
+    </figure>
 
     <figure v-if="steps.length" class="rc-plan-card">
       <figcaption><b>The plan</b><span>Water against time, as the panel draws it</span></figcaption>
@@ -76,7 +93,7 @@ const grindText = computed(() => {
         <span class="rc-time">{{ clock(step.at) }}</span>
         <span class="rc-step-main">
           <strong>{{ step.label }}</strong>
-          <span class="rc-step-what"><template v-if="step.grams !== undefined">to {{ step.grams }} g<template v-if="step.dur"> in {{ step.dur }} s</template></template><template v-else-if="step.dur">for {{ step.dur }} s</template></span>
+          <span v-if="step.grams !== undefined || step.dur" class="rc-step-what"><template v-if="step.grams !== undefined">to {{ step.grams }} g<template v-if="step.dur"> in {{ step.dur }} s</template></template><template v-else>for {{ step.dur }} s</template></span>
           <span v-if="step.text" class="rc-step-text">{{ step.text }}</span>
         </span>
       </li>
@@ -104,19 +121,26 @@ const grindText = computed(() => {
 </template>
 
 <style scoped>
-.rc-kicker { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-4); margin: 0; }
+.rc-kicker { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-3); margin: 0; }
 .rc-kicker a { color: var(--sq-accent-ink); }
 .rc-title { margin-top: 12px !important; }
 .rc-sub { color: var(--sq-ink-3); margin-top: 4px; }
-.rc-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; margin: 28px 0; border-top: 1px solid var(--sq-line); }
-.rc-targets div { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--sq-line); }
-.rc-targets dt { font-size: 13px; color: var(--sq-ink-4); }
+.rc-targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 28px 0; border-top: 1px solid var(--sq-line); border-bottom: 1px solid var(--sq-line); }
+/* Every row is ruled across the whole grid; a short last row's last cell spans what is left. */
+.rc-targets div { padding: 16px 16px 16px 0; box-shadow: 0 1px 0 var(--sq-line); }
+.rc-targets div:last-child { grid-column: span calc(3 - mod(var(--n) - 1, 3)); }
+.rc-targets dt { font-size: 13px; color: var(--sq-ink-3); }
 .rc-targets dd { margin: 4px 0 0; font-size: 22px; font-weight: 300; letter-spacing: -.02em; color: var(--sq-ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.rc-targets dd small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--sq-ink-3); }
+@media (max-width: 560px) {
+  .rc-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rc-targets div:last-child { grid-column: span calc(2 - mod(var(--n) - 1, 2)); }
+}
 .rc-description { font-size: 18px; color: var(--sq-ink-2); }
 .rc-plan-card { margin: 28px 0; padding: 22px 24px 18px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
 .rc-plan-card figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .rc-plan-card figcaption b { font-size: 17px; font-weight: 600; color: var(--sq-ink); }
-.rc-plan-card figcaption span { font-size: 13.5px; color: var(--sq-ink-4); }
+.rc-plan-card figcaption span { font-size: 13.5px; color: var(--sq-ink-3); }
 .rc-steps { list-style: none; padding: 0 !important; margin: 24px 0; border-top: 1px solid var(--sq-line); }
 .rc-steps li { display: flex; gap: 20px; padding: 14px 0; margin: 0 !important; border-bottom: 1px solid var(--sq-line); }
 .rc-time { min-width: 3.2em; font-size: 20px; font-weight: 300; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; line-height: 1.3; }
