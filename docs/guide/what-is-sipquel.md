@@ -16,18 +16,29 @@ aside: false
 - **The main number for the current step** in large numerals, such as the cup weight during a shot, with the other readings beside it.
 - **How the last brew went:** its rating, the best brew of this coffee and how much is left in the bag.
 
+<div class="sq-dd">
+<section>
+
 ## What it does
 
-- **Sets up the bench.** Pick a recipe and tap Set the bench. A Gaggiuino gets the recipe's brew temperature, dose and stop weight in its active profile and reads them back. A Motto80 gets its preset, burr speed and feeder speed. Gaggiuino only; GaggiMate is not supported yet. Turn the grinder collar by hand to the target shown.
-- **Follows the whole brew.** The dose from the scale, the grind from the grinder, the shot from the machine, or each pour from the scale, live on one screen.
-- **Keeps the journal.** Each shot and pour is saved with dose, grind, time, yield, ratio and the extraction curve. Saving is on by default.
-- **Helps you dial in.** Rate a brew, note how it tasted, compare it with earlier ones, and get a suggested collar setting after enough comparable shots.
-- **Guides pour-over and immersion.** Bloom, pour, swirl, steep and press step by step, with the target water and the live weight.
+- **Sets up the bench.** A Gaggiuino gets the recipe's brew temperature, dose and stop weight and reads them back. A Motto80 gets its preset, burr speed and feeder speed.
+- **Follows the whole brew.** The dose, the grind, then the shot or each pour, live on one screen.
+- **Keeps the journal.** Dose, grind, time, yield, ratio and the extraction curve for every shot and pour.
+- **Helps you dial in.** Ratings, tasting notes, side-by-side comparison, and a suggested collar setting after enough comparable shots.
+- **Guides pour-over and immersion.** Bloom, pour, swirl, steep and press, step by step, with the target water and the live weight.
+
+</section>
+<section>
 
 ## What it does not do
 
-- **It is not a phone app.** Everything runs on the panel; `sipquel.local` in a browser is an optional second screen.
-- **It never starts or stops a shot.** You use the machine's brew switch. A paired Fellow kettle heats only when you tap Heat water.
-- **It does not upload your brews.** Your journal, coffees and recipes are stored on the panel or its microSD card. The panel downloads updates and, from the next release, Coffee News and community recipes.
+- **Start or stop a shot.** You use the machine's brew switch. A paired Fellow kettle heats only when you tap Heat water.
+- **Turn the grinder collar.** You turn it by hand to the target shown.
+- **Set up a GaggiMate.** Choose the profile on the machine; bench setup is Gaggiuino only.
+- **Need a phone.** Everything runs on the panel; `sipquel.local` in a browser is an optional second screen.
+- **Upload your brews.** The journal, coffees and recipes stay on the panel or its microSD card. It downloads updates<Release>; Coffee News and community recipes come with the next release</Release><Release out>, Coffee News and community recipes</Release> ([what it connects to](/guide/faq#does-the-panel-use-the-internet)).
+
+</section>
+</div>
 
 <BetaButton primary />

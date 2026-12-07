@@ -7,6 +7,7 @@ import { CATEGORY_LABELS, STEP_LABELS, clock, issueUrl, reportUrl, submitUrl, su
 import PlanChart from './PlanChart.vue'
 import EspressoAim from './EspressoAim.vue'
 import { credit } from './credit.mjs'
+import { RELEASED } from '../site'
 
 const props = defineProps({ id: { type: String, required: true } })
 const item = computed(() => data.items.find(i => i.id === props.id))
@@ -107,7 +108,7 @@ const cells = computed(() => {
     </div>
 
     <aside class="rc-panel">
-      <strong>On your panel, from the next firmware release</strong>
+      <strong>{{ RELEASED ? 'On your panel' : 'On your panel, from the next firmware release' }}</strong>
       <span>Recipes → Community → {{ CATEGORY_LABELS[r.type] }}. It is saved as a new recipe and changes nothing else.</span>
     </aside>
 

@@ -28,6 +28,6 @@ Add `community/recipes/<espresso|pour-over|immersion>/<id>.json` and tick the li
 
 1. The checks run: format, the panel's own limits, and the community limits on top.
 2. A maintainer reviews the pull request and merges it. Nothing is merged automatically.
-3. The recipe appears on [the recipe page](/recipes/) and, from the next firmware release, on panels under **Recipes → Community**. It gets its own issue, where people can like it with a thumbs-up.
+3. The recipe appears on [the recipe page](/recipes/) and<Release>, from the next firmware release,</Release> on panels under **Recipes → Community**. It gets its own issue, where people can like it with a thumbs-up.
 
 Found a problem with a recipe? Use **Report a problem** on its page.

@@ -8,11 +8,12 @@ pageClass: sq-wide
 
 <script setup>
 import RecipeGallery from '../.vitepress/theme/community/RecipeGallery.vue'
+import { RELEASED } from '../.vitepress/theme/site'
 </script>
 
 # Community recipes
 
-<p class="lead">Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0). From the next firmware release, save them on your panel from <strong>Recipes → Community</strong>: a download is saved as a new recipe and changes nothing else.</p>
+<p class="lead">Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0). {{ RELEASED ? 'Save' : 'From the next firmware release, save' }} them on your panel from <strong>Recipes → Community</strong>: a download is saved as a new recipe and changes nothing else. <a href="/recipes/submit">How sharing works</a>.</p>
 
 <RecipeGallery />
 

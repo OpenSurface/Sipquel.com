@@ -13,7 +13,7 @@
 
 ## Installing
 
-A new panel is installed from the browser once the installer is published with the next release: see [Install](/install). After that, the panel updates itself over the air from **Settings → Updates**.
+A new panel is installed from the browser: see [Install](/install). After that, the panel updates itself over the air from **Settings → Updates**.
 
 ## Where to buy
 

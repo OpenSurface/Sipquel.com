@@ -2,12 +2,17 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 // The beta link lives in theme/site.ts, shared with the pages.
-import { betaLink, BETA_URL, KOFI_URL } from './theme/site.ts'
+import { betaLink } from './theme/site.ts'
+import { readRelease } from './release.mjs'
 
 const SITE = 'https://sipquel.com'
 // The browser installer exists only once the release step has written its
 // files; the landing and FAQ read this flag (theme/site.ts INSTALLER).
-const HAS_INSTALLER = existsSync(fileURLToPath(new URL('../public/firmware/p4_7inch/web/manifest.json', import.meta.url)))
+const FIRMWARE = new URL('../public/firmware/p4_7inch/', import.meta.url)
+const HAS_INSTALLER = existsSync(fileURLToPath(new URL('web/manifest.json', FIRMWARE)))
+// The published release against the firmware the screens show (release.mjs):
+// the pages drop their "next release" notes once it is out.
+const RELEASE = readRelease(FIRMWARE)
 const TITLE = 'Sipquel: touch-panel firmware for your espresso machine, grinder and scale'
 const DESCRIPTION =
   'Sipquel is firmware for the GUITION 7-inch ESP32-P4 touch panel. It reads a Gaggiuino, a BOOKOO Motto80 and a BOOKOO Themis scale live, writes recipe targets to the machine and grinder, and saves each shot to a journal.'
@@ -27,7 +32,7 @@ export default defineConfig({
 
   // ESP Web Tools renders <esp-web-install-button>, a custom element.
   vue: { template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('esp-') } } },
-  vite: { define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER) } },
+  vite: { define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE) } },
 
   head: [
     // Lets the landing hold back the hero panel's floor shadow until the
@@ -61,9 +66,8 @@ export default defineConfig({
     // Every page preloads its type, so text is set in it from the first paint.
     if (pageData.relativePath !== 'index.md') return fonts as any
     return [
-      // The <picture> shows the still capture with reduced motion: preload only the one it shows.
-      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-live.avif', type: 'image/avif', fetchpriority: 'high', media: '(prefers-reduced-motion: no-preference)' }],
-      ['link', { rel: 'preload', as: 'image', href: '/screens/shot.avif', type: 'image/avif', fetchpriority: 'high', media: '(prefers-reduced-motion: reduce)' }],
+      // The hero opens on the finished Night shot, motion or not: it is the largest paint.
+      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-night.avif', type: 'image/avif', fetchpriority: 'high' }],
       ...assets
         .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
         .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),
@@ -81,7 +85,6 @@ export default defineConfig({
       { text: 'Recipes', link: '/recipes/', activeMatch: '^/recipes/' },
       { text: 'Guide', link: '/guide/what-is-sipquel', activeMatch: '^/guide/(what-is|how-it|hardware|beta|faq)' },
       { text: 'Install', link: '/install' },
-      { text: '<span class="sq-sr">Support Sipquel on </span>Ko-fi<span class="sq-sr"> (opens in a new tab)</span>', link: KOFI_URL, target: '_blank', rel: 'noopener' },
       { text: 'Join the beta<span class="sq-sr"> (opens in a new tab)</span>', link: betaLink(), target: '_blank', rel: 'noopener' },
     ],
 
@@ -108,7 +111,6 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'discord', link: BETA_URL, ariaLabel: 'Sipquel on Discord' },
       { icon: 'github', link: 'https://github.com/OpenSurface', ariaLabel: 'OpenSurface on GitHub' },
     ],
     search: { provider: 'local' },

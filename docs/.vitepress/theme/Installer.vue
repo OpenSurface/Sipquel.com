@@ -12,8 +12,7 @@ import { INSTALLER } from './site'
 // tools/publish_site.py) writes firmware/p4_7inch/web/: manifest.json,
 // parts.json, bootloader.bin, partitions.bin, otadata.bin, littlefs.bin and
 // factory-manifest.json, with the app read from ../sipquel-<version>.bin.
-// Until that folder exists the page says the installer comes with the next
-// release.
+// Until that folder exists the page says the installer is not published yet.
 const MANIFEST = '/firmware/p4_7inch/web/manifest.json'
 
 // The only part layout this page offers: a full new-panel image laid on an
@@ -78,7 +77,7 @@ onMounted(async () => {
       </div>
       <span v-if="state === 'ready'" class="sq-pill is-good">Ready to install</span>
       <span v-else-if="state === 'unsupported'" class="sq-pill is-warn">Browser not supported</span>
-      <span v-else-if="state === 'unavailable'" class="sq-pill is-grey">Coming with the next release</span>
+      
     </div>
 
     <dl class="sq-inst-facts">
@@ -109,7 +108,7 @@ onMounted(async () => {
 
     <template v-else-if="state === 'unavailable'">
       <button type="button" class="sq-btn sq-inst-btn" disabled>Connect and install</button>
-      <p class="sq-inst-msg">The browser install files are published with each firmware release, and the next one brings them here. Until then, ask in the beta on Discord for help with a new panel.</p>
+      <p class="sq-inst-msg">The browser install files are published with a firmware release and appear here. Until then, ask in the beta on Discord for help with a new panel.</p>
     </template>
 
     <template v-else>

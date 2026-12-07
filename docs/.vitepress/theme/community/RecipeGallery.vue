@@ -5,7 +5,6 @@
 import { computed, ref } from 'vue'
 import { data } from './recipes.data.mjs'
 import { CATEGORY_LABELS, summary } from '../../../../community/tools/labels.mjs'
-import DeviceArt from '../DeviceArt.vue'
 import PlanChart from './PlanChart.vue'
 import { credit } from './credit.mjs'
 
@@ -20,7 +19,26 @@ const query = ref('')
 // block, and VitePress's lean-chunk step then cut into the v-else branch and
 // left a syntax error.
 const SUBMIT = '/recipes/submit'
-const SHARE = { k: 'Your recipe', h: 'Share a recipe', p: 'Fill in a form on GitHub. A bot checks it and opens a pull request for review; once it is merged, the recipe appears here.' }
+const SHARE = { k: 'Your recipe', h: 'Share a recipe', p: 'Fill in a form on GitHub. A bot checks it and opens a pull request; once it is merged, the recipe appears here.', go: 'Open the form' }
+
+// The brewer pictures are the panel's own, cut from its Choose a brewer
+// screen (brewers.webp, 1024 x 600): column and row of each brewer there.
+// Espresso uses the cup from the panel's Home screen.
+const BREWER_CELL = { v60: [0, 0], kalita: [1, 0], chemex: [2, 0], origami: [3, 0], april: [4, 0],
+  stagg: [0, 1], melitta: [1, 1], aeropress: [2, 1], french: [3, 1], clever: [4, 1] }
+function glyph(r) {
+  if (r.type === 'espresso') return { '--g-src': 'url(/screens/home.webp)', '--g-x': 112, '--g-y': 198, '--g-w': 170, '--g-h': 178 }
+  const key = Object.keys(BREWER_CELL).find(k => typeof r.brewer === 'string' && r.brewer.startsWith(k))
+  if (!key) return null
+  const [c, row] = BREWER_CELL[key]
+  return { '--g-src': 'url(/screens/brewers.webp)', '--g-x': 115 + Math.round(198.5 * c) - 47, '--g-y': row ? 340 : 136, '--g-w': 94, '--g-h': 100 }
+}
+// Ratio, temperature and time side by side, at the same size. A value
+// that is a sentence rather than a number is set smaller.
+function facts(r) {
+  const s = summary(r)
+  return [['Ratio', s.ratio], ['Temp', s.temp], ['Time', s.time]].map(([k, v]) => ({ k, v, long: v.length > 7 }))
+}
 
 const counts = computed(() => Object.fromEntries(tabs.map(([k]) => [k, data.items.filter(i => i.category === k).length])))
 const shown = computed(() => {
@@ -58,39 +76,34 @@ const shown = computed(() => {
       </label>
     </div>
 
-    <div v-if="shown.length" class="rc-grid" :data-r3="(shown.length + 1) % 3" :data-r2="(shown.length + 1) % 2">
+    <div v-if="shown.length" class="rc-grid">
       <a v-for="item in shown" :key="item.id" class="rc-card" :href="`/recipes/${item.id}`">
         <span class="rc-card-top">
+          <span v-if="glyph(item.recipe)" class="rc-glyph" :data-kind="item.recipe.type" :style="glyph(item.recipe)" aria-hidden="true" />
           <span class="rc-method">{{ summary(item.recipe).method }}</span>
           <span v-if="likesLive && item.issue" class="rc-likes" :aria-label="`${item.likes} likes`">♥ {{ item.likes }}</span>
         </span>
         <strong class="rc-name">{{ item.recipe.name }}</strong>
         <span class="rc-author">{{ credit(item.recipe) }}</span>
-        <span class="rc-ratio"><b>{{ summary(item.recipe).ratio }}</b><span>{{ summary(item.recipe).amounts }}</span></span>
-        <span class="rc-visual" aria-hidden="true">
-          <PlanChart v-if="item.recipe.steps && item.recipe.steps.length" :recipe="item.recipe" mini />
-          <DeviceArt v-else name="basket" class="rc-art" />
+        <span class="rc-amounts">{{ summary(item.recipe).amounts }}</span>
+        <span v-if="item.recipe.steps && item.recipe.steps.length" class="rc-visual" aria-hidden="true">
+          <PlanChart :recipe="item.recipe" mini />
         </span>
         <span class="rc-facts">
-          <span>{{ summary(item.recipe).temp }}</span>
-          <span>{{ summary(item.recipe).time }}</span>
+          <span v-for="f in facts(item.recipe)" :key="f.k" class="rc-fact" :class="{ long: f.long }"><small>{{ f.k }}</small><b>{{ f.v }}</b></span>
         </span>
       </a>
       <a class="rc-card rc-share" :href="SUBMIT">
         <span class="rc-card-top"><span class="rc-method">{{ SHARE.k }}</span></span>
         <strong class="rc-name">{{ SHARE.h }}</strong>
         <span class="rc-author">{{ SHARE.p }}</span>
-        <span class="rc-share-go">{{ SHARE.h }} <span aria-hidden="true">→</span></span>
+        <span class="rc-share-go">{{ SHARE.go }} <span aria-hidden="true">→</span></span>
       </a>
     </div>
     <p v-else class="rc-empty">
       No {{ CATEGORY_LABELS[tab].toLocaleLowerCase() }} recipes{{ query ? ' match that search' : ' yet' }}.
       <a :href="SUBMIT">Share one of yours.</a>
     </p>
-
-    <div class="rc-actions">
-      <a class="sq-btn sq-btn-ghost" href="/recipes/submit#what-happens-next">How sharing works</a>
-    </div>
   </div>
 </template>
 
@@ -105,27 +118,37 @@ const shown = computed(() => {
 .rc-empty { color: var(--sq-ink-3); font-size: 15px; }
 .rc-gallery { container-type: inline-size; }
 .rc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-@container (min-width: 520px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rc-grid[data-r2="1"] .rc-share { grid-column: 1 / -1; } }
-@container (min-width: 800px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rc-grid[data-r2] .rc-share { grid-column: auto; }
-  .rc-grid[data-r3="2"] .rc-share { grid-column: span 2; } .rc-grid[data-r3="1"] .rc-share { grid-column: 1 / -1; } }
+@container (min-width: 520px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 800px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .rc-share { justify-content: flex-start; background: transparent; box-shadow: inset 0 0 0 1.5px var(--sq-surface-3); }
 .rc-share:hover { box-shadow: inset 0 0 0 1.5px var(--sq-accent); }
-.rc-share .rc-author { max-width: 34em; margin-top: 6px; line-height: 1.5; }
+.rc-share .rc-author { margin-top: 6px; line-height: 1.5; }
 .rc-share-go { margin-top: auto; padding-top: 18px; font-size: 15px; font-weight: 600; color: var(--sq-accent-ink); }
-.rc-card { display: flex; flex-direction: column; gap: 2px; padding: 22px 22px 18px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow);
+.rc-card { display: flex; flex-direction: column; gap: 2px; padding: 20px 22px 18px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow);
   color: var(--sq-ink); text-decoration: none !important; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
 .rc-card:hover { transform: translateY(-3px); box-shadow: var(--sq-shadow-lift); }
-.rc-card-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-4); }
+.rc-card-top { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-4); }
+.rc-share .rc-card-top { min-height: 0; }
+.rc-method { flex: 1 1 auto; min-width: 0; }
+/* A 48 px tile; the crop is scaled to 44 px tall and centred. The brewer
+   pictures sit on white, so multiply lets the tile colour show through. */
+.rc-glyph { --s: calc(44 / var(--g-h)); flex: 0 0 48px; height: 48px; border-radius: 12px; background: #f1f1f3; position: relative; overflow: hidden; }
+.rc-glyph::before { content: ''; position: absolute; left: 50%; top: 2px; width: calc(var(--g-w) * var(--s) * 1px); height: 44px; transform: translateX(-50%);
+  background: var(--g-src) no-repeat; background-size: calc(1024px * var(--s)) calc(600px * var(--s));
+  background-position: calc(var(--g-x) * var(--s) * -1px) calc(var(--g-y) * var(--s) * -1px); mix-blend-mode: multiply; }
+.rc-glyph[data-kind="espresso"]::before { top: 0; width: 100%; height: 48px; --s: calc(48 / var(--g-h)); }
 .rc-likes { letter-spacing: 0; color: #e8534f; }
-.rc-name { margin-top: 10px; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
+.rc-name { margin-top: 14px; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
 .rc-author { font-size: 14px; color: var(--sq-ink-3); }
-.rc-ratio { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; }
-.rc-ratio b { font-size: 44px; font-weight: 400; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.rc-ratio span { font-size: 14px; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; }
-.rc-visual { display: block; height: 64px; margin: 16px 0 12px; }
-.rc-art { height: 64px; width: 90px; }
-.rc-facts { display: flex; gap: 14px; padding-top: 12px; border-top: 1px solid var(--sq-line); font-size: 13.5px; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; }
-.rc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.rc-amounts { margin-top: 2px; font-size: 14px; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; }
+.rc-visual { display: block; height: 64px; margin: 16px 0 4px; }
+.rc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sq-line); }
+.rc-visual + .rc-facts { margin-top: 12px; }
+.rc-card > .rc-amounts + .rc-facts { margin-top: 18px; }
+.rc-fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rc-fact small { font-size: 12px; color: var(--sq-ink-4); }
+.rc-fact b { color: var(--sq-ink); font-size: 20px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rc-fact.long b { font-size: 13.5px; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--sq-ink-2, var(--sq-ink)); }
 .rc-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) { .rc-toolbar .sq-seg { width: 100%; } .rc-toolbar .sq-seg button { flex: 1 1 0; padding: 0 10px; } }
 </style>

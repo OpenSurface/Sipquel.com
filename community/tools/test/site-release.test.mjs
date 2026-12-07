@@ -1,0 +1,46 @@
+// The site's release notes: which published firmware drops them, and the
+// version label they name (docs/.vitepress/release.mjs).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { compareVersions, labelOf, readRelease, releaseInfo, SITE_SHOWS } from '../../../docs/.vitepress/release.mjs'
+
+test('versions compare by number, not as text', () => {
+  assert.equal(compareVersions('0.4.5', '0.4.478'), -1)
+  assert.equal(compareVersions('0.4.478', '0.4.478'), 0)
+  assert.equal(compareVersions('0.4.1000', '0.4.478'), 1)
+  assert.equal(compareVersions('0.4', '0.4.478'), null)
+})
+
+test('the label: manifest field first, then the installer, then the 0.0.N rule', () => {
+  assert.equal(labelOf('0.4.478', { ota: { label: '0.0.478' } }), '0.0.478')
+  assert.equal(labelOf('0.4.478', { ota: { displayVersion: '0.0.478' } }), '0.0.478')
+  assert.equal(labelOf('0.4.478', { parts: { version: '0.4.478', displayVersion: '0.0.478' } }), '0.0.478')
+  assert.equal(labelOf('0.4.479', { parts: { version: '0.4.478', displayVersion: '0.0.478' } }), '0.0.479')
+  assert.equal(labelOf('0.4.478', { web: { version: '0.0.478' } }), '0.0.478')
+  assert.equal(labelOf('0.4.478'), '0.0.478')
+  // Published before the relabel: keeps its own number.
+  assert.equal(labelOf('0.4.5'), '0.4.5')
+  assert.equal(labelOf('0.3.19'), '0.3.19')
+})
+
+test('an older release keeps the notes and names its own version', () => {
+  const r = releaseInfo({ ota: { version: '0.4.5' } })
+  assert.deepEqual(r, { version: '0.4.5', label: '0.4.5', shows: '0.0.478', current: false })
+})
+
+test('the release the site shows, or a newer one, drops the notes', () => {
+  assert.equal(releaseInfo({ ota: { version: SITE_SHOWS } }).current, true)
+  assert.equal(releaseInfo({ ota: { version: '0.4.480' } }).current, true)
+  assert.equal(releaseInfo({ ota: { version: '0.4.480' } }).label, '0.0.480')
+})
+
+test('no manifest, or a broken one, keeps the notes', () => {
+  assert.equal(releaseInfo({}).current, false)
+  assert.equal(releaseInfo({ ota: { version: 'next' } }).current, false)
+})
+
+test('the published manifest in this repository is read', () => {
+  const r = readRelease(new URL('../../../docs/public/firmware/p4_7inch/', import.meta.url))
+  assert.ok(r.version, 'the OTA manifest has a version')
+  assert.ok(r.label)
+})

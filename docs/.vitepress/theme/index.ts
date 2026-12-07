@@ -15,6 +15,7 @@ import Installer from './Installer.vue'
 import Panel from './Panel.vue'
 import SupportLine from './SupportLine.vue'
 import SiteFooter from './SiteFooter.vue'
+import Release from './Release.vue'
 
 export default {
   extends: DefaultTheme,
@@ -28,5 +29,6 @@ export default {
     app.component('ScaleList', ScaleList)
     app.component('Installer', Installer)
     app.component('Panel', Panel)
+    app.component('Release', Release)
   },
 } satisfies Theme

@@ -14,7 +14,7 @@ const emit = defineEmits<{ scrub: [v: { t: number; w: number } | null] }>()
 const S = savedShot()
 const box = ref<HTMLElement | null>(null)
 const W = ref(1100)
-const H = computed(() => (W.value < 560 ? 230 : 300))
+const H = computed(() => (W.value < 560 ? 220 : 240))
 const pad = computed(() => (W.value < 560 ? { l: 34, r: 36, t: 34, b: 30 } : { l: 46, r: 46, t: 38, b: 34 }))
 const T = 30, PB = 12, WG = 40
 const x = (t: number) => pad.value.l + (t / T) * (W.value - pad.value.l - pad.value.r)

@@ -125,12 +125,25 @@ const X0 = 512, XS = 426 / 40, Y0 = 404, YS = 196 / 12
 const px = (t: number) => X0 + t * XS
 const py = (v: number) => Y0 - v * YS
 const NS = 'http://www.w3.org/2000/svg'
-const C = {
-  ink: '#171a20', ink2: '#393c41', ink3: '#5c5e62', live: '#2a59cd', track: '#d6d6d6', best: '#a7a6ab',
-  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff', bestLine: '#a4a5ac',
+// The firmware's two themes, as its own frames of this shot show them
+// (Day: mk-live-*-Day, Night: mk-live-*-Night). accent fills the progress
+// bar; live marks what is happening now.
+type Palette = {
+  ink: string; ink2: string; ink3: string; label: string; accent: string; live: string; track: string; best: string
+  pressure: string; pump: string; weight: string; grid: string; line2: string; band: string; bestLine: string
+  card: string; canvas: string; glyphFill: string; glyphInk: string; tone: Record<string, [string, string]>
 }
-const TONE: Record<string, [string, string]> = {
-  live: ['#eef2ff', '#2959cd'], done: ['#d5eade', '#208941'], warn: ['#e6e6d5', '#836100'], quiet: ['#efeff1', '#5c5e62'],
+const DAY: Palette = {
+  ink: '#171a20', ink2: '#393c41', ink3: '#5c5e62', label: '#52555a', accent: '#2a59cd', live: '#2a59cd', track: '#d6d6d6', best: '#a7a6ab',
+  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff', bestLine: '#a4a5ac',
+  card: '#ffffff', canvas: '#f6f6f6', glyphFill: '#dedac5', glyphInk: '#836100',
+  tone: { live: ['#eef2ff', '#2959cd'], done: ['#d5eade', '#208941'], warn: ['#e6e6d5', '#836100'], quiet: ['#efeff1', '#5c5e62'] },
+}
+const NIGHT: Palette = {
+  ink: '#f6f6ff', ink2: '#c5c6cd', ink3: '#acaeb4', label: '#acaeb4', accent: '#4169de', live: '#7ba1ff', track: '#292c31', best: '#6a6d73',
+  pressure: '#4a9dee', pump: '#f6b241', weight: '#e67994', grid: '#202429', line2: '#393c41', band: '#182031', bestLine: '#6a6d73',
+  card: '#181c20', canvas: '#101418', glyphFill: '#181c18', glyphInk: '#f6d273',
+  tone: { live: ['#182031', '#7ba1ff'], done: ['#203431', '#7bd29c'], warn: ['#393429', '#f6d273'], quiet: ['#292c31', '#acaeb4'] },
 }
 
 function el<K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attrs: Record<string, string | number> = {}) {
@@ -153,7 +166,8 @@ export type ShotView = { render(t: number): void; density(k: number): void; redr
 type Txt = { x: number; y: number; size: number; weight?: number; fill: string; anchor?: 'end' | 'middle'; ls?: number; halo?: string; text: string }
 const FONT = "'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"
 
-export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotView {
+export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 'day' | 'night' = 'day'): ShotView {
+  const C = theme === 'night' ? NIGHT : DAY
   svg.textContent = ''
   const ctx = canvas.getContext('2d')!
   let k = 1
@@ -183,13 +197,13 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
   for (const v of [0, 3, 6, 9, 12]) el(grid, 'rect', { x: X0, y: Math.round(py(v)), width: 427, height: 1 })
   for (const s of [10, 20, 30, 40]) el(grid, 'rect', { x: Math.round(px(s)), y: 208, width: 1, height: 197 })
   el(g, 'rect', { x: X0, y: 208, width: 1, height: 197, fill: C.line2 })
-  tx({ x: X0 + 4, y: 202, size: 15, fill: '#52555a', text: 'Phase 1' })
+  tx({ x: X0 + 4, y: 202, size: 15, fill: C.label, text: 'Phase 1' })
   const stopY = Math.round(Y0 - (SHOT.target / 60) * 196)
   el(g, 'path', { d: `M${X0} ${stopY + 0.5}H${px(40) + 1}`, stroke: C.line2, 'stroke-width': 1, 'stroke-dasharray': '4 4', fill: 'none' })
-  tx({ x: X0 + 6, y: stopY + 17, size: 15, fill: '#52555a', halo: '#ffffff', text: `Stop ${f1(SHOT.target)} g` })
-  tx({ x: px(SHOT.plan), y: 225, size: 15, fill: '#52555a', anchor: 'middle', text: 'Aim' })
+  tx({ x: X0 + 6, y: stopY + 17, size: 15, fill: C.label, halo: C.card, text: `Stop ${f1(SHOT.target)} g` })
+  tx({ x: px(SHOT.plan), y: 225, size: 15, anchor: 'middle', text: 'Aim', fill: C.label })
   const p2 = el(g, 'rect', { x: Math.round(px(7)), y: 208, width: 1, height: 197, fill: C.line2 })
-  const p2Label = tx({ x: Math.round(px(7)) + 4, y: 202, size: 15, fill: '#52555a' })
+  const p2Label = tx({ x: Math.round(px(7)) + 4, y: 202, size: 15, fill: C.label })
 
   const line = (stroke: string, w = 2, extra: Record<string, string | number> = {}) =>
     el(g, 'path', { fill: 'none', stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra })
@@ -204,15 +218,15 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
   const dot = el(g, 'circle', { r: 5.5, fill: C.weight })
 
   // Left card: the state line, then the hero weight.
-  el(g, 'circle', { cx: 52, cy: 112, r: 4, fill: '#2d57d4' })
+  el(g, 'circle', { cx: 52, cy: 112, r: 4, fill: C.live })
   tx({ x: 66, y: 118, size: 18, weight: 600, fill: C.ink, text: 'Extracting' })
   const phase = tx({ x: 404, y: 117, size: 15, fill: C.ink2, anchor: 'end' })
   const hero = tx({ x: 47, y: 230, size: 121, weight: 300, fill: C.ink, ls: -3 })
   const heroUnit = tx({ x: 0, y: 228, size: 22, weight: 500, fill: C.ink2, text: 'g' })
   const sub = tx({ x: 48, y: 264, size: 18, weight: 500, fill: C.ink2 })
   el(g, 'rect', { x: 48, y: 282, width: 356, height: 11, rx: 5.5, fill: C.track })
-  const fill = el(g, 'rect', { x: 48, y: 282, height: 11, rx: 5.5, fill: C.live })
-  const pace = el(g, 'circle', { cy: 287.5, r: 4.5, fill: C.track, stroke: '#393c41', 'stroke-width': 2 })
+  const fill = el(g, 'rect', { x: 48, y: 282, height: 11, rx: 5.5, fill: C.accent })
+  const pace = el(g, 'circle', { cy: 287.5, r: 4.5, fill: C.track, stroke: C.ink2, 'stroke-width': 2 })
   el(g, 'rect', { x: 48 + 356 * 0.9 - 1, y: 276, width: 2, height: 23, fill: C.ink })
   const ratio = tx({ x: 48, y: 319, size: 15, fill: C.ink3 })
   const boil = tx({ x: 404, y: 319, size: 15, fill: C.ink3, anchor: 'end' })
@@ -233,10 +247,10 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
   const pill = el(g, 'rect', { y: 90, height: 28, rx: 14 })
   const pillText = tx({ x: 0, y: 109, size: 15, weight: 500, fill: C.live, anchor: 'middle' })
   const glyph = el(g, 'g', {})
-  el(glyph, 'rect', { x: 466, y: 482, width: 28, height: 28, fill: '#f6f6f6' })
-  el(glyph, 'path', { d: 'M480 485.5 L491.5 506 H468.5 Z', fill: '#dedac5', stroke: '#836100', 'stroke-width': 1.8, 'stroke-linejoin': 'round' })
-  el(glyph, 'path', { d: 'M480 492.5 V499', stroke: '#836100', 'stroke-width': 2, 'stroke-linecap': 'round' })
-  el(glyph, 'circle', { cx: 480, cy: 502.6, r: 1.2, fill: '#836100' })
+  el(glyph, 'rect', { x: 466, y: 482, width: 28, height: 28, fill: C.canvas })
+  el(glyph, 'path', { d: 'M480 485.5 L491.5 506 H468.5 Z', fill: C.glyphFill, stroke: C.glyphInk, 'stroke-width': 1.8, 'stroke-linejoin': 'round' })
+  el(glyph, 'path', { d: 'M480 492.5 V499', stroke: C.glyphInk, 'stroke-width': 2, 'stroke-linecap': 'round' })
+  el(glyph, 'circle', { cx: 480, cy: 502.6, r: 1.2, fill: C.glyphInk })
   const foot1 = tx({ x: 500, y: 491, size: 18, weight: 500, fill: C.ink })
   const foot2 = tx({ x: 500, y: 513, size: 18, weight: 500, fill: C.ink })
 
@@ -293,7 +307,7 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
       const wpx = measure(pillText) + 20
       pill.setAttribute('x', String(PILL_R - wpx)); pill.setAttribute('width', String(wpx))
       pillText.x = PILL_R - wpx / 2
-      const tone = TONE[s.tone]
+      const tone = C.tone[s.tone]
       pill.setAttribute('fill', tone[0]); pillText.fill = tone[1]
       glyph.style.display = s.warn ? '' : 'none'
       const aim = `Aim ${f1(SHOT.plan)} ± ${f1(SHOT.tol)} s`

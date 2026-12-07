@@ -191,7 +191,7 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
    border, a diagonal reflection, a tight contact shadow and a long soft one.
    With a crop, phones see a readable window and can open the whole screen. */
 .sq-shot { position: relative; margin: 32px 0 12px; }
-.sq-glass { position: relative; padding: clamp(4px, 1%, 11px); border-radius: clamp(10px, 1.7vw, 20px); background: #0d0e11;
+.sq-glass { position: relative; padding: clamp(4px, .75%, 8px); border-radius: clamp(10px, 1.5vw, 16px); background: linear-gradient(155deg, #34363c 0%, #16171b 22%, #0b0c0e 60%, #141518 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 2px 3px rgba(16, 24, 40, .10), 0 40px 90px -36px rgba(16, 24, 40, .30); }
 .sq-glass::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -12px; height: 24px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(16, 24, 40, .3), rgba(16, 24, 40, 0)); filter: blur(6px); }
 .sq-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 40%); opacity: .5; }
@@ -297,13 +297,17 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 /* Device cards (guide/devices): the device's own card on the panel, a status and what Sipquel does. */
 .sq-devcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 36px 0 28px; }
 .sq-devcards article { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
-.sq-devcards .sq-art { width: 100%; height: 132px; margin-bottom: 16px; border-radius: 14px; background: radial-gradient(80% 90% at 50% 100%, #f1f2f5, #fafafb); }
+.sq-devcards-top { position: relative; width: 100%; margin-bottom: 16px; }
+.sq-devcards .sq-art { display: grid; place-items: center; width: 100%; height: 148px; border-radius: 14px; background: radial-gradient(80% 90% at 50% 100%, #eceef2, #f7f7f9); color: var(--sq-ink-2); }
+.sq-devcards .sq-art svg { width: auto; height: 120px; }
+.sq-devcards-top .sq-pill { position: absolute; top: 12px; right: 12px; }
 .vp-doc .sq-devcards h2 { margin: 12px 0 0; padding: 0; border: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.015em; }
 .vp-doc .sq-devcards .sq-devcards-k { margin: 2px 0 0; font-size: 14px; color: var(--sq-ink-4); }
 .vp-doc .sq-devcards ul { margin: 12px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.5; }
 .vp-doc .sq-devcards li + li { margin-top: 4px; }
 .vp-doc .sq-devcards .sq-devcards-n { margin: auto 0 0; padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--sq-ink-4); }
 .sq-devcards > article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.sq-devcards > article:last-child:nth-child(odd) .sq-art { height: 148px; }
 @media (max-width: 640px) { .sq-devcards { grid-template-columns: minmax(0, 1fr); } }
 /* The capability matrix (guide/devices): stays a grid on phones, scrolls sideways if it must. */
 .vp-doc table.sq-matrix { display: block; overflow-x: auto; font-size: 14.5px; }
@@ -319,6 +323,17 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 .sq-matrix .n { color: var(--sq-ink-4); }
 
 /* Install: the two warnings side by side, and the steps as a timeline. */
+/* Install: the way in that works today, then the two notes, stacked. */
+.sq-inst-alt { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 8px; }
+.vp-doc .sq-inst-alt .sq-btn { margin: 0; }
+.sq-notes { display: grid; gap: 10px; margin: 28px 0 8px; }
+.vp-doc .sq-notes p { margin: 0; padding: 14px 18px; border-radius: 14px; font-size: 15px; line-height: 1.55; color: var(--sq-ink-2); }
+.vp-doc .sq-notes b { color: var(--sq-ink); }
+.vp-doc .sq-notes .is-info { background: var(--sq-accent-soft); }
+.vp-doc .sq-notes .is-info b { color: var(--sq-accent-ink); }
+.vp-doc .sq-notes .is-bad { background: var(--sq-bad-soft); }
+.vp-doc .sq-notes .is-bad b { color: var(--sq-bad); }
+.sq-relnote { margin: 16px 0 8px !important; padding: 12px 16px; border-radius: 12px; background: var(--sq-surface-2); font-size: 14.5px; line-height: 1.5; color: var(--sq-ink-3); }
 .sq-warn2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 8px; }
 .sq-warn2 > div { padding: 18px 20px; border-radius: 16px; font-size: 15px; line-height: 1.55; }
 .sq-warn2 .is-info { background: var(--sq-accent-soft); }
@@ -345,3 +360,13 @@ html.sq-nav-dark .VPNavBarSearchButton .keys, html.sq-nav-dark2 .VPNavBarSearchB
 }
 .sq-devcards .sq-crop { margin-bottom: 16px; }
 b, strong { font-weight: 600; }
+
+/* What Sipquel is: does / does not, side by side. */
+.sq-dd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; margin-top: 12px; }
+@media (min-width: 860px) { .sq-dd { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sq-dd section { min-width: 0; }
+.sq-dd h2 { margin-top: 32px !important; padding-top: 0 !important; border-top: 0 !important; }
+.sq-dd ul { list-style: none; padding: 0 !important; margin: 16px 0 0 !important; border-top: 1px solid var(--sq-line); }
+.sq-dd li { margin: 0 !important; padding: 14px 0; border-bottom: 1px solid var(--sq-line); line-height: 1.55; }
+.sq-dd li strong { display: block; margin-bottom: 2px; }
+.sq-dd section + section li strong::before { content: '\2715'; margin-right: 8px; font-size: .8em; color: var(--sq-ink-4); }

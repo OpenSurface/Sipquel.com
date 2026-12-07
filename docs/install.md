@@ -16,19 +16,18 @@ import { INSTALLER } from './.vitepress/theme/site'
 </script>
 
 <p class="lead" v-if="INSTALLER">Put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
-<p class="lead" v-else>From the next release, you put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Until then, new panels are set up through the beta.</p>
+<p class="lead" v-else>The browser installer is not published yet. Until it is, new panels are set up through the beta on Discord. After that, every panel updates itself over the air.</p>
 
-<Installer />
+<div v-if="!INSTALLER" class="sq-inst-alt">
+  <BetaButton primary label="Join the beta for a new panel" />
+  <a class="sq-btn sq-btn-ghost" href="/guide/hardware#where-to-buy">What to buy</a>
+</div>
 
-<div class="sq-warn2">
-  <div class="is-info">
-    <b>Already brewing with Sipquel?</b>
-    <p>Update from <strong>Settings → Updates</strong> on the panel instead. An update replaces only the app, keeps your journal, coffees, recipes and settings, and keeps the previous version for rollback.</p>
-  </div>
-  <div class="is-bad">
-    <b>Installing erases the panel</b>
-    <p>The installer erases the whole chip, then writes a complete new image. Wi-Fi, settings, the journal, coffees and recipes on that panel are gone afterwards. Coffee data kept on a microSD card stays on the card; choose the card again in <strong>Settings → Storage</strong>.</p>
-  </div>
+<Installer v-if="INSTALLER" />
+
+<div class="sq-notes">
+  <p class="is-info"><b>Already brewing with Sipquel?</b> Update from <strong>Settings → Updates</strong> on the panel instead. An update replaces only the app, keeps your journal, coffees, recipes and settings, and keeps the previous version for rollback.</p>
+  <p class="is-bad"><b>Installing erases the panel.</b> The installer erases the whole chip, then writes a complete new image: Wi-Fi, settings, the journal, coffees and recipes on that panel are gone. Coffee data on a microSD card stays on the card; choose it again in <strong>Settings → Storage</strong>.</p>
 </div>
 
 ## What you need
@@ -41,6 +40,8 @@ import { INSTALLER } from './.vitepress/theme/site'
 The panel has more than one USB-C port. If the browser lists no device, try the other port.
 
 ## Step by step
+
+<Installer v-if="!INSTALLER" />
 
 <ol class="sq-timeline">
   <li><b>Connect</b> the panel to the computer with the data cable. The screen may stay dark; that is fine.</li>
