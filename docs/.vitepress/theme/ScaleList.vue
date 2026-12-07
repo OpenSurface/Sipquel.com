@@ -35,16 +35,14 @@ const filtered = computed(() => {
       </label>
       <p class="sq-scale-count" role="status" aria-live="polite">{{ filtered.length }} of {{ scales.length }} families</p>
     </div>
-    <div v-if="filtered.length" class="sq-scale-grid">
-      <article v-for="scale in filtered" :key="scale.brand" class="sq-scale-card">
-        <span class="sq-scale-status" :class="{ 'is-tested': scale.tested }">{{ scale.tested ? 'Hardware tested' : 'Experimental' }}</span>
-        <h4 class="sq-scale-brand">{{ scale.brand }}</h4>
-        <ul class="sq-scale-models" aria-label="Scale models">
-          <li v-for="model in scale.models" :key="model">{{ model }}</li>
-        </ul>
-        <p v-if="scale.aliases" class="sq-scale-alias">Bluetooth: {{ scale.aliases }}</p>
-      </article>
-    </div>
+    <ul v-if="filtered.length" class="sq-scale-rows">
+      <li v-for="scale in filtered" :key="scale.brand">
+        <b class="sq-scale-brand">{{ scale.brand }}</b>
+        <span class="sq-scale-models">{{ scale.models.join(', ') }}</span>
+        <span class="sq-scale-alias">{{ scale.aliases ? 'Bluetooth: ' + scale.aliases : '' }}</span>
+        <span class="sq-scale-status" :class="{ 'is-tested': scale.tested }">{{ scale.tested ? 'Hardware tested' : 'Software checked' }}</span>
+      </li>
+    </ul>
     <div v-else class="sq-scale-empty">
       <p>No scales match your search. Try a brand or model name.</p>
       <button type="button" @click="query = ''">Show all scales</button>
@@ -61,17 +59,19 @@ const filtered = computed(() => {
 .sq-scale-search input:focus { outline: none; border-color: var(--sq-accent); box-shadow: 0 0 0 3px var(--sq-accent-soft); }
 .sq-scale-empty button:focus-visible { outline: 2px solid var(--sq-ink); outline-offset: 3px; }
 .sq-scale-catalogue .sq-scale-count { margin: 0 0 12px; color: var(--sq-ink-3); font-size: 14px; }
-.sq-scale-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.sq-scale-card { min-width: 0; padding: 18px; border: 1px solid var(--sq-line); border-radius: 14px; background: var(--sq-surface); }
-.sq-scale-status { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--sq-warn-soft); color: var(--sq-warn); font-size: 12.5px; font-weight: 600; line-height: 1; }
+.sq-scale-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sq-line); }
+.sq-scale-rows li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.2fr) auto; gap: 6px 18px; align-items: center; margin: 0; padding: 14px 4px; border-bottom: 1px solid var(--sq-line); }
+.sq-scale-catalogue .sq-scale-brand { font-size: 15.5px; font-weight: 600; color: var(--sq-ink); }
+.sq-scale-catalogue .sq-scale-models { font-size: 15px; color: var(--sq-ink-2); }
+.sq-scale-catalogue .sq-scale-alias { font-size: 13px; color: var(--sq-ink-4); overflow-wrap: anywhere; }
+.sq-scale-status { justify-self: end; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--sq-surface-2); color: var(--sq-ink-3); font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; }
 .sq-scale-status.is-tested { color: var(--sq-good); background: var(--sq-good-soft); }
-.sq-scale-catalogue .sq-scale-brand { margin: 12px 0 10px; padding: 0; border: 0; color: var(--sq-ink); font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.sq-scale-catalogue .sq-scale-models { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.sq-scale-catalogue .sq-scale-models li { margin: 0; padding: 3px 9px; border-radius: 8px; background: var(--sq-surface-2); color: var(--sq-ink-2); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-.sq-scale-catalogue .sq-scale-alias { margin: 12px 0 0; color: var(--sq-ink-3); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }
 .sq-scale-empty { padding: 24px; border-radius: 14px; background: var(--sq-surface-2); }
 .sq-scale-catalogue .sq-scale-empty p { margin: 0 0 14px; color: var(--sq-ink-2); }
 .sq-scale-empty button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--sq-surface-3); border-radius: 10px; background: var(--sq-surface); color: var(--sq-ink); font: inherit; font-weight: 600; cursor: pointer; }
-@container (max-width: 720px) { .sq-scale-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (max-width: 420px) { .sq-scale-grid { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 640px) {
+  .sq-scale-rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .sq-scale-models, .sq-scale-alias { grid-column: 1 / -1; }
+  .sq-scale-status { grid-row: 1; grid-column: 2; }
+}
 </style>

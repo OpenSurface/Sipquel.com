@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import { data } from './recipes.data.mjs'
 import { CATEGORY_LABELS, STEP_LABELS, clock, issueUrl, reportUrl, submitUrl, summary } from '../../../../community/tools/labels.mjs'
+import PlanChart from './PlanChart.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
 const item = computed(() => data.items.find(i => i.id === props.id))
@@ -22,6 +23,8 @@ const steps = computed(() => {
     return { at, dur: step.dur || 0, label: STEP_LABELS[kind] || kind, grams, text: step.text }
   })
 })
+// Likes show only when the counts are current.
+const likesLive = computed(() => !data.ratingsUnavailable && !data.ratingsStale && !!(item.value && item.value.issue))
 const sharedBy = computed(() => (r.value && r.value.submittedById === 0 ? null : r.value && r.value.submittedBy))
 const editUrl = computed(() => {
   if (!r.value) return ''
@@ -52,7 +55,7 @@ const grindText = computed(() => {
       <template v-else>shared by the Sipquel project</template>
     </p>
 
-    <dl class="rc-targets">
+    <dl class="rc-targets" :class="{ 'is-espresso': r.type === 'espresso' }">
       <div><dt>{{ r.type === 'espresso' ? 'Machine' : 'Brewer' }}</dt><dd>{{ s.method }}</dd></div>
       <div><dt>{{ r.type === 'espresso' ? 'Dose → yield' : 'Dose → water' }}</dt><dd>{{ s.amounts }}</dd></div>
       <div><dt>Ratio</dt><dd>{{ s.ratio }}</dd></div>
@@ -63,27 +66,32 @@ const grindText = computed(() => {
 
     <p v-if="r.description" class="rc-description">{{ r.description }}</p>
 
+    <figure v-if="steps.length" class="rc-plan-card">
+      <figcaption><b>The plan</b><span>Water against time, as the panel draws it</span></figcaption>
+      <PlanChart :recipe="r" />
+    </figure>
+
     <ol v-if="steps.length" class="rc-steps">
       <li v-for="(step, n) in steps" :key="n">
         <span class="rc-time">{{ clock(step.at) }}</span>
         <span class="rc-step-main">
-          <strong>{{ step.label }}</strong><template v-if="step.grams !== undefined"> to {{ step.grams }} g</template><template v-if="step.dur"> · {{ step.dur }} s</template>
+          <strong>{{ step.label }}</strong>
+          <span class="rc-step-what"><template v-if="step.grams !== undefined">to {{ step.grams }} g<template v-if="step.dur"> in {{ step.dur }} s</template></template><template v-else-if="step.dur">for {{ step.dur }} s</template></span>
           <span v-if="step.text" class="rc-step-text">{{ step.text }}</span>
         </span>
       </li>
     </ol>
 
     <div class="rc-actions">
-      <a v-if="item.issue" class="rc-button is-primary" :href="issueUrl(item.issue)" rel="noopener">Like on GitHub · {{ item.likes }}</a>
-      <span v-else class="rc-button is-disabled">Likes open soon</span>
+      <a v-if="likesLive" class="rc-button is-primary" :href="issueUrl(item.issue)" rel="noopener">Like on GitHub · {{ item.likes }}</a>
       <a class="rc-button" :href="`/community/v1/r/${r.id}.json`" download>Download JSON</a>
       <a class="rc-button" :href="editUrl" rel="noopener">Suggest an edit</a>
       <a class="rc-button" :href="reportUrl(r)" rel="noopener">Report a problem</a>
     </div>
 
     <aside class="rc-panel">
-      <strong>Get it on your panel</strong>
-      <span>Recipes > Community > {{ CATEGORY_LABELS[r.type] }}. It is saved as a new recipe and changes nothing else.</span>
+      <strong>On your panel, from the next firmware release</strong>
+      <span>Recipes → Community → {{ CATEGORY_LABELS[r.type] }}. It is saved as a new recipe and changes nothing else.</span>
     </aside>
 
     <p class="rc-meta">
@@ -96,23 +104,32 @@ const grindText = computed(() => {
 </template>
 
 <style scoped>
-.rc-kicker { font-size: 13px; color: var(--vp-c-text-2); margin: 0; }
-.rc-title { margin-top: 8px !important; }
-.rc-sub { color: var(--vp-c-text-2); }
-.rc-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 20px 0; }
-.rc-targets div { padding: 12px; border: 1px solid var(--vp-c-divider); border-radius: 10px; background: var(--vp-c-bg-soft); }
-.rc-targets dt { font-size: 12px; color: var(--vp-c-text-2); }
-.rc-targets dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.rc-steps { list-style: none; padding: 0 !important; margin: 20px 0; border-top: 1px solid var(--vp-c-divider); }
-.rc-steps li { display: flex; gap: 16px; padding: 10px 0; margin: 0 !important; border-bottom: 1px solid var(--vp-c-divider); }
-.rc-time { min-width: 3.5em; color: var(--vp-c-text-2); font-variant-numeric: tabular-nums; }
+.rc-kicker { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-4); margin: 0; }
+.rc-kicker a { color: var(--sq-accent-ink); }
+.rc-title { margin-top: 12px !important; }
+.rc-sub { color: var(--sq-ink-3); margin-top: 4px; }
+.rc-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; margin: 28px 0; border-top: 1px solid var(--sq-line); }
+.rc-targets div { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--sq-line); }
+.rc-targets dt { font-size: 13px; color: var(--sq-ink-4); }
+.rc-targets dd { margin: 4px 0 0; font-size: 22px; font-weight: 300; letter-spacing: -.02em; color: var(--sq-ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.rc-description { font-size: 18px; color: var(--sq-ink-2); }
+.rc-plan-card { margin: 28px 0; padding: 22px 24px 18px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
+.rc-plan-card figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.rc-plan-card figcaption b { font-size: 17px; font-weight: 600; color: var(--sq-ink); }
+.rc-plan-card figcaption span { font-size: 13.5px; color: var(--sq-ink-4); }
+.rc-steps { list-style: none; padding: 0 !important; margin: 24px 0; border-top: 1px solid var(--sq-line); }
+.rc-steps li { display: flex; gap: 20px; padding: 14px 0; margin: 0 !important; border-bottom: 1px solid var(--sq-line); }
+.rc-time { min-width: 3.2em; font-size: 20px; font-weight: 300; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; line-height: 1.3; }
 .rc-step-main { display: flex; flex-direction: column; }
-.rc-step-text { color: var(--vp-c-text-2); font-size: 14px; }
-.rc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
-.rc-button { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border: 1px solid var(--vp-c-divider); border-radius: 999px;
-  font-size: 14px; font-weight: 500; color: var(--vp-c-text-1); text-decoration: none !important; }
-.rc-button.is-primary { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); color: var(--vp-button-brand-text, #fff); }
-.rc-button.is-disabled { color: var(--vp-c-text-3); }
-.rc-panel { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-left: 3px solid var(--vp-c-brand-1); background: var(--vp-c-bg-soft); border-radius: 0 10px 10px 0; font-size: 14px; }
-.rc-meta { font-size: 13px; color: var(--vp-c-text-2); }
+.rc-step-main strong { font-size: 16.5px; }
+.rc-step-what { font-size: 15px; color: var(--sq-ink-2); font-variant-numeric: tabular-nums; }
+.rc-step-text { color: var(--sq-ink-3); font-size: 14.5px; }
+.rc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.rc-button { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface);
+  font-size: 14.5px; font-weight: 600; color: var(--sq-ink) !important; text-decoration: none !important; }
+.rc-button:hover { border-color: var(--sq-ink-4); }
+.rc-button.is-primary { background: var(--sq-accent); border-color: var(--sq-accent); color: #fff !important; }
+.rc-panel { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 16px; background: var(--sq-accent-soft); font-size: 15px; }
+.rc-panel strong { color: var(--sq-accent-ink); }
+.rc-meta { font-size: 13.5px; color: var(--sq-ink-3); }
 </style>

@@ -1,6 +1,6 @@
 # sipquel.com
 
-The public website for **Sipquel**, a touchscreen that runs your coffee bar: scale, grinder and espresso machine, live brews and an automatic journal.
+The public website for **Sipquel**, firmware for the GUITION 7-inch ESP32-P4 panel that reads a scale, grinder and espresso machine live, writes recipe targets to them and keeps a journal.
 
 The site is built with [VitePress](https://vitepress.dev) and deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`. It is served at **https://sipquel.com** (see `docs/public/CNAME`).
 

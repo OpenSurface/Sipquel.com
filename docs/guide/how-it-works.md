@@ -1,34 +1,53 @@
 # How it works
 
-<p class="lead">Sipquel runs on an ESP32-P4 touchscreen and talks to your gear over Bluetooth and Wi-Fi. A morning espresso goes like this.</p>
+<p class="lead">Sipquel runs on an ESP32-P4 touch panel and talks to your gear over Bluetooth and Wi-Fi. A morning espresso goes like this.</p>
 
-## 1. Set the bench
+## 1. Home
 
-Home shows the coffee on the bench and its recipe. Tap **Set the bench** and Sipquel sends the recipe to your machine (profile, brew temperature, stop weight) and grinder (preset, burr and feeder speed), then checks that each one took it. The burr collar stays yours to turn: the target is shown and you confirm it.
+Home shows the coffee in the hopper and its rest window, the recipe's dose, yield, ratio and time, and each device with its state. One blue button leads to the next step: **Start brew** opens Brew.
 
-<Panel src="/screens/home.webp" alt="Home with the house espresso recipe: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the scale, grinder and machine connected, and Start brew." caption="Home with a scale, a grinder and a machine on the bench. Captures on this site are from the next release." />
+<Panel src="/screens/home.webp" crop="412,14,588,340" alt="Home with the house espresso recipe: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the scale, grinder and machine connected, and Start brew." caption="Home with a scale, a grinder and a machine on the bench." />
 
-## 2. Dose and grind
+## 2. Set the bench
 
-Put the beans on your scale. Sipquel reads the weight live and locks the dose when it settles, or you type it. The grinder is timed and the setting actually used is recorded.
+Tap **Set the bench** and Sipquel writes the recipe to your gear, then reads back what each device reports:
 
-<Panel src="/screens/dose.webp" alt="Dose held: 18.0 g locked in on the scale, with the stop weight, ratio and time targets and the grams left in the bag." caption="The dose locks in when the scale is still." />
+- **Gaggiuino:** the brew temperature, dose and stop weight go into the machine's active profile. The profile keeps its name and phases. Set the bench is refused while the machine is brewing or steaming.
+- **BOOKOO Motto80:** the preset first, then the burr and feeder speeds. The collar target is shown for you to turn by hand; the motor is never started.
 
-## 3. Brew
+Set the bench is not available for GaggiMate yet.
 
-- **Espresso:** cup weight in large numerals, with pressure, pump flow, boiler and weight flow drawn live against the recipe's targets.
-- **Pour-over and immersion:** each step shows its target water and time, with the weight live from your scale.
+## 3. Dose and grind
 
-<Panel src="/screens/shot.webp" alt="A live shot at 10.7 g of 36.0 g after 14.5 s: 9.0 bar, 2.1 ml/s, first drip at 7.3 s and on pace, with the extraction chart." caption="A shot in progress." />
+Put the beans on your scale. Sipquel reads the weight live and locks the dose when it is still, or you type it. Each grind is recorded from the Motto80: collar setting, burr and feeder speed, preset and grind time. When the boiler is at its target, the panel shows **Ready to pull**.
 
-<Panel src="/screens/pour.webp" alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan." caption="A pour-over, step by step against the plan." />
+<Panel src="/screens/dose.webp" crop="14,62,424,468" alt="Dose held: 18.0 g locked in on the scale, with the stop weight, ratio and time targets and the grams left in the bag." caption="The dose locks in when the scale is still." />
 
-## 4. Remember
+<Panel src="/screens/ready.webp" crop="14,62,424,468" alt="Ready to pull: the boiler at its 93.0 °C target, the held dose of 18.0 g and a grind time of 9.8 s, and the line Start with the machine’s switch." caption="Ready to pull. You start the shot with the machine's switch." />
 
-When the brew ends it goes into your journal with every number and its curve. Rate it with a tap, add a note, and next time pull it again with the same settings.
+## 4. Brew
 
-<Panel src="/screens/shot-done.webp" alt="Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, on time, saved and rated four stars." caption="Saved before you sip." />
+- **Espresso:** cup weight in 120-pixel numerals, with pressure, pump flow, cup weight, weight flow and boiler drawn four times a second against the machine's targets and the best-rated shot of this coffee. First drip, the live ratio, a pace pill and an estimated finish time are on the same screen.
+- **Pour-over and immersion:** each step shows its target water and time, with the weight live from your scale. A step can be a pour, bloom, swirl, stir, steep, press or flip, among others.
+
+<Panel src="/screens/shot.webp" crop="14,62,424,468" alt="A live shot at 10.7 g of 36.0 g after 14.5 s: 9.0 bar, 2.1 ml/s, first drip at 7.3 s and on pace, with the extraction chart." caption="A shot in progress, 14.5 s in." />
+
+<Panel src="/screens/pour.webp" crop="14,62,424,468" alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan." caption="A pour-over, step by step against the plan." />
+
+## 5. Saved
+
+When the shot ends it is saved with dose, yield, ratio, time, first drip, peak pressure, the grind settings used and the full curve. Shots under 5 s are not kept. Rate it with a tap, add a note, and next time pull it again with the same settings, or keep it as a recipe.
+
+<Panel src="/screens/shot-done.webp" crop="14,62,424,468" alt="Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, on time, saved and rated four stars." caption="Saved when the shot ends, rated four stars." />
+
+## 6. Journal
+
+Every brew is in the journal with its curve and rating. Compare two shots side by side, see Insights across the whole journal, or open one and pull it again.
+
+<Panel src="/screens/compare.webp" crop="652,72,360,404" alt="Two shots compared: 29.5 s against 29.8 s, first drip 7.3 s against 7.5 s, both 18.0 g in and 36.2 g out, rated 4 and 5." caption="Today's shot against this coffee's best." />
 
 ## On your phone
 
-On the same Wi-Fi, open `sipquel.local` in your phone's browser for the same bench and journal, to add and edit coffees, and to choose a recipe on a bigger screen.
+On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your coffees and recipes, Bluetooth pairing and updates, on a second screen.
+
+Captures on this site are from the next firmware release, rendered by the firmware's own code with sample data.

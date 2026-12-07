@@ -1,8 +1,8 @@
 # Community recipes
 
 Recipes shared by Sipquel owners, one JSON file each, published at
-[sipquel.com/recipes](https://sipquel.com/recipes/) and downloadable on the
-panel under **Recipes > Community**.
+[sipquel.com/recipes](https://sipquel.com/recipes/) and, from the next
+firmware release, downloadable on the panel under **Recipes > Community**.
 
 | Path | What |
 |---|---|

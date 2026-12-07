@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { BETA_URL, GITHUB_URL, KOFI_URL } from './site'
+// One footer for every page (the landing, the guide, recipes, install and
+// 404), placed by the theme's layout-bottom slot.
+const year = new Date().getFullYear()
+</script>
+
+<template>
+  <footer class="sq-foot">
+    <div class="sq-foot-in">
+      <a class="sq-foot-brand" href="/" aria-label="Sipquel home">
+        <img src="/brand/sipquel-mark.svg" width="34" height="34" alt="">
+        <b>sipquel</b>
+      </a>
+      <nav class="sq-foot-cols" aria-label="Footer">
+        <div>
+          <h4>Product</h4>
+          <a href="/#features">Features</a>
+          <a href="/guide/how-it-works">How it works</a>
+          <a href="/guide/devices">Devices</a>
+          <a href="/guide/hardware">Hardware</a>
+        </div>
+        <div>
+          <h4>Get started</h4>
+          <a href="/install">Install</a>
+          <a href="/guide/beta">Join the beta</a>
+          <a href="/recipes/">Community recipes</a>
+          <a href="/guide/faq">FAQ</a>
+        </div>
+        <div>
+          <h4>Community</h4>
+          <a :href="BETA_URL" target="_blank" rel="noopener">Discord<span class="sq-sr"> (opens in a new tab)</span></a>
+          <a :href="GITHUB_URL" target="_blank" rel="noopener">GitHub<span class="sq-sr"> (opens in a new tab)</span></a>
+          <a class="sq-foot-kofi" :href="KOFI_URL" target="_blank" rel="noopener">Ko-fi<span class="sq-sr"> (opens in a new tab)</span></a>
+        </div>
+      </nav>
+    </div>
+    <div class="sq-foot-in sq-foot-low">
+      <p>© {{ year }} Sipquel</p>
+      <p>Screens on this site are captures of the next firmware release, rendered by the firmware’s own code with sample data.</p>
+    </div>
+  </footer>
+</template>
+
+<style>
+.sq-foot { position: relative; margin-top: 120px; padding: 56px 0 36px; border-top: 1px solid var(--sq-line); background: var(--sq-surface); font-family: var(--sq-font); }
+.sq-foot-in { max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+.sq-foot-brand { display: inline-flex; gap: 12px; align-items: center; text-decoration: none; color: var(--sq-ink); }
+.sq-foot-brand img { border-radius: 10px; }
+.sq-foot-brand b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.sq-foot-cols { display: flex; gap: clamp(32px, 7vw, 96px); flex-wrap: wrap; }
+.sq-foot-cols h4 { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-4); }
+.sq-foot-cols a { display: block; padding: 5px 0; font-size: 15px; color: var(--sq-ink-2); text-decoration: none; }
+.sq-foot-cols a:hover { color: var(--sq-ink); }
+.sq-foot-kofi::before { content: "♥"; content: "♥" / ""; margin-right: 7px; color: #e8534f; }
+.sq-foot-low { margin-top: 44px; padding-top: 22px; background: linear-gradient(var(--sq-line), var(--sq-line)) center top / calc(100% - 2 * clamp(20px, 5vw, 56px)) 1px no-repeat; font-size: 13.5px; color: var(--sq-ink-4); gap: 8px 32px; }
+.sq-foot-low p { margin: 0; }
+/* Guide pages keep a fixed sidebar on the left: the footer starts after it. */
+@media (min-width: 960px) {
+  .Layout:has(.VPSidebar) .sq-foot { padding-left: var(--vp-sidebar-width); }
+}
+@media (min-width: 1440px) {
+  .Layout:has(.VPSidebar) .sq-foot { padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)); }
+}
+</style>

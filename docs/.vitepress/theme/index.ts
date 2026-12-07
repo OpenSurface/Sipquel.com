@@ -15,11 +15,13 @@ import ScaleList from './ScaleList.vue'
 import Installer from './Installer.vue'
 import Panel from './Panel.vue'
 import SupportLine from './SupportLine.vue'
+import SiteFooter from './SiteFooter.vue'
 
 export default {
   extends: DefaultTheme,
-  // Guide and install pages end with a quiet Ko-fi line.
-  Layout: () => h(DefaultTheme.Layout, null, { 'doc-after': () => h(SupportLine) }),
+  // Guide and install pages end with a quiet Ko-fi line; every page, the
+  // landing included, ends with the one site footer.
+  Layout: () => h(DefaultTheme.Layout, null, { 'doc-after': () => h(SupportLine), 'layout-bottom': () => h(SiteFooter) }),
   enhanceApp({ app }) {
     app.component('Home', Home)
     app.component('DeviceArt', DeviceArt)

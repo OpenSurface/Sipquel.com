@@ -2,8 +2,9 @@
 
 The community library is a folder of small JSON files in this repository,
 [`community/recipes/`](community/recipes). Every recipe that is merged here
-appears on [sipquel.com/recipes](https://sipquel.com/recipes/) and on every
-panel under **Recipes > Community**, where one tap saves it as a new recipe.
+appears on [sipquel.com/recipes](https://sipquel.com/recipes/) and, from the
+next firmware release, on panels under **Recipes > Community**, where it can
+be saved as a new recipe.
 A saved recipe never changes anything else on the panel: it is not selected,
 nothing is sent to the machine or grinder, and the owner's own recipes are
 never overwritten.
@@ -12,8 +13,8 @@ never overwritten.
 
 1. **The form, no git needed.** Open
    [Submit a recipe](https://github.com/OpenSurface/Sipquel.com/issues/new?template=submit-recipe.yml)
-   and fill it in, or paste a recipe in its JSON box. A bot checks it within a
-   minute. If something needs changing it says what in a comment; edit the
+   and fill it in, or paste a recipe in its JSON box. A bot checks it and
+   comments on your issue. If something needs changing it says what in a comment; edit the
    issue and it checks again. When everything is right it opens a pull
    request for review and links it in your issue.
 2. **Suggest an edit.** Every recipe page on sipquel.com has a *Suggest an edit*

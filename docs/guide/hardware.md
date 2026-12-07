@@ -7,8 +7,8 @@
 | Panel | GUITION JC1060P470C |
 | Screen | 7-inch touchscreen, 1024 × 600 |
 | Chip | ESP32-P4 with 16 MB flash, plus an ESP32-C6 for Wi-Fi and Bluetooth |
-| Connections | Bluetooth for the scale, grinder and kettle; Wi-Fi for the espresso machine and your phone |
-| Storage | On the panel, or optionally on a microSD card |
+| Connections | Bluetooth for the scale, grinder and kettle, up to three at once; Wi-Fi for the espresso machine and your browser |
+| Storage | On the panel, or on a microSD card |
 | Power | 5 V over USB-C, straight from a computer or a good USB power supply |
 
 ## Installing
@@ -17,4 +17,4 @@ A new panel is installed from the browser: see [Install](/install). After that, 
 
 ## Where to buy
 
-The panel is sold by several online electronics shops under its GUITION model name. Check that the listing says **JC1060P470C** and **ESP32-P4**: other 7-inch boards look similar but are not supported. Ask in the [beta](/guide/beta) if you are unsure about a listing.
+Search for **GUITION JC1060P470C**. Check that the listing says **JC1060P470C** and **ESP32-P4**: other 7-inch boards look similar but are not supported. Ask in the [beta](/guide/beta) if you are unsure about a listing.

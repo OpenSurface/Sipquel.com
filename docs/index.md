@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Sipquel — from bag to cup without thinking
+title: "Sipquel: touch-panel firmware for your espresso machine, grinder and scale"
 titleTemplate: false
 sidebar: false
 aside: false

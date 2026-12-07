@@ -300,3 +300,12 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
     },
   }
 }
+
+// The same samples as two plain lines for the numbers band: pressure (0 to
+// 12 bar) and cup weight (0 to 40 g) over the whole shot, scaled into w x h.
+export function savedCurve(w: number, h: number) {
+  const x = (t: number) => (t / SHOT.end) * w
+  const line = (v: (p: Pt) => number, max: number) =>
+    LIVE.map((p, i) => `${i ? 'L' : 'M'}${x(p.tds / 10).toFixed(1)} ${(h - (v(p) / max) * h).toFixed(1)}`).join('')
+  return { pressure: line((p) => p.p / 100, 12), weight: line((p) => p.w / 10, 40) }
+}

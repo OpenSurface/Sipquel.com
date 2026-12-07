@@ -1,6 +1,6 @@
 # Join the beta
 
-<p class="lead">The Sipquel beta is open to people who brew at home and want to help shape it. Beta testers get new versions first, find what needs fixing, and decide what comes next.</p>
+<p class="lead">Beta testers get new versions first on Discord and report what they find.</p>
 
 ## Who it's for
 
@@ -10,7 +10,7 @@
 
 ## How to join
 
-The beta runs on the **Sipquel Discord**. Join the server, say hello and tell us what is on your bench. Releases, notes and bug reports all live there.
+The beta runs on the **Sipquel Discord**. Join the server, say hello and tell us what is on your bench. Releases, notes and bug reports are there.
 
 <BetaButton label="Join the beta on Discord" primary />
 

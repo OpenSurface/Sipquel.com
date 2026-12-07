@@ -8,9 +8,9 @@ const SITE = 'https://sipquel.com'
 // The browser installer exists only once the release step has written its
 // files; the landing and FAQ read this flag (theme/site.ts INSTALLER).
 const HAS_INSTALLER = existsSync(fileURLToPath(new URL('../public/firmware/p4_7inch/web/manifest.json', import.meta.url)))
-const TITLE = 'Sipquel — from bag to cup without thinking'
+const TITLE = 'Sipquel: touch-panel firmware for your espresso machine, grinder and scale'
 const DESCRIPTION =
-  'Sipquel is a 7-inch touchscreen for your coffee bar. Pick a recipe and it sets up your espresso machine and grinder for it, follows every shot live and keeps a journal you never have to write.'
+  'Sipquel is firmware for the GUITION 7-inch ESP32-P4 touch panel. It reads a Gaggiuino, a BOOKOO Motto80 and a Bluetooth scale live, writes recipe targets to the machine and grinder, and saves every shot to a journal.'
 
 export default defineConfig({
   title: 'Sipquel',
@@ -43,7 +43,7 @@ export default defineConfig({
     ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'The Sipquel 7-inch panel on Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the scale, grinder and machine connected, and Start brew.' }],
+    ['meta', { property: 'og:image:alt', content: 'Sipquel on the 7-inch panel, Home: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out in 30 s, the scale, grinder and machine connected, and Start brew.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: TITLE }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
@@ -52,28 +52,30 @@ export default defineConfig({
 
   // Preload the Hanken Grotesk faces the first screen is set in (light
   // numerals 300, text 400, navigation 500, headline 600) so the hero paints
-  // in its own type and nothing reflows when they arrive. The default Inter
-  // face is not shipped.
+  // in its own type and nothing reflows when they arrive, and the hero's
+  // capture, which is the largest paint. The default Inter face is not shipped.
   transformHead({ assets, pageData }) {
     if (pageData.relativePath !== 'index.md') return
-    return assets
-      .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
-      .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
+    return [
+      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-live.avif', type: 'image/avif', fetchpriority: 'high' }],
+      ...assets
+        .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
+        .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),
+    ]
   },
 
   themeConfig: {
-    // The approved cup-and-steam mark, then the lowercase wordmark.
+    // The approved Sipquel mark, then the lowercase wordmark.
     logo: { src: '/brand/sipquel-mark.svg', alt: '' },
     siteTitle: 'sipquel',
 
     nav: [
       { text: 'Features', link: '/#features' },
-      { text: 'Guide', link: '/guide/what-is-sipquel', activeMatch: '^/guide/(what-is|how-it|hardware)' },
       { text: 'Devices', link: '/guide/devices' },
       { text: 'Recipes', link: '/recipes/', activeMatch: '^/recipes/' },
-      { text: 'FAQ', link: '/guide/faq' },
+      { text: 'Guide', link: '/guide/what-is-sipquel', activeMatch: '^/guide/(what-is|how-it|hardware|beta|faq)' },
       { text: 'Install', link: '/install' },
-      { text: 'Support on Ko-fi<span class="sq-sr"> (opens in a new tab)</span>', link: KOFI_URL, target: '_blank', rel: 'noopener' },
+      { text: '<span class="sq-sr">Support Sipquel on </span>Ko-fi<span class="sq-sr"> (opens in a new tab)</span>', link: KOFI_URL, target: '_blank', rel: 'noopener' },
       { text: 'Join the beta<span class="sq-sr"> (opens in a new tab)</span>', link: betaLink(), target: '_blank', rel: 'noopener' },
     ],
 
@@ -105,16 +107,12 @@ export default defineConfig({
     ],
     search: { provider: 'local' },
     notFound: {
-      title: 'This page is not on the bench',
-      quote: 'The link may be old, or the page moved when the site was rebuilt. Everything is still here from Home.',
+      title: 'Page not found',
+      quote: 'The link may be old, or the page moved when the site was rebuilt. Start from Home.',
       linkText: 'Back to Home',
       linkLabel: 'Go to the Sipquel home page',
     },
     outline: { level: [2, 3] },
 
-    footer: {
-      message: `Dose. Grind. Brew. Remember. · <a href="${KOFI_URL}" target="_blank" rel="noopener">Support Sipquel on Ko-fi<span class="sq-sr"> (opens in a new tab)</span></a>`,
-      copyright: `© ${new Date().getFullYear()} Sipquel`,
-    },
   },
 })

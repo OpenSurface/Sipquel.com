@@ -11,19 +11,23 @@ import { INSTALLER } from '../.vitepress/theme/site'
 
 ## I already run Sipquel. How do I update?
 
-On the panel, open **Settings → Updates**. Updates arrive over the air, replace only the app and keep your journal, coffees, recipes and settings. Don't use the web installer on a panel you brew with: it replaces everything.
+On the panel, open **Settings → Updates**. Updates arrive over the air, replace only the app and keep your journal, coffees, recipes and settings. Don't use the web installer on a panel you brew with: it erases everything.
 
 ## What hardware do I need?
 
 A GUITION JC1060P470C, the 7-inch ESP32-P4 touch panel (1024 × 600). See [Hardware](/guide/hardware).
 
-## Do I need a phone or an account?
+## Do I need a phone?
 
-No. Sipquel works on its own screen. Your phone is optional: open `sipquel.local` on the same Wi-Fi to use it as a second screen. There is no account and no subscription.
+No. Everything runs on the panel. On the same Wi-Fi, `sipquel.local` opens a second screen in your phone's browser.
 
 ## Where is my data kept?
 
-On the panel, optionally on its SD card. Nothing is sent to a cloud.
+Coffees, recipes, baskets and the journal are stored on the panel's flash, or on a microSD card if you choose one in **Settings → Storage**.
+
+## Does the panel use the internet?
+
+Yes, for four things: it sets its clock from the network, checks sipquel.com for updates, fetches Coffee News for standby if you turn it on, and loads community recipes when you open **Recipes → Community**. It does not upload your brews.
 
 ## Which coffee gear does it work with?
 
@@ -31,8 +35,8 @@ See [supported devices](/guide/devices). Your gear isn't listed? Tell us in the 
 
 ## Does it control my machine?
 
-Sipquel reads your machine live and prepares it from a recipe or a past brew. Brewing itself stays in your hands: Sipquel never pulls a shot or heats water on its own.
+It writes a recipe's targets to a Gaggiuino and a Motto80 and reads them live. It never starts or stops a shot; you use the machine's brew switch. A paired Fellow kettle heats only when you tap **Heat water**.
 
 ## Is it open source?
 
-Not yet. The firmware is private during the beta.
+No. The firmware source is private. The website, the community recipe tools and the recipe format are public on [GitHub](https://github.com/OpenSurface/Sipquel.com).
