@@ -40,7 +40,7 @@ const filtered = computed(() => {
         <b class="sq-scale-brand">{{ scale.brand }}</b>
         <span class="sq-scale-models">{{ scale.models.join(', ') }}</span>
         <span class="sq-scale-alias">{{ scale.aliases ? 'Bluetooth: ' + scale.aliases : '' }}</span>
-        <span class="sq-scale-status" :class="{ 'is-tested': scale.tested }">{{ scale.tested ? 'Hardware tested' : 'Software checked' }}</span>
+        <span class="sq-scale-status" :class="{ 'is-tested': scale.tested }">{{ scale.tested ? 'Tested' : 'Experimental' }}</span>
         <span v-if="scale.note" class="sq-scale-note">{{ scale.note }}</span>
       </li>
     </ul>
@@ -68,6 +68,8 @@ const filtered = computed(() => {
 .sq-scale-status { justify-self: end; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--sq-surface-2); color: var(--sq-ink-3); font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; }
 .sq-scale-note { grid-column: 1 / -1; font-size: 13px; color: var(--sq-ink-3); }
 .sq-scale-status.is-tested { color: var(--sq-good); background: var(--sq-good-soft); }
+/* The same two statuses, in the same colours, as the device cards above. */
+.sq-scale-status:not(.is-tested) { color: var(--sq-warn); background: var(--sq-warn-soft); }
 .sq-scale-empty { padding: 24px; border-radius: 14px; background: var(--sq-surface-2); }
 .sq-scale-catalogue .sq-scale-empty p { margin: 0 0 14px; color: var(--sq-ink-2); }
 .sq-scale-empty button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--sq-surface-3); border-radius: 10px; background: var(--sq-surface); color: var(--sq-ink); font: inherit; font-weight: 600; cursor: pointer; }

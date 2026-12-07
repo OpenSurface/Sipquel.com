@@ -69,8 +69,10 @@ export default defineConfig({
     // Every page preloads its type, so text is set in it from the first paint.
     if (pageData.relativePath !== 'index.md') return fonts as any
     return [
-      // The hero opens on the finished Night shot, motion or not: it is the largest paint.
-      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-night.avif', type: 'image/avif', fetchpriority: 'high' }],
+      // The hero opens on the Night shot as it starts (Shot complete with reduced
+      // motion): it is the largest paint.
+      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-start-night.webp', type: 'image/webp', fetchpriority: 'high', media: '(prefers-reduced-motion: no-preference)' }],
+      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-done-night.webp', type: 'image/webp', fetchpriority: 'high', media: '(prefers-reduced-motion: reduce)' }],
       ...assets
         .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
         .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),

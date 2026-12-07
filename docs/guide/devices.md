@@ -7,6 +7,8 @@ import { OTA_NOW } from '../.vitepress/theme/site'
 
 <p class="lead">Sipquel connects to a scale, a grinder and a kettle over Bluetooth, and to an espresso machine over Wi-Fi. Each device below has a status: what has been tested with the real device, and what has not.</p>
 
+<Panel src="/screens/devices.webp" crop="14,62,500,470" alt="The panel's Devices screen: the Themis scale weighing at 0.0 g with its battery at 82 %, the Motto80 idle at 125 µm with the burr at 1200 rpm, a manual kettle with a 100.0 °C recipe target and no sensor, and the Gaggiuino ready at 93.0 °C with 80 % water." caption="Devices on the panel: each one with its live reading." />
+
 <div class="sq-devcards">
   <article>
     <div class="sq-devcards-top"><DeviceArt name="gaggiuino" /><span class="sq-pill is-good">Tested</span></div>
@@ -80,7 +82,7 @@ Sipquel never starts or stops a shot: you start it with the machine's brew switc
 
 ## Bluetooth scales
 
-Sipquel integrates the **12 scale protocol families used by GaggiMate**, with the models and Bluetooth names below. BOOKOO Themis has been tested with a real scale. The other families have passed software checks and still need testing with real scales.
+Sipquel integrates the **12 scale protocol families used by GaggiMate**, with the models and Bluetooth names below. BOOKOO Themis is tested with a real scale. The other families are experimental: they pass the firmware's software checks and still need testing with real scales.
 
 <Release>
 
@@ -99,6 +101,6 @@ To connect, open **Devices → Add device → Scale**, choose your model and con
 ## What the statuses mean
 
 - **Tested:** used with the real device. Gaggiuino so far with water-only shots; Motto80 readings and targets; BOOKOO Themis weight and Tare, on one scale.
-- **Experimental:** implemented, but not yet tested with the real device, or only in part.
+- **Experimental:** implemented and passing the firmware's software checks, but not yet tested with the real device, or only in part.
 
 Missing your gear? Say so when you [join the beta](/guide/beta).

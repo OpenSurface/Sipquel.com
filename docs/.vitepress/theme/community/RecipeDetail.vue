@@ -18,13 +18,16 @@ const s = computed(() => r.value && summary(r.value))
 // Step times as the panel reads them: a step without "at" starts when the previous one ends.
 const steps = computed(() => {
   if (!r.value || !r.value.steps) return []
-  let cursor = 0
+  let cursor = 0, pours = 0
   return r.value.steps.map(step => {
     const at = Number.isInteger(step.at) ? step.at : cursor
     cursor = at + (step.dur || 0)
     const kind = step.k === 'pour' && step.bloom ? 'bloom' : step.k
     const grams = kind === 'bypass' ? r.value.bypass : step.to
-    return { at, dur: step.dur || 0, label: STEP_LABELS[kind] || kind, grams, text: step.text }
+    // The plan chart numbers the pours with a target weight (PlanChart.vue);
+    // the list carries the same numbers, and other steps none.
+    const n = step.k === 'pour' && typeof step.to === 'number' ? ++pours : 0
+    return { at, dur: step.dur || 0, label: STEP_LABELS[kind] || kind, grams, text: step.text, n }
   })
 })
 // Likes show only when the counts are current.
@@ -37,7 +40,8 @@ const editUrl = computed(() => {
   const { submittedBy, added, ...rest } = r.value
   return submitUrl({ recipe: rest })
 })
-// Each value stays with its unit on one line ("650 µm", "1000 rpm").
+// Each value stays with its unit on one line ("650 µm", "1000 rpm"); a line
+// breaks only before a separator, so "· 1000 rpm" starts the next line.
 const grindParts = computed(() => {
   const g = r.value && r.value.grind
   if (!g) return null
@@ -81,7 +85,7 @@ const cells = computed(() => {
     </header>
 
     <dl class="rc-targets" :style="{ '--n': cells.length }">
-      <div v-for="c in cells" :key="c.k"><dt>{{ c.k }}</dt><dd><template v-if="c.parts"><template v-for="(t, n) in c.parts" :key="n"><template v-if="n"> · </template><span class="rc-nw">{{ t }}</span></template></template><template v-else>{{ c.v }}</template><small v-if="c.sub">{{ c.sub }}</small></dd></div>
+      <div v-for="c in cells" :key="c.k"><dt>{{ c.k }}</dt><dd><template v-if="c.parts"><template v-for="(t, n) in c.parts" :key="n"><template v-if="n">{{ ' ' }}</template><span class="rc-nw"><template v-if="n">·&nbsp;</template>{{ t }}</span></template></template><template v-else>{{ c.v }}</template><small v-if="c.sub">{{ c.sub }}</small></dd></div>
     </dl>
 
     <p v-if="r.description" class="rc-description">{{ r.description }}</p>
@@ -100,7 +104,7 @@ const cells = computed(() => {
       <li v-for="(step, n) in steps" :key="n">
         <span class="rc-time">{{ clock(step.at) }}</span>
         <span class="rc-step-main">
-          <strong>{{ step.label }}</strong>
+          <strong><template v-if="step.n"><span class="rc-step-n" aria-hidden="true">{{ step.n }}</span><span class="sq-sr">Pour {{ step.n }}: </span></template>{{ step.label }}</strong>
           <span v-if="step.grams !== undefined || step.dur" class="rc-step-what"><template v-if="step.grams !== undefined">to {{ step.grams }} g<template v-if="step.dur"> in {{ step.dur }} s</template></template><template v-else>for {{ step.dur }} s</template></span>
           <span v-if="step.text" class="rc-step-text">{{ step.text }}</span>
         </span>
@@ -165,7 +169,9 @@ const cells = computed(() => {
 .rc-steps li { display: flex; gap: 20px; padding: 14px 0; margin: 0 !important; border-bottom: 1px solid var(--sq-line); }
 .rc-time { min-width: 3.2em; font-size: 20px; font-weight: 300; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; line-height: 1.3; }
 .rc-step-main { display: flex; flex-direction: column; }
-.rc-step-main strong { font-size: 16.5px; }
+.rc-step-main strong { display: flex; align-items: center; gap: 8px; font-size: 16.5px; }
+/* The pour's number, as the plan chart's marker draws it. */
+.rc-step-n { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px var(--sq-ink-3); font-size: 11.5px; font-weight: 600; color: var(--sq-ink-2); font-variant-numeric: tabular-nums; }
 .rc-step-what { font-size: 15px; color: var(--sq-ink-2); font-variant-numeric: tabular-nums; }
 .rc-step-text { color: var(--sq-ink-3); font-size: 14.5px; }
 .rc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }

@@ -16,6 +16,9 @@ export const KOFI_URL = 'https://ko-fi.com/pizzapasta'
 declare const __SQ_INSTALLER__: boolean | undefined
 export const INSTALLER = typeof __SQ_INSTALLER__ !== 'undefined' && !!__SQ_INSTALLER__
 
+// @ts-ignore: a plain ES module shared with the build (release.mjs)
+import { SITE_SHOWS, labelOf } from '../version.mjs'
+
 // RELEASE: the published over-the-air release against the firmware the
 // screens show, read from the manifests at build time (../release.mjs).
 // RELEASED: the published release is the one the site shows, or newer, so
@@ -23,7 +26,7 @@ export const INSTALLER = typeof __SQ_INSTALLER__ !== 'undefined' && !!__SQ_INSTA
 type Release = { version: string | null; label: string | null; shows: string; current: boolean }
 declare const __SQ_RELEASE__: Release | undefined
 export const RELEASE: Release = typeof __SQ_RELEASE__ !== 'undefined' && __SQ_RELEASE__
-  ? __SQ_RELEASE__ : { version: null, label: null, shows: '0.0.478', current: false }
+  ? __SQ_RELEASE__ : { version: null, label: null, shows: labelOf(SITE_SHOWS) as string, current: false }
 export const RELEASED = RELEASE.current
 // The one sentence every pre-release note uses; empty once released.
 export const RELEASE_NOTE = RELEASED ? ''

@@ -46,7 +46,7 @@ The panel has more than one USB-C port. If the browser lists no device, try the 
 <ol class="sq-timeline">
   <li><b>Connect</b> the panel to the computer with the data cable. The screen may stay dark; that is fine.</li>
   <li v-if="INSTALLER"><b>Tick the box</b> above to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
-  <li v-else><b>Confirm</b> that the panel is new when the installer asks, then press <strong>Connect and install</strong>.</li>
+  <li v-else><b>Tick the box</b> on this page to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
   <li><b>Choose the panel</b> in the browser's list. It appears as <em>USB JTAG/serial debug unit</em>, <em>USB Single Serial</em> or similar.</li>
   <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. It does not ask about erasing: it always erases the whole panel first.</li>
   <li><b>Wait</b> while it erases the panel, then writes and checks Sipquel (about 6 MB) and an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>

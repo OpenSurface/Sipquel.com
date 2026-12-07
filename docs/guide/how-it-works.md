@@ -13,7 +13,7 @@ aside: false
 
 Home shows the coffee in the hopper and its rest window, the recipe's dose, yield, ratio and time, and each device with its state. One blue button leads to the next step: **Start brew** opens Brew.
 
-<Panel src="/screens/home.webp" crop="14,14,420,520" alt="Home: Kenya Gatomboya AA from Ridge Coffee Co. at its peak, the scale at 0.0 g with its battery at 82 %, the Motto80 at 125 µm and the machine ready at 93 °C; the House espresso card with 18.0 g in, 36.0 g out, 1:2.00 in 30 s and Start brew, the last shot at 29.8 s rated five stars, and 142 g of beans left." caption="Home: the coffee in the hopper and each device on the left, the recipe and Start brew on the right." />
+<Panel src="/screens/home.webp" crop="14,14,378,520" alt="Home: Kenya Gatomboya AA from Ridge Coffee Co. at its peak, the scale at 0.0 g with its battery at 82 %, the Motto80 at 125 µm and the machine ready at 93 °C; on a wide screen also the House espresso card with 18.0 g in, 36.0 g out, 1:2.00 in 30 s and Start brew, the last shot at 29.8 s rated five stars, and 142 g of beans left." caption="Home: the coffee in the hopper, its rest window and each device." />
 
 ## 2. Set the bench
 
@@ -39,7 +39,7 @@ Put the beans on your scale. Sipquel reads the weight live and locks the dose wh
 
 <Panel src="/screens/shot.webp" crop="14,62,424,468" alt="A live shot at 11.5 g of 36.0 g after 15.0 s: 9.0 bar, 2.1 ml/s, first drip at 7.3 s and on pace, with the extraction chart." caption="A shot in progress, 15.0 s in." />
 
-<Panel src="/screens/pour.webp" crop="14,62,424,468" tight alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan." caption="A pour-over, step by step against the plan." />
+<Panel src="/screens/pour.webp" crop="14,62,410,468" tight alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan." caption="A pour-over, step by step against the plan." />
 
 ## 5. Saved
 
@@ -49,12 +49,19 @@ When the shot ends it is saved with dose, yield, ratio, time, first drip, peak p
 
 ## 6. Journal
 
-Every brew is in the journal with its numbers, rating and curve. Open one to compare it with another shot, see Insights across the whole journal, or pull it again.
+Every brew is in the journal with its numbers, rating and curve. Open one to compare it with another shot or pull it again; Insights covers the whole journal.
 
-<Panel src="/screens/journal.webp" crop="496,72,504,452" alt="The journal: the latest Kenya Gatomboya AA shots with dose, yield, ratio, time and rating, and the 07:42 shot open: 18.0 g in, 36.2 g out, 1:2.01 in 29.5 s, on time against 30.0 ± 2.0 s, with its pressure and pump flow curve and the Compare, Open, Recipe and Pull it again buttons." caption="The journal, with the 07:42 shot open." />
+<Panel src="/screens/journal.webp" crop="14,62,476,472" tight alt="The journal's list of brews: today the 07:42 and 06:42 Kenya Gatomboya AA shots, yesterday the 09:42 and 06:42 ones, each with dose, yield, ratio, time, recipe, rating and On time." caption="The journal, newest first, with each brew's numbers and rating." />
+
+<Panel src="/screens/compare.webp" crop="654,62,356,464" alt="Two shots compared, today 07:42 against 06:42, this coffee's best: their pressure and yield curves, and a table of dose, yield, ratio, time, first drip, peak, grind and rating with the differences." caption="Compare: the 07:42 shot against this coffee's best." />
 
 ## On your phone
 
 On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your coffees and recipes, Bluetooth pairing and updates, on a second screen.
+
+<figure class="sq-phone-fig">
+  <div class="sq-phone"><img src="/screens/web-journal.webp" width="390" height="844" loading="lazy" decoding="async" alt="The companion's journal on a phone: 16 brews; today the 07:42 Kenya Gatomboya AA shot, 18.0 g to 36 g in 30 s, rated four stars, and the 06:42 shot rated five; yesterday's shots under it."></div>
+  <figcaption>The journal at sipquel.local, served by the panel.</figcaption>
+</figure>
 
 Captures on this page are rendered by the firmware's own code with sample data.

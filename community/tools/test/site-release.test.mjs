@@ -44,3 +44,11 @@ test('the published manifest in this repository is read', () => {
   assert.ok(r.version, 'the OTA manifest has a version')
   assert.ok(r.label)
 })
+
+test('a manifest that writes the label still counts as the release it names', () => {
+  const r = releaseInfo({ ota: { version: '0.0.478' } })
+  assert.equal(r.current, true)
+  assert.equal(r.label, '0.0.478')
+  assert.equal(releaseInfo({ ota: { version: '0.0.477' } }).current, false)
+  assert.equal(releaseInfo({ ota: { version: '0.0.477' } }).label, '0.0.477')
+})

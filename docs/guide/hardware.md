@@ -6,7 +6,7 @@ import { INSTALLER } from '../.vitepress/theme/site'
 
 <p class="lead">Sipquel runs on one panel: the GUITION JC1060P470C.</p>
 
-<Panel src="/screens/standby-night.webp" crop="48,48,618,472" alt="The 7-inch panel on standby in the Night theme: the clock at 07:42 on Friday 20 November, the machine ready at 93.0 °C, Kenya Gatomboya AA in the hopper on day 12 with 124 g left, the last shot at 1:2.01 in 29.5 s, and the next maintenance." caption="The JC1060P470C running Sipquel, on standby in the Night theme." />
+<Panel src="/screens/standby-night.webp" crop="48,48,482,472" alt="The 7-inch panel on standby in the Night theme: the clock at 07:42, Kenya Gatomboya AA in the hopper on day 12 with 124 g left, in its best window, and the last shot, 1:2.01 in 29.5 s." caption="The JC1060P470C running Sipquel, on standby in the Night theme." />
 
 <table class="sq-spec">
   <tbody>

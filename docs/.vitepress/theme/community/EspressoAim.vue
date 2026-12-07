@@ -23,7 +23,7 @@ const a = computed(() => {
 </script>
 
 <template>
-  <div class="ea" role="img" :aria-label="`Aim: ${a.dose} g in, ${a.yield} g out, stopping between ${a.s - a.tol} and ${a.s + a.tol} seconds`">
+  <div class="ea" role="img" :aria-label="`Aim: ${a.dose} g in, ${a.yield} g out, a shot time between ${a.s - a.tol} and ${a.s + a.tol} seconds`">
     <div class="ea-row">
       <span class="ea-k">In</span>
       <div class="ea-bar"><span class="ea-fill is-dose" :style="{ width: a.doseW + '%' }" /></div>
@@ -35,7 +35,7 @@ const a = computed(() => {
       <b class="ea-v">{{ a.yield }} g <span class="ea-ratio">· 1:{{ a.ratio }}</span></b>
     </div>
     <div class="ea-time">
-      <span class="ea-k">Stop</span>
+      <span class="ea-k">Time</span>
       <div class="ea-track">
         <span v-for="t in a.ticks" :key="t.t" class="ea-tick" :style="{ left: t.x + '%' }"><i>{{ t.t }} s</i></span>
         <span class="ea-band" :style="{ left: a.from + '%', width: a.width + '%' }" />
