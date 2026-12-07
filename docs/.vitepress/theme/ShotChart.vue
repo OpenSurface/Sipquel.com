@@ -6,6 +6,9 @@ import { savedShot } from './shot'
 // weight (g, right) over its 29.5 s, the first drip and the peak marked. The
 // SVG is drawn at its own width so the labels stay at their size on a phone.
 const props = defineProps<{ drawn: boolean }>()
+// Moving along the chart (mouse, pen or finger) reads the saved curve at that
+// second; the landing shows it in its big numbers too.
+const emit = defineEmits<{ scrub: [v: { t: number; w: number } | null] }>()
 const S = savedShot()
 const box = ref<HTMLElement | null>(null)
 const W = ref(1100)
@@ -24,6 +27,21 @@ const dW = computed(() => line(S.w, yW, Math.max(0, dripI - 1)))
 const ticksT = [0, 10, 20, 30]
 const ticksP = [0, 3, 6, 9, 12]
 
+const at = ref(-1) // the sample under the pointer, or -1
+function onMove(ev: PointerEvent) {
+  const svg = ev.currentTarget as SVGSVGElement
+  const r = svg.getBoundingClientRect()
+  const px = ((ev.clientX - r.left) / r.width) * W.value
+  const t = ((px - pad.value.l) / (W.value - pad.value.l - pad.value.r)) * T
+  if (t < 0 || t > S.end + 0.3) return onLeave()
+  let i = Math.round((Math.min(t, S.end) / S.end) * (S.t.length - 1))
+  i = Math.max(0, Math.min(S.t.length - 1, i))
+  at.value = i
+  emit('scrub', { t: S.t[i], w: S.w[i] })
+}
+function onLeave() { if (at.value >= 0) { at.value = -1; emit('scrub', null) } }
+const readX = computed(() => (at.value < 0 ? 0 : Math.min(W.value - pad.value.r - 150, Math.max(pad.value.l + 6, x(S.t[at.value]) + 10))))
+
 let ro: ResizeObserver | null = null
 onMounted(() => {
   const set = () => { if (box.value) W.value = Math.max(300, Math.round(box.value.clientWidth)) }
@@ -35,7 +53,7 @@ onBeforeUnmount(() => ro?.disconnect())
 
 <template>
   <div ref="box" class="sc" :class="{ on: props.drawn }">
-    <svg :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H" role="img"
+    <svg :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H" role="img" @pointermove="onMove" @pointerdown="onMove" @pointerleave="onLeave" @pointercancel="onLeave"
       aria-label="Pressure and cup weight over the 29.5 s shot: pressure rises to 9.0 bar by 7 s, holds, then eases to 6.9 bar; the first drip is at 7.3 s and the cup reaches 36.2 g.">
       <defs>
         <linearGradient id="sc-fill" x1="0" x2="0" y1="0" y2="1">
@@ -61,11 +79,24 @@ onBeforeUnmount(() => ro?.disconnect())
       <path class="sc-w" :d="dW" pathLength="1" />
       <path class="sc-p" :d="dP" pathLength="1" />
       <g class="sc-peak">
-        <circle :cx="x(S.peakAt)" :cy="yP(S.peak)" r="5" />
+        <circle class="sc-halo" :cx="x(S.peakAt)" :cy="yP(S.peak)" r="9" />
+        <circle :cx="x(S.peakAt)" :cy="yP(S.peak)" r="4" />
         <text :x="x(S.drip) + 8" :y="yP(S.peak) + 20">Peak {{ S.peak.toFixed(1) }} bar</text>
       </g>
       <g class="sc-end">
-        <circle :cx="x(S.end)" :cy="yW(S.w[S.w.length - 1])" r="4.5" />
+        <circle class="sc-halo is-w" :cx="x(S.end)" :cy="yW(S.w[S.w.length - 1])" r="8" />
+        <circle :cx="x(S.end)" :cy="yW(S.w[S.w.length - 1])" r="3.5" />
+      </g>
+      <g v-if="at >= 0" class="sc-scrub" aria-hidden="true">
+        <line :x1="x(S.t[at])" :x2="x(S.t[at])" :y1="pad.t - 6" :y2="yP(0)" />
+        <circle class="is-p" :cx="x(S.t[at])" :cy="yP(S.p[at])" r="4.5" />
+        <circle v-if="S.w[at] > 0" class="is-w" :cx="x(S.t[at])" :cy="yW(S.w[at])" r="4" />
+        <g :transform="`translate(${readX} ${pad.t + 34})`">
+          <rect width="140" height="64" rx="10" />
+          <text x="12" y="22" class="t">{{ S.t[at].toFixed(1) }} s</text>
+          <text x="12" y="40" class="p">{{ S.p[at].toFixed(1) }} bar</text>
+          <text x="12" y="56" class="w">{{ S.w[at].toFixed(1) }} g</text>
+        </g>
       </g>
     </svg>
   </div>
@@ -85,8 +116,19 @@ onBeforeUnmount(() => ro?.disconnect())
 .sc-fill, .sc-mark, .sc-peak, .sc-end { opacity: 0; }
 .sc-mark line { stroke: var(--sq-ink-3); stroke-width: 1.2; stroke-dasharray: 2 4; }
 .sc-mark text, .sc-peak text { font-size: 13px; font-weight: 600; fill: var(--sq-ink-2); }
-.sc-peak circle { fill: var(--sq-accent); stroke: #fff; stroke-width: 2.5; }
-.sc-end circle { fill: #b0466a; stroke: #fff; stroke-width: 2.5; }
+.sc svg { touch-action: pan-y; cursor: crosshair; }
+.sc-peak circle { fill: var(--sq-accent); }
+.sc-end circle { fill: #b0466a; }
+.sc-halo { fill: var(--sq-accent) !important; opacity: .18; }
+.sc-halo.is-w { fill: #b0466a !important; }
+.sc-scrub line { stroke: var(--sq-ink); stroke-width: 1; opacity: .5; }
+.sc-scrub circle.is-p { fill: var(--sq-accent); }
+.sc-scrub circle.is-w { fill: #b0466a; }
+.sc-scrub rect { fill: var(--sq-surface); stroke: var(--sq-line); filter: drop-shadow(0 6px 14px rgba(16, 24, 40, .12)); }
+.sc-scrub text { font-size: 13px; font-variant-numeric: tabular-nums; }
+.sc-scrub .t { font-weight: 600; fill: var(--sq-ink); }
+.sc-scrub .p { fill: var(--sq-accent-ink); }
+.sc-scrub .w { fill: #9c3b5d; }
 .sc.on .sc-p, .sc.on .sc-w { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.2, .8, .2, 1) .1s; }
 .sc.on .sc-fill { opacity: 1; transition: opacity .9s ease 1.1s; }
 .sc.on .sc-mark { opacity: 1; transition: opacity .5s ease .5s; }

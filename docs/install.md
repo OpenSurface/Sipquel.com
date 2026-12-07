@@ -60,7 +60,7 @@ The panel shows the Sipquel logo and checks its parts. Because storage is empty,
 
 ## After that: updates over the air
 
-You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its notes. The panel downloads it in the background, checks its signature, and restarts only when you tap **Restart now**. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
+You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its notes. Tap **Install**: it downloads in the background while you keep brewing, is checked, and the panel restarts only when you tap **Restart now**. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
 
 ## If something goes wrong
 

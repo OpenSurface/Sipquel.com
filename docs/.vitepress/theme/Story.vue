@@ -34,7 +34,7 @@ const caps: Cap[] = [
   { n: '02', label: 'Dose', title: 'Dose, grind, ready',
     text: 'The dose locks in when the scale is still. Each grind is recorded from the Motto80: collar, burr and feeder speed, grind time. When the boiler is at its target the panel says Ready to pull, and you start the shot on the machine.' },
   { n: '03', label: 'Shot', title: 'The shot, live',
-    text: 'The cup weight, large. Pressure, pump flow, cup weight, weight flow and boiler, redrawn as each machine reading arrives, against the machine’s targets and your best-rated shot of this coffee.' },
+    text: 'The cup weight in 120-pixel numerals. Pressure, pump flow and cup weight, redrawn as each machine reading arrives, against the machine’s pressure target, your best-rated shot of this coffee, the stop weight and the recipe’s time window.' },
   { n: '04', label: 'Saved', title: 'Saved when the shot ends',
     text: 'Ratio, time, first drip, peak pressure, the grind used and the full curve. Rate it, pull it again or keep it as a recipe. Shots under 5 s are not kept.' },
   { n: '05', label: 'Pour-over', title: 'Pour-over, step by step',
@@ -89,7 +89,7 @@ const lateScreens = [
 const still = [
   { id: 'home', cap: 0, crop: '412,14,588,340' },
   { id: 'ready', cap: 1, crop: '14,62,424,468' },
-  { id: 'shot', cap: 2, crop: '14,62,424,468', alt: 'A live shot at 14.5 s: 10.7 g of 36.0 g, 9.0 bar, first drip at 7.3 s and on pace, with the extraction chart.' },
+  { id: 'shot', cap: 2, crop: '14,62,424,468', alt: 'A live shot at 15.0 s: 11.5 g of 36.0 g, 9.0 bar, first drip at 7.3 s and on pace, with the extraction chart against the stop weight and the aim window.' },
   { id: 'shot-done', cap: 3, crop: '14,62,424,468' },
   { id: 'pour', cap: 4, crop: '14,62,424,468' },
   { id: 'journal', cap: 5, crop: '478,62,532,470' },
@@ -97,7 +97,7 @@ const still = [
 const altOf = (s: { id: string; alt?: string }) => s.alt || lateScreens.find((x) => x.id === s.id)!.alt
 // The phone hero's two close-ups of the live screen: the cup weight, then the chart.
 const closeups = [
-  { k: 'w', r: [24, 72, 404, 238] },
+  { k: 'w', r: [24, 72, 404, 260] },
   { k: 'c', r: [452, 72, 548, 380] },
 ]
 const cropVars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
         <figcaption class="lp-mob-cap">
           <span class="lp-live" aria-hidden="true" />
           <span class="lp-note-t">Close-ups of the panel’s shot screen, replaying a sample shot by the firmware’s rules.</span>
-          <span class="lp-note-r">Close-ups of the panel’s shot screen, 14.5 s into a sample shot.</span>
+          <span class="lp-note-r">Close-ups of the panel’s shot screen, 15.0 s into a sample shot.</span>
         </figcaption>
         <button type="button" class="lp-mob-whole" aria-label="Show the whole screen" @click="toggleWhole">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <span class="lp-glass" aria-hidden="true"><span ref="glare" class="lp-glare" /></span>
-            <p ref="chip" class="lp-chip"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">Replaying a sample shot by the firmware’s rules</span><span class="lp-note-r">A sample shot, 14.5 s in</span></p>
+            <p ref="chip" class="lp-chip"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">Replaying a sample shot by the firmware’s rules</span><span class="lp-note-r">A sample shot, 15.0 s in</span></p>
           </div>
           <span v-for="(o, i) in spots" :key="'l' + i" class="lp-lab" :class="{ on: lit === i }" :style="{ left: labelLeft(o.r) }" aria-hidden="true">{{ o.label }}</span>
         </div>

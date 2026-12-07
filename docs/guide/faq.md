@@ -31,10 +31,16 @@ Yes, for four things. This describes the next release; the current over-the-air 
 
 - It sets its clock from a network time server.
 - It checks the Sipquel.com repository on GitHub for updates once a day, and when you tap **Check for updates**.
-- It fetches Coffee News headlines from 14 coffee news sites, only when the standby layout is **Coffee news**.
+- It fetches Coffee News headlines, and the article photos where a story has one, from 14 coffee news sites, only when the standby layout is **Coffee news**.
 - It loads community recipes from sipquel.com when you open **Recipes → Community**.
 
 It does not upload your brews.
+
+## What else should I know?
+
+- **Time zone:** pick your city from 136 cities in five regions, built into the firmware from the IANA 2026f time zone data, each with its own daylight-saving rules. Journal days, the week and Insights follow local midnight.
+- **Saving:** every shot is saved when it ends; you can turn that off. A shot under 5 s is not filed.
+- **Updates:** the update list is signed (ECDSA P-256) and checked against a key built into the firmware, and the download must match its SHA-256 and size.
 
 ## Which coffee gear does it work with?
 

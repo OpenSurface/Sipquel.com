@@ -18,6 +18,7 @@
 
 export const SHOT = { drip: 7.3, end: 29.5, dose: 18, target: 36, plan: 30, tol: 2 }
 const TICK = 0.25
+const PILL_R = 984
 
 // ------------------------------------------------------------ the samples
 const weightAt = (t: number) => (t < 6.5 ? 0 : 36.2 * Math.pow((t - 6.5) / (29.6 - 6.5), 1.15))
@@ -118,13 +119,15 @@ export function state(t: number) {
 }
 
 // ------------------------------------------------------------------ drawing
-const X0 = 512, XS = 9.45, Y0 = 404, YS = 196 / 12
+// The live card's plot (src/ui/ui_chart.cpp, instrument mode): 0 to 40 s across
+// 426 px, 0 to 12 bar (and 0 to 60 g on the right) over 196 px.
+const X0 = 512, XS = 426 / 40, Y0 = 404, YS = 196 / 12
 const px = (t: number) => X0 + t * XS
 const py = (v: number) => Y0 - v * YS
 const NS = 'http://www.w3.org/2000/svg'
 const C = {
   ink: '#171a20', ink2: '#393c41', ink3: '#5c5e62', live: '#2a59cd', track: '#d6d6d6', best: '#a7a6ab',
-  pressure: '#1f69c0', pump: '#a8730f', weight: '#b0466a', boiler: '#b23a36', wflow: '#2f7a52', grid: '#efeff1', phase: '#cfcfd2',
+  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff', bestLine: '#a4a5ac',
 }
 const TONE: Record<string, [string, string]> = {
   live: ['#eef2ff', '#2959cd'], done: ['#d5eade', '#208941'], warn: ['#e6e6d5', '#836100'], quiet: ['#efeff1', '#5c5e62'],
@@ -171,45 +174,49 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
     }
   }
   const g = el(svg, 'g')
-  // Chart grid, then phase marks.
-  const grid = el(g, 'g', { stroke: C.grid, 'stroke-width': 1 })
-  for (const v of [3, 6, 9, 12]) el(grid, 'line', { x1: X0, x2: px(40), y1: py(v) + 0.5, y2: py(v) + 0.5 })
-  for (const s of [10, 20, 30, 40]) el(grid, 'line', { x1: px(s) + 0.5, x2: px(s) + 0.5, y1: py(12), y2: Y0 })
-  el(grid, 'line', { x1: X0, x2: px(40), y1: Y0 + 0.5, y2: Y0 + 0.5, stroke: '#e2e2e5' })
-  el(g, 'line', { x1: X0 + 0.5, x2: X0 + 0.5, y1: 206, y2: Y0, stroke: C.phase, 'stroke-width': 1.5 })
-  tx({ x: X0 + 3, y: 202, size: 14, fill: C.ink3, text: 'P1' })
-  const p2 = el(g, 'line', { x1: px(7), x2: px(7), y1: 206, y2: Y0, stroke: C.phase, 'stroke-width': 1.5 })
-  const p2Label = tx({ x: px(7) + 3, y: 202, size: 14, fill: C.ink3 })
+  // The plot's fixed marks: the aim band (the recipe's 30 +/- 2 s), the grid,
+  // the first phase line and the stop weight on the weight scale.
+  el(g, 'rect', { x: Math.round(px(SHOT.plan - SHOT.tol)), y: 208, width: Math.round(px(SHOT.plan + SHOT.tol)) - Math.round(px(SHOT.plan - SHOT.tol)) + 1, height: 197, fill: C.band })
+  const grid = el(g, 'g', { fill: C.grid })
+  for (const v of [0, 3, 6, 9, 12]) el(grid, 'rect', { x: X0, y: Math.round(py(v)), width: 427, height: 1 })
+  for (const s of [10, 20, 30, 40]) el(grid, 'rect', { x: Math.round(px(s)), y: 208, width: 1, height: 197 })
+  el(g, 'rect', { x: X0, y: 208, width: 1, height: 197, fill: C.line2 })
+  tx({ x: X0 + 4, y: 202, size: 15, fill: '#52555a', text: 'Phase 1' })
+  const stopY = Math.round(Y0 - (SHOT.target / 60) * 196)
+  el(g, 'path', { d: `M${X0} ${stopY + 0.5}H${px(40) + 1}`, stroke: C.line2, 'stroke-width': 1, 'stroke-dasharray': '4 4', fill: 'none' })
+  tx({ x: X0 + 6, y: stopY + 17, size: 15, fill: '#52555a', text: `Stop ${f1(SHOT.target)} g` })
+  tx({ x: px(SHOT.plan), y: 225, size: 15, fill: '#52555a', anchor: 'middle', text: 'Aim' })
+  const p2 = el(g, 'rect', { x: Math.round(px(7)), y: 208, width: 1, height: 197, fill: C.line2 })
+  const p2Label = tx({ x: Math.round(px(7)) + 4, y: 202, size: 15, fill: '#52555a' })
 
   const line = (stroke: string, w = 2, extra: Record<string, string | number> = {}) =>
     el(g, 'path', { fill: 'none', stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra })
-  const boilerTarget = line(C.boiler, 1.6, { 'stroke-dasharray': '3 3' })
-  const boilerLine = line(C.boiler, 2)
-  const pTarget = line(C.pressure, 1.6, { 'stroke-dasharray': '4 3' })
-  const best = line('#9a9aa0', 1.2, { 'stroke-dasharray': '2 4' })
-  const wflow = line(C.wflow, 2)
+  // Drawn in the firmware's order: best, targets, pump, pressure, then the
+  // cup weight last and widest.
+  const best = line(C.bestLine, 1, { 'stroke-dasharray': '2 4', 'stroke-linecap': 'butt' })
+  const pTarget = line(C.pressure, 2, { 'stroke-dasharray': '4 3', 'stroke-linecap': 'butt' })
   const pump = line(C.pump, 2)
-  const cup = line(C.weight, 2)
-  const pres = line(C.pressure, 3.2)
-  const now = el(g, 'line', { y1: 206, y2: Y0, stroke: '#c9c9cc', 'stroke-width': 2 })
-  const dot = el(g, 'circle', { r: 5.5, fill: '#2d57d4' })
+  const pres = line(C.pressure, 2)
+  const cup = line(C.weight, 3)
+  const now = el(g, 'rect', { y: 208, width: 2, height: 197, fill: C.line2 })
+  const dot = el(g, 'circle', { r: 5.5, fill: C.weight })
 
   // Left card: the state line, then the hero weight.
   el(g, 'circle', { cx: 52, cy: 112, r: 4, fill: '#2d57d4' })
   tx({ x: 66, y: 118, size: 18, weight: 600, fill: C.ink, text: 'Extracting' })
   const phase = tx({ x: 404, y: 117, size: 15, fill: C.ink2, anchor: 'end' })
-  const hero = tx({ x: 47, y: 238, size: 128, weight: 300, fill: C.ink, ls: -3 })
-  const heroUnit = tx({ x: 0, y: 232, size: 22, weight: 500, fill: C.ink2, text: 'g' })
-  const sub = tx({ x: 48, y: 265, size: 17, weight: 500, fill: C.ink2 })
+  const hero = tx({ x: 47, y: 230, size: 121, weight: 300, fill: C.ink, ls: -3 })
+  const heroUnit = tx({ x: 0, y: 228, size: 22, weight: 500, fill: C.ink2, text: 'g' })
+  const sub = tx({ x: 48, y: 264, size: 18, weight: 500, fill: C.ink2 })
   el(g, 'rect', { x: 48, y: 282, width: 356, height: 11, rx: 5.5, fill: C.track })
   const fill = el(g, 'rect', { x: 48, y: 282, height: 11, rx: 5.5, fill: C.live })
-  const pace = el(g, 'rect', { y: 282, width: 3, height: 11, fill: '#3e3e3e' })
+  const pace = el(g, 'circle', { cy: 287.5, r: 4.5, fill: C.track, stroke: '#393c41', 'stroke-width': 2 })
   el(g, 'rect', { x: 48 + 356 * 0.9 - 1, y: 276, width: 2, height: 23, fill: C.ink })
   const ratio = tx({ x: 48, y: 319, size: 15, fill: C.ink3 })
   const boil = tx({ x: 404, y: 319, size: 15, fill: C.ink3, anchor: 'end' })
   const bars = [48, 170, 292].map((x) => el(g, 'rect', { x, y: 338, width: 111, height: 4, rx: 2 }))
   const value = (x: number, y: number) => {
-    const n = tx({ x, y, size: 27, weight: 500, fill: C.ink })
+    const n = tx({ x, y, size: 28.5, weight: 500, fill: C.ink })
     const u = tx({ x, y, size: 15, fill: C.ink3 })
     return (v: number, unit: string, known = true) => {
       const ok = known && isFinite(v)
@@ -217,9 +224,8 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
       u.text = ok ? unit : ''; u.x = x + measure(n) + 4
     }
   }
-  const facts = [value(48, 394), value(170, 394), value(292, 394)]
-  tx({ x: 170, y: 365, size: 15, fill: C.ink2, text: 'Ends near' })
-  const tiles = [value(64, 487), value(184, 487), value(306, 487)]
+  const facts = [value(48, 395), value(170, 395), value(292, 395)]
+  const tiles = [value(63, 487), value(184, 487), value(306, 487)]
 
   // The pace pill, the glyph and the line under the chart.
   const pill = el(g, 'rect', { y: 90, height: 28, rx: 14 })
@@ -229,8 +235,8 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
   el(glyph, 'path', { d: 'M480 485.5 L491.5 506 H468.5 Z', fill: '#dedac5', stroke: '#836100', 'stroke-width': 1.8, 'stroke-linejoin': 'round' })
   el(glyph, 'path', { d: 'M480 492.5 V499', stroke: '#836100', 'stroke-width': 2, 'stroke-linecap': 'round' })
   el(glyph, 'circle', { cx: 480, cy: 502.6, r: 1.2, fill: '#836100' })
-  const foot1 = tx({ x: 500, y: 491, size: 17, weight: 500, fill: C.ink })
-  const foot2 = tx({ x: 500, y: 513, size: 17, weight: 500, fill: C.ink })
+  const foot1 = tx({ x: 500, y: 491, size: 18, weight: 500, fill: C.ink })
+  const foot2 = tx({ x: 500, y: 513, size: 18, weight: 500, fill: C.ink })
 
   let last = -1, lastT = 0
   return {
@@ -248,23 +254,19 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
       last = s.k
       const kk = s.k, drip = isFinite(s.drip)
       p2.style.display = s.phase === 2 ? '' : 'none'
-      p2Label.text = s.phase === 2 ? 'P2' : ''
-      boilerTarget.setAttribute('d', kk ? `M${X0} ${py(93 * 0.12)}H${px(s.s)}` : '')
-      boilerLine.setAttribute('d', trace(LIVE, 0, kk, (p) => (p.c / 10) * 0.12))
+      p2Label.text = s.phase === 2 ? 'Phase 2' : ''
       // The target is a level per phase: a new segment at each change.
       let td = ''
       for (let i = 0; i <= kk; i++) td += `${i && LIVE[i].tp === LIVE[i - 1].tp ? 'L' : 'M'}${px(LIVE[i].tds / 10).toFixed(1)} ${py(LIVE[i].tp / 100).toFixed(1)}`
       pTarget.setAttribute('d', td)
       const bi = BEST.findIndex((p) => p.tds / 10 >= s.s)
       best.setAttribute('d', bi < 0 ? '' : `M${px(s.s)} ${py(sampleAt(BEST, s.s, 'p'))}` + trace(BEST, bi, BEST.length - 1, (p) => p.p / 100).replace(/^M/, 'L'))
-      wflow.setAttribute('d', trace(LIVE, 0, kk, () => 0))
       pump.setAttribute('d', trace(LIVE, 0, kk, (p) => p.f / 100))
-      const di = LIVE.findIndex((p) => p.w > 0)
-      cup.setAttribute('d', di < 0 || di > kk ? '' : trace(LIVE, Math.max(0, di - 1), kk, (p) => (p.w / 10 / 60) * 12))
       pres.setAttribute('d', trace(LIVE, 0, kk, (p) => p.p / 100))
+      cup.setAttribute('d', trace(LIVE, 0, kk, (p) => (p.w / 10 / 60) * 12))
       const nx = px(s.s)
-      now.setAttribute('x1', String(nx)); now.setAttribute('x2', String(nx))
-      dot.setAttribute('cx', String(nx)); dot.setAttribute('cy', String(py(LIVE[kk].p / 100)))
+      now.setAttribute('x', String(Math.round(nx)))
+      dot.setAttribute('cx', String(nx)); dot.setAttribute('cy', String(py((LIVE[kk].w / 10 / 60) * 12)))
 
       phase.text = `Phase ${s.phase}`
       hero.text = f1(s.w)
@@ -274,7 +276,7 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
         : left > 0 ? `${f1(left)} g to go · stops at ${f1(SHOT.target)} g` : `Stops at ${f1(SHOT.target)} g`
       fill.setAttribute('width', String(Math.max(11, 356 * Math.min(1, (Math.max(0, s.w) / SHOT.target) * 0.9))))
       pace.style.display = isFinite(s.pace) ? '' : 'none'
-      if (isFinite(s.pace)) pace.setAttribute('x', String(48 + 356 * (s.pace / SHOT.target) * 0.9 - 1.5))
+      if (isFinite(s.pace)) pace.setAttribute('cx', String(48 + 356 * (s.pace / SHOT.target) * 0.9))
       ratio.text = s.w > 0 ? `Ratio now 1:${fixed(s.w / SHOT.dose, 2)}` : 'Ratio now ––'
       boil.text = `Boiler ${f1(s.temp)} °C`
       bars[0].setAttribute('fill', drip ? C.ink : C.live)
@@ -286,9 +288,9 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
       tiles[0](s.s, 's'); tiles[1](s.bar, 'bar'); tiles[2](s.pump, 'ml/s')
 
       pillText.text = s.pill
-      const wpx = measure(pillText) + 24
-      pill.setAttribute('x', String(878 - wpx)); pill.setAttribute('width', String(wpx))
-      pillText.x = 878 - wpx / 2
+      const wpx = measure(pillText) + 20
+      pill.setAttribute('x', String(PILL_R - wpx)); pill.setAttribute('width', String(wpx))
+      pillText.x = PILL_R - wpx / 2
       const tone = TONE[s.tone]
       pill.setAttribute('fill', tone[0]); pillText.fill = tone[1]
       glyph.style.display = s.warn ? '' : 'none'

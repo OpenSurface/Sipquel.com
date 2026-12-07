@@ -23,6 +23,6 @@
 
 - **It is not a phone app.** The panel is the instrument; `sipquel.local` in a browser is a second screen when you want one.
 - **It never starts or stops a shot.** You use the machine's brew switch. A paired Fellow kettle heats only when you tap Heat water.
-- **It does not upload your brews.** Your journal, coffees and recipes are stored on the panel or its microSD card. The panel downloads updates and, from the next release, Coffee News and community recipes.
+- **It does not upload your brews.** Your journal, coffees and recipes are stored on the panel or its microSD card. The panel downloads updates and, from the next release, Coffee News with article photos and community recipes.
 
 <BetaButton primary />
