@@ -51,7 +51,7 @@ const cells = computed(() => {
   let time = s.value.time
   if (r.value.toleranceSeconds !== undefined) time += ` ± ${r.value.toleranceSeconds} s`
   const out = [
-    { k: e ? 'Machine' : 'Brewer', v: s.value.method },
+    { k: e ? 'Method' : 'Brewer', v: s.value.method },
     { k: e ? 'Dose → yield' : 'Dose → water', v: s.value.amounts },
     { k: 'Ratio', v: s.value.ratio },
     { k: 'Temperature', v: s.value.temp },
@@ -79,7 +79,7 @@ const cells = computed(() => {
     <p v-if="r.description" class="rc-description">{{ r.description }}</p>
 
     <figure v-if="r.type === 'espresso' && r.seconds" class="rc-plan-card">
-      <figcaption><b>The aim</b><span>Stop weight and time window, as the panel’s pace reads them</span></figcaption>
+      <figcaption><b>The aim</b><span>Dose to yield, and the time window the panel’s pace reads</span></figcaption>
       <EspressoAim :recipe="r" />
     </figure>
 

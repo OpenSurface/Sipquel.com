@@ -2,6 +2,10 @@
 
 <p class="lead">Sipquel runs on an ESP32-P4 touch panel and talks to your gear over Bluetooth and Wi-Fi. A morning espresso goes like this.</p>
 
+::: info Next release
+This page describes development firmware planned for the next release. The current over-the-air release, 0.4.5, has fewer of these features.
+:::
+
 ## 1. Home
 
 Home shows the coffee in the hopper and its rest window, the recipe's dose, yield, ratio and time, and each device with its state. One blue button leads to the next step: **Start brew** opens Brew.
@@ -36,7 +40,7 @@ Put the beans on your scale. Sipquel reads the weight live and locks the dose wh
 
 ## 5. Saved
 
-When the shot ends it is saved with dose, yield, ratio, time, first drip, peak pressure, the grind settings used and the full curve. Shots under 5 s are not kept. Rate it with a tap, add a note, and next time pull it again with the same settings, or keep it as a recipe.
+When the shot ends it is saved with dose, yield, ratio, time, first drip, peak pressure, the grind settings used and the full curve. A shot under 5 s is not filed in the journal. Rate it with a tap, add a note, and next time pull it again with the same settings, or keep it as a recipe.
 
 <Panel src="/screens/shot-done.webp" crop="14,62,424,468" alt="Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, on time, saved and rated four stars." caption="Saved when the shot ends, rated four stars." />
 
@@ -50,4 +54,4 @@ Every brew is in the journal with its curve and rating. Compare two shots side b
 
 On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your coffees and recipes, Bluetooth pairing and updates, on a second screen.
 
-Captures on this site are from the next firmware release, rendered by the firmware's own code with sample data.
+Captures on this site are of development firmware planned for the next release, rendered by the firmware's own code with sample data.

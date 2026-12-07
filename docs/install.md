@@ -3,6 +3,7 @@ title: Install Sipquel
 description: Install Sipquel on a new 7-inch ESP32-P4 panel from your browser.
 sidebar: false
 aside: false
+outline: false
 prev: false
 next: false
 ---

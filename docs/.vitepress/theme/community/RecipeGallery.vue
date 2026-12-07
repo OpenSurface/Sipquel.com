@@ -86,7 +86,7 @@ const shown = computed(() => {
 <style scoped>
 .rc-gallery { margin: 28px 0; }
 .rc-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 22px; }
-.rc-count { margin-left: 4px; color: var(--sq-ink-4); font-weight: 400; font-variant-numeric: tabular-nums; }
+.rc-count { margin-left: 4px; color: var(--sq-ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
 .rc-field select, .rc-field input { height: 48px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 400 15px var(--sq-font); }
 .rc-field input:focus, .rc-field select:focus { outline: none; border-color: var(--sq-accent); box-shadow: 0 0 0 3px var(--sq-accent-soft); }
 .rc-search { flex: 1 1 220px; }

@@ -2,6 +2,7 @@
 title: Share a recipe
 description: How to add your recipe to the Sipquel community library.
 aside: false
+outline: false
 ---
 
 # Share a recipe

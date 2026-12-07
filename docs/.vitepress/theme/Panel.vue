@@ -6,7 +6,7 @@ import { computed, ref } from 'vue'
 //
 // crop: "x,y,w,h" in the panel's 1024 x 600 pixels. Below 700 px wide the
 // figure shows only that window, so the panel's text stays readable on a
-// phone; tapping the window (a corner icon says so) opens the whole screen.
+// phone; tapping the window, or the button under it, opens the whole screen.
 // Wider, the whole screen shows.
 const props = defineProps<{ src: string; alt: string; caption?: string; crop?: string | number[]; eager?: boolean }>()
 const c = computed(() => {
@@ -23,10 +23,11 @@ const vars = computed(() => (c.value ? { '--x': c.value[0], '--y': c.value[1], '
       <div class="sq-glass-screen">
         <img :src="src" :alt="alt" width="1024" height="600" :loading="eager ? undefined : 'lazy'" decoding="async">
       </div>
-      <button v-if="c" type="button" class="sq-shot-exp" :aria-pressed="full" :aria-label="full ? 'Show the close-up' : 'Show the whole screen'" @click="full = !full">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="!full" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /><path v-else d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7" /></svg>
-      </button>
+      <button v-if="c" type="button" class="sq-shot-hit" tabindex="-1" aria-hidden="true" @click="full = !full" />
     </div>
+    <button v-if="c" type="button" class="sq-shot-exp" :aria-pressed="full" @click="full = !full">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="!full" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /><path v-else d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7" /></svg>{{ full ? 'Show the close-up' : 'Show the whole screen' }}
+    </button>
     <figcaption v-if="caption" class="sq-shot-cap"><span>{{ caption }}</span></figcaption>
   </figure>
 </template>

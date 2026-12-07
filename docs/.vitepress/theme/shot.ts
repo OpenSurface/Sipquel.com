@@ -150,7 +150,7 @@ export type ShotView = { render(t: number): void; density(k: number): void; redr
 // Words and numbers go on a canvas above the chart. An SVG or HTML text that
 // changes every frame would be re-reported as the page's largest paint; a
 // canvas never is, so the hero headline stays the LCP.
-type Txt = { x: number; y: number; size: number; weight?: number; fill: string; anchor?: 'end' | 'middle'; ls?: number; text: string }
+type Txt = { x: number; y: number; size: number; weight?: number; fill: string; anchor?: 'end' | 'middle'; ls?: number; halo?: string; text: string }
 const FONT = "'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"
 
 export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotView {
@@ -170,6 +170,8 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
       if (!t.text) continue
       ctx.font = font(t); setLs(t.ls || 0); ctx.fillStyle = t.fill
       ctx.textAlign = t.anchor === 'end' ? 'right' : t.anchor === 'middle' ? 'center' : 'left'
+      // A label the traces can cross keeps a thin ring of the card's colour.
+      if (t.halo) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = t.halo; ctx.strokeText(t.text, t.x, t.y) }
       ctx.fillText(t.text, t.x, t.y)
     }
   }
@@ -184,7 +186,7 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement): ShotVi
   tx({ x: X0 + 4, y: 202, size: 15, fill: '#52555a', text: 'Phase 1' })
   const stopY = Math.round(Y0 - (SHOT.target / 60) * 196)
   el(g, 'path', { d: `M${X0} ${stopY + 0.5}H${px(40) + 1}`, stroke: C.line2, 'stroke-width': 1, 'stroke-dasharray': '4 4', fill: 'none' })
-  tx({ x: X0 + 6, y: stopY + 17, size: 15, fill: '#52555a', text: `Stop ${f1(SHOT.target)} g` })
+  tx({ x: X0 + 6, y: stopY + 17, size: 15, fill: '#52555a', halo: '#ffffff', text: `Stop ${f1(SHOT.target)} g` })
   tx({ x: px(SHOT.plan), y: 225, size: 15, fill: '#52555a', anchor: 'middle', text: 'Aim' })
   const p2 = el(g, 'rect', { x: Math.round(px(7)), y: 208, width: 1, height: 197, fill: C.line2 })
   const p2Label = tx({ x: Math.round(px(7)) + 4, y: 202, size: 15, fill: '#52555a' })

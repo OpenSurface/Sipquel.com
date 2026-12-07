@@ -37,7 +37,7 @@ const year = new Date().getFullYear()
     </div>
     <div class="sq-foot-in sq-foot-low">
       <p>© {{ year }} Sipquel</p>
-      <p>Screens on this site are captures of the next firmware release, rendered by the firmware’s own code with sample data.</p>
+      <p>Screens on this site are captures of development firmware planned for the next release, rendered by the firmware’s own code with sample data.</p>
     </div>
   </footer>
 </template>
@@ -47,7 +47,7 @@ const year = new Date().getFullYear()
 .sq-foot-in { --fp: clamp(20px, 5vw, 56px); max-width: 1200px; margin: 0 auto; padding: 0 var(--fp); display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
 .sq-foot-brand { display: inline-flex; gap: 12px; align-items: center; text-decoration: none; color: var(--sq-ink); }
 .sq-foot-brand img { border-radius: 10px; }
-.sq-foot-brand b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.sq-foot-brand b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
 .sq-foot-cols { display: flex; gap: clamp(32px, 7vw, 96px); flex-wrap: wrap; }
 .sq-foot-cols .sq-foot-h { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--sq-ink-3); }
 .sq-foot-cols a { display: block; padding: 5px 0; font-size: 15px; color: var(--sq-ink-2); text-decoration: none; }

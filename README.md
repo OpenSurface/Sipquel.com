@@ -25,7 +25,7 @@ npm run recipes:test  # community tool tests
 | `docs/.vitepress/theme/custom.css` | The Sipquel dashboard look: light canvas, white cards, one blue accent (shared with the panel and sipquel.local) |
 | `docs/install.md`, `theme/Installer.vue` | The browser installer for a new panel (ESP Web Tools, pinned) |
 | `docs/public/firmware/p4_7inch/` | Signed over-the-air images and `manifest.json`; `web/` holds the installer manifest, regenerated per release (see `web/README.md`) |
-| `docs/public/screens/` | Captures of the next firmware release, rendered by the firmware's own code with sample data (1024 × 600, WebP and AVIF) |
+| `docs/public/screens/` | Captures of development firmware planned for the next release, rendered by the firmware's own code with sample data (1024 × 600, WebP and AVIF) |
 | `docs/public/` | Images, logo, favicon, share card, CNAME |
 | `community/` | The community recipe library, its tools and tests ([community/README.md](community/README.md)) |
 | `docs/recipes/` | The recipe gallery (`/recipes/`) and one page per recipe |

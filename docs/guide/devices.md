@@ -1,6 +1,6 @@
 <script setup>
 import ScaleList from '../.vitepress/theme/ScaleList.vue'
-import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
+import Crop from '../.vitepress/theme/Crop.vue'
 </script>
 
 # Supported devices
@@ -9,7 +9,7 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
 
 <div class="sq-devcards">
   <article>
-    <DeviceArt name="gaggiuino" />
+    <Crop src="/screens/devices.webp" r="520,302,480,214" alt="The Gaggiuino card on the panel’s Devices screen: Ready, the boiler at 93.0 °C and water at 80 %." />
     <span class="sq-pill is-good">Tested</span>
     <h2>Gaggiuino</h2>
     <p class="sq-devcards-k">Espresso machine · Wi-Fi</p>
@@ -21,7 +21,7 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
     <p class="sq-devcards-n">Tested with the real machine, with water-only shots so far.</p>
   </article>
   <article>
-    <DeviceArt name="motto80" />
+    <Crop src="/screens/devices.webp" r="520,72,480,214" alt="The Motto80 card on the panel’s Devices screen: Idle at 125 µm, burr speed 1200 rpm." />
     <span class="sq-pill is-good">Tested</span>
     <h2>BOOKOO Motto80</h2>
     <p class="sq-devcards-k">Grinder · Bluetooth</p>
@@ -33,7 +33,7 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
     <p class="sq-devcards-n">The collar stays manual: turn it to the target shown.</p>
   </article>
   <article>
-    <DeviceArt name="themis" />
+    <Crop src="/screens/devices.webp" r="24,72,480,214" alt="The Themis card on the panel’s Devices screen: Weighing, 0.0 g, battery 82 %." />
     <span class="sq-pill is-good">Tested</span>
     <h2>BOOKOO Themis</h2>
     <p class="sq-devcards-k">Scale · Bluetooth</p>
@@ -45,7 +45,6 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
     <p class="sq-devcards-n">Tested with one Themis on the bench. The Mini and the Ultra share one driver; testing both models is still open.</p>
   </article>
   <article>
-    <DeviceArt name="gaggimate" />
     <span class="sq-pill is-warn">Experimental</span>
     <h2>GaggiMate</h2>
     <p class="sq-devcards-k">Espresso machine · Wi-Fi</p>
@@ -56,7 +55,6 @@ import DeviceArt from '../.vitepress/theme/DeviceArt.vue'
     <p class="sq-devcards-n">Tested with a simulator, not yet with a real controller. Set the bench is not available yet, and GaggiMate's API has no shot history to link to.</p>
   </article>
   <article>
-    <DeviceArt name="kettle" />
     <span class="sq-pill is-warn">Experimental</span>
     <h2>Fellow Stagg EKG+, EKG Pro, EKG Pro Studio</h2>
     <p class="sq-devcards-k">Kettle · Bluetooth</p>
@@ -102,5 +100,7 @@ To connect, open **Devices → Add device → Scale**, choose your model and con
 - **Tested:** used with the real device. Gaggiuino so far with water-only shots; Motto80 readings and targets; BOOKOO Themis weight and Tare, on one scale.
 - **Experimental:** implemented, but not yet tested with the real device, or only in part.
 - **Next release:** in the firmware, not yet in an over-the-air update.
+
+This whole site describes development firmware planned for the next release. Features without a label are in that firmware too; the current over-the-air release, 0.4.5, has fewer of them.
 
 Missing your gear? Say so when you [join the beta](/guide/beta).

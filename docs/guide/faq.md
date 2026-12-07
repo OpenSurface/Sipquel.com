@@ -27,11 +27,11 @@ Coffees, recipes, baskets and the journal are stored on the panel's flash, or on
 
 ## Does the panel use the internet?
 
-Yes, for four things. This describes the next release; the current over-the-air version, 0.4.5, does not have Coffee News or community recipes.
+Yes, for four things. This describes the next release; the current over-the-air version, 0.4.5, does not have Coffee News or community recipes. A panel on that release shows 0.4.5 in **Settings → Updates**. Development builds show a shorter label such as 0.0.477 there, while the update feed numbers them 0.4.477.
 
 - It sets its clock from a network time server.
-- It checks the Sipquel.com repository on GitHub for updates once a day, and when you tap **Check for updates**.
-- It fetches Coffee News headlines, and the article photos where a story has one, from 14 coffee news sites, only when the standby layout is **Coffee news**.
+- It checks the Sipquel.com repository on GitHub for updates once a day (a setting, on by default), and when you tap **Check for updates**.
+- It fetches Coffee News headlines, and the article photos where a story has one, from 14 coffee news sites, only when the standby layout is **Coffee news**. For some sites it also reads the start of the article page to find its photo.
 - It loads community recipes from sipquel.com when you open **Recipes → Community**.
 
 It does not upload your brews.

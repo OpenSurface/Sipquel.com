@@ -82,6 +82,7 @@ const yTicks = computed(() => [0, Math.round(plan.value.water / 2), plan.value.w
 <style>
 .rc-plan-box { width: 100%; }
 .rc-plan { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sq-font); }
+.rc-plan:not(.is-mini) { height: 250px; }
 .rc-plan-line { fill: none; stroke: var(--sq-ink); stroke-width: 2.2; stroke-linecap: round; }
 .rc-plan-dash { fill: none; stroke: var(--sq-ink-3); stroke-width: 1.6; stroke-dasharray: 3 4; }
 .rc-plan.is-mini .rc-plan-line { stroke: var(--sq-accent); stroke-width: 2; }

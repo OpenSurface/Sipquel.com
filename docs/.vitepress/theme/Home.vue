@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import BetaButton from './BetaButton.vue'
-import DeviceArt from './DeviceArt.vue'
+import Crop from './Crop.vue'
 import ShotChart from './ShotChart.vue'
 import Story from './Story.vue'
 import { INSTALLER, KOFI_URL } from './site'
 
-// Every screen is a capture of the next firmware release, rendered by the
+// Every screen is a capture of development firmware planned for the next
+// release, rendered by the
 // panel's own LVGL code in the fixture runner from one curated bench: real
 // coffee names, devices connected, one morning (Fri 20 Nov, 07:42). The house
 // espresso pulled at 07:42 is the shot the hero replays, the numbers band
@@ -57,35 +58,33 @@ const standbyWins = {
 }
 const cropVars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
 
-// Three facts, each with what the panel shows for it.
-// The 12 scale protocol families (docs/SCALE_SUPPORT.md in the firmware).
-const scales = ['BOOKOO', 'Acaia', 'Decent', 'DiFluid', 'Eclair', 'Eureka', 'Felicita', 'Timemore', 'Timemore Dot', 'Varia', 'WeighMyBru', 'MyScale']
 
 const devices = [
-  { art: 'gaggiuino', name: 'Gaggiuino', kind: 'Espresso machine · Wi-Fi', s: 'Tested', p: 'Live pressure, flow, temperature and the shot curve. Set the bench writes recipe targets.', n: 'Tested with water-only shots so far.' },
-  { art: 'motto80', name: 'BOOKOO Motto80', kind: 'Grinder · Bluetooth', s: 'Tested', p: 'Reads the grind size and records every grind. Sets the preset, burr and feeder speed.', n: 'The collar stays manual.' },
-  { art: 'themis', name: 'BOOKOO Themis', kind: 'Scale · Bluetooth', s: 'Tested', p: 'Live weight and Tare for the dose, each shot and each pour.', n: 'Tested with one Themis; the Mini and Ultra share one driver.' },
+  { r: [520, 302, 480, 214], alt: 'The Gaggiuino card on the panel’s Devices screen: Ready, the boiler at 93.0 °C, water 80 %.', art: 'gaggiuino', name: 'Gaggiuino', kind: 'Espresso machine · Wi-Fi', s: 'Tested', p: 'Live pressure, flow, temperature and the shot curve. Set the bench writes recipe targets.', n: 'Tested with water-only shots so far.' },
+  { r: [520, 72, 480, 214], alt: 'The Motto80 card on the panel’s Devices screen: Idle at 125 µm, burr speed 1200 rpm.', art: 'motto80', name: 'BOOKOO Motto80', kind: 'Grinder · Bluetooth', s: 'Tested', p: 'Reads the grind size and records every grind. Sets the preset, burr and feeder speed.', n: 'The collar stays manual.' },
+  { r: [24, 72, 480, 214], alt: 'The Themis card on the panel’s Devices screen: Weighing, 0.0 g, battery 82 %.', art: 'themis', name: 'BOOKOO Themis', kind: 'Scale · Bluetooth', s: 'Tested', p: 'Live weight and Tare for the dose, each shot and each pour.', n: 'Tested with one Themis; the Mini and Ultra share one driver.' },
 ]
 const devicesMore = [
-  { art: 'gaggimate', name: 'GaggiMate', s: 'Experimental', p: 'Live readings, curves and profile selection. Tested with a simulator, not yet a real controller.' },
-  { art: 'kettle', name: 'Fellow Stagg EKG+, EKG Pro, Pro Studio', s: 'Experimental', p: 'Water temperature and target; heats only when you tap. Not yet tested with a real kettle.' },
-  { art: 'themis', name: '12 Bluetooth scale families', s: 'Next release', p: 'Acaia, Decent, DiFluid, Felicita, Timemore, Varia and more. Software checked.', href: '/guide/devices#bluetooth-scales' },
+  { name: 'GaggiMate', s: 'Experimental', p: 'Live readings, curves and profile selection. Tested with a simulator, not yet a real controller.' },
+  { name: 'Fellow Stagg EKG+, EKG Pro, Pro Studio', s: 'Experimental', p: 'Water temperature and target; heats only when you tap. Not yet tested with a real kettle.' },
+  { name: '12 Bluetooth scale families', s: 'Next release', p: 'BOOKOO Themis is tested with a real scale; the other families have passed software checks. See the models and Bluetooth names.', href: '/guide/devices#bluetooth-scales' },
 ]
 
+const webPage = ref('web-shot')
 const web = [
+  { id: 'web-shot', t: 'Brew', alt: 'The companion’s Brew page 21 s into a shot: 26.0 g of 36.0 g in the cup, 7.7 bar, 1.8 g/s, the boiler at 93.1 °C, and the live chart of pressure, pump flow and cup weight.' },
   { id: 'web-journal', t: 'Journal', alt: 'The companion’s journal on a phone: today’s Kenya Gatomboya AA shot at 07:41, rated 4, and yesterday’s brews of the other coffees.' },
   { id: 'web-overview', t: 'Home', alt: 'The companion’s Home on a phone: the next shot, House espresso on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.0, 30 s, a Go to Brew button, and Kenya Gatomboya AA on day 12 of its rest window.' },
-  { id: 'web-shot', t: 'Brew', alt: 'The companion’s Brew page 21 s into a shot: 26.0 g of 36.0 g in the cup, 7.7 bar, 1.8 g/s, the boiler at 93.1 °C, and the live chart of pressure, pump flow and cup weight.' },
 ]
 
 // m: the window a phone shows, so the text stays readable.
 const gallery = [
-  { id: 'brewers', title: 'Brewers', m: [14, 124, 400, 412], alt: 'Choose a brewer: V60, Kalita Wave, Chemex, Origami, April, Stagg, Melitta, AeroPress, French press and Clever, each with its number of recipes.' },
   { id: 'beans', title: 'Beans', m: [16, 120, 330, 340], alt: 'Beans by freshness: four coffees at their peak with the grams left in each bag, and Kenya Gatomboya AA in the hopper.' },
   { id: 'grinder', title: 'Grinder', m: [20, 70, 396, 446], alt: 'The Motto80 page: idle at 125 µm, at the recipe, with burr and feeder speeds, lifetime grinds and the last grind.' },
   { id: 'devices', title: 'Devices', m: [16, 72, 488, 452], alt: 'Devices: a Themis scale at 82 % battery, a Motto80 idle at 125 µm, a kettle entered by hand at 100 °C and a Gaggiuino ready at 93.0 °C.' },
   { id: 'home-pour', title: 'Home, pour-over', m: [0, 0, 412, 532], alt: 'Home in pour-over: Colombia Pink Bourbon at its peak, the Better 1-Cup V60 recipe, and the last brew rated five stars.' },
   { id: 'bench-simple', title: 'Simple bench', m: [96, 76, 420, 340], alt: 'The simple bench layout: Better 1-Cup on a V60 with 15.0 g of coffee, 250 g of water, the kettle at 100 °C, grind 650 µm, and Prepare brew.' },
+  { id: 'home-night', title: 'Home, Night theme', m: [0, 0, 412, 532], alt: 'Home in the Night theme: Kenya Gatomboya AA, the house espresso recipe, and the scale, grinder and machine with their state.' },
   { id: 'settings', title: 'Settings', m: [340, 76, 480, 400], alt: 'Settings, Display: brightness, the Night, Day or Auto theme, the bench layout, the standby layout and how often the news refreshes.' },
 ]
 const vars = (r: number[], m?: number[]) => { const q = m ?? r; return { '--cx': r[0], '--cy': r[1], '--cw': r[2], '--ch': r[3], '--mx': q[0], '--my': q[1], '--mw': q[2], '--mh': q[3] } }
@@ -110,16 +109,10 @@ function countUp() {
 }
 
 const page = ref<HTMLElement | null>(null)
-const phonesScroll = ref(false)
-let mqPhones: MediaQueryList | null = null
-const onPhones = () => { phonesScroll.value = !!mqPhones?.matches }
 const nums = ref<HTMLElement | null>(null)
 const strip = ref<HTMLElement | null>(null)
 let rio: IntersectionObserver | null = null
 let nio: IntersectionObserver | null = null
-onMounted(() => {
-  mqPhones = window.matchMedia('(max-width: 720px)'); onPhones(); mqPhones.addEventListener('change', onPhones)
-})
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
   if (nums.value && nums.value.getBoundingClientRect().top > window.innerHeight) {
@@ -131,7 +124,7 @@ onMounted(() => {
   rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); rio!.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
   els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.height && r.top > window.innerHeight) { el.classList.add('rv'); rio!.observe(el) } })
 })
-onBeforeUnmount(() => { mqPhones?.removeEventListener('change', onPhones); rio?.disconnect(); nio?.disconnect(); cancelAnimationFrame(countRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('scroll', onScrollEnd); clearTimeout(rvT); document.documentElement.classList.remove('sq-nav-dark2') })
+onBeforeUnmount(() => { rio?.disconnect(); nio?.disconnect(); cancelAnimationFrame(countRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('scroll', onScrollEnd); clearTimeout(rvT); document.documentElement.classList.remove('sq-nav-dark2') })
 
 // The navigation bar turns dark while a dark band passes under it.
 let navRaf = 0
@@ -224,28 +217,18 @@ function scrollStrip(dir: number) {
             </div>
           </div>
         </article>
-        <article class="sqh-spec" data-reveal style="--d: 70ms">
+        <article class="sqh-spec is-updates" data-reveal style="--d: 70ms">
           <div class="sqh-spec-copy">
-            <b class="sqh-spec-n">12</b>
-            <h3>Bluetooth scale families <span class="sq-pill is-grey">Next release</span></h3>
-            <p>BOOKOO Themis is tested with a real scale; the others have passed software checks. <a href="/guide/devices#bluetooth-scales">Models and Bluetooth names<span aria-hidden="true"> →</span></a></p>
+            <p class="sqh-tile-k">Updates</p>
+            <h3>Signed updates over Wi-Fi</h3>
+            <p>The panel checks for a new version once a day, or when you ask. Nothing installs until you say so, and you keep brewing while it downloads.</p>
           </div>
-          <ul class="sqh-scales" aria-label="Scale families">
-            <li v-for="(f, i) in scales" :key="f" :class="{ on: i === 0 }">{{ f }}</li>
-          </ul>
-        </article>
-        <article class="sqh-spec" data-reveal style="--d: 140ms">
-          <div class="sqh-spec-copy">
-            <b class="sqh-spec-n is-text">ECDSA P-256</b>
-            <h3>Signed updates</h3>
-            <p>The update list is signed and checked against a key built into the firmware; the download must match its SHA-256 and size. <b>Settings → Updates</b> shows a new version with its notes. Tap Install: it downloads in the background, and the panel restarts only when you tap Restart now.</p>
-          </div>
-          <figure class="sqh-crop-box">
-            <div class="sqh-crop" :style="vars([340, 84, 648, 226], [580, 136, 400, 124])">
-              <img :src="shot('updates')" width="1024" height="600" loading="lazy" decoding="async" alt="Settings, Updates: installed firmware 0.0.477 on app0, New firmware is available with an Install button, and Release notes.">
-            </div>
-            <figcaption class="sqh-spec-cap">From the firmware’s test fixture; the version numbers are sample values.</figcaption>
-          </figure>
+          <ol class="sqh-upd">
+            <li><b>Settings → Updates</b><span>Shows the new version and its release notes.</span></li>
+            <li><b>Install</b><span>Downloads in the background and checks it against the signed update list.</span></li>
+            <li><b>Restart now</b><span>Starts the new version. If Home and your settings do not load, the panel goes back to the previous one.</span></li>
+          </ol>
+          <p class="sqh-spec-foot">The update list is signed with ECDSA P-256 and checked against a key built into the firmware; the download must match its SHA-256 and size.</p>
         </article>
       </div>
     </section>
@@ -259,7 +242,7 @@ function scrollStrip(dir: number) {
       </header>
       <div class="sqh-devs">
         <article v-for="(d, i) in devices" :key="d.name" class="sqh-dev" data-reveal :style="{ '--d': i * 70 + 'ms' }">
-          <DeviceArt :name="d.art" class="sqh-dev-art" />
+          <Crop :src="shot('devices')" :r="d.r" :alt="d.alt" class="sqh-dev-art" />
           <span class="sq-pill is-good">{{ d.s }}</span>
           <h3>{{ d.name }}</h3>
           <p class="sqh-dev-kind">{{ d.kind }}</p>
@@ -269,10 +252,9 @@ function scrollStrip(dir: number) {
       </div>
       <ul class="sqh-devmore" data-reveal>
         <li v-for="d in devicesMore" :key="d.name">
-          <DeviceArt :name="d.art" class="sqh-devmore-art" />
           <div>
             <span class="sq-pill" :class="d.s === 'Experimental' ? 'is-warn' : 'is-grey'">{{ d.s }}</span>
-            <b><a v-if="d.href" :href="d.href">{{ d.name }}</a><template v-else>{{ d.name }}</template></b>
+            <b><a v-if="d.href" :href="d.href">{{ d.name }} <span aria-hidden="true">→</span></a><template v-else>{{ d.name }}</template></b>
             <span>{{ d.p }}</span>
           </div>
         </li>
@@ -293,14 +275,18 @@ function scrollStrip(dir: number) {
             <li>Coffees: add, edit, freeze and thaw</li>
             <li>Recipes, Bluetooth pairing, Motto80 speeds and presets, updates</li>
           </ul>
-          <p class="sqh-phone-note">Captured from the next release with the same sample bench as the panel.</p>
+          <p class="sqh-phone-note">Captured from the same development firmware and sample bench as the panel.</p>
         </div>
-        <div class="sqh-phones" data-reveal :tabindex="phonesScroll ? 0 : undefined" role="group" aria-label="Three pages of sipquel.local">
-          <figure v-for="(w, i) in web" :key="w.id" class="sqh-ph" :class="'is-' + i">
-            <div class="sqh-ph-body"><img :src="shot(w.id)" width="390" height="844" loading="lazy" decoding="async" :alt="w.alt"></div>
-            <figcaption>{{ w.t }}</figcaption>
-          </figure>
-        </div>
+        <figure class="sqh-phones" data-reveal>
+          <div class="sq-seg sqh-ph-seg" role="group" aria-label="Page of sipquel.local">
+            <button v-for="w in web" :key="w.id" type="button" :aria-pressed="webPage === w.id" @click="webPage = w.id">{{ w.t }}</button>
+          </div>
+          <div class="sqh-ph">
+            <div class="sqh-ph-body">
+              <img v-for="w in web" :key="w.id" :class="{ on: webPage === w.id }" :src="shot(w.id)" width="390" height="844" loading="lazy" decoding="async" :alt="w.alt" :aria-hidden="webPage !== w.id">
+            </div>
+          </div>
+        </figure>
       </div>
     </section>
 
@@ -328,10 +314,7 @@ function scrollStrip(dir: number) {
               </picture>
             </div>
           </div>
-          <div class="sqh-night-floor" :class="'is-' + standby" aria-hidden="true">
-            <img class="is-bench" :src="shot('standby-night')" width="1024" height="600" loading="lazy" decoding="async" alt="">
-            <img class="is-news" :src="shot('news-night')" width="1024" height="600" loading="lazy" decoding="async" alt="">
-          </div>
+          <span class="sqh-night-glow" aria-hidden="true" />
           <!-- Phones: two readable windows of the same capture. -->
           <div class="sqh-night-wins">
             <div v-for="(w, i) in standbyWins[standby]" :key="standby + i" class="sqh-night-win" :style="cropVars(w.r)">
@@ -339,7 +322,7 @@ function scrollStrip(dir: number) {
             </div>
           </div>
           <figcaption v-if="standby === 'bench'">The bench layout in the Night theme, a moment after the 07:42 shot.</figcaption>
-          <figcaption v-else>Coffee News from the firmware’s test fixture: a real feed item with a stand-in photo by Luai Al-Mamari (<a href="https://commons.wikimedia.org/wiki/File:Yemeni_Coffee_Natural_Processing.jpg" target="_blank" rel="noopener">CC BY-SA 4.0<span class="sq-sr"> (opens in a new tab)</span></a>), not the publisher’s image. Not yet seen on a panel.</figcaption>
+          <figcaption v-else>A real feed item from 4 December, on standby the next evening. Stand-in photo by Luai Al-Mamari (<a href="https://commons.wikimedia.org/wiki/File:Yemeni_Coffee_Natural_Processing.jpg" target="_blank" rel="noopener">CC BY-SA 4.0<span class="sq-sr"> (opens in a new tab)</span></a>). Coffee News comes with the next release.</figcaption>
         </figure>
         <ul class="sqh-night-list" data-reveal>
           <li><b>Wakes into Brew</b>A touch wakes standby. A weight change on the scale, a grinder start or a shot starting lights the screen and opens Brew. When the screen is fully off, you choose 1, 2 or 3 taps to wake it.</li>
@@ -355,7 +338,7 @@ function scrollStrip(dir: number) {
         <header class="sqh-head">
           <p class="sqh-eyebrow">Real captures</p>
           <h2 id="sqh-film-title">More screens</h2>
-          <p>Recipes, brewers, beans, grinder, devices and settings.</p>
+          <p>Beans, grinder, devices, pour-over, the Night theme and settings.</p>
         </header>
         <div class="sqh-film-nav">
           <button type="button" aria-label="Previous screens" @click="scrollStrip(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
@@ -493,19 +476,25 @@ function scrollStrip(dir: number) {
 .sqh-spec-copy a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sqh-spec .sqh-crop-box { flex-direction: column; align-items: center; }
 .sqh-spec-cap { align-self: stretch; margin-top: 12px; font-size: 13px; color: var(--sq-ink-4); text-align: center; }
-/* The 12 families, set as type: two columns of names, BOOKOO tested. */
-.sqh-scales { list-style: none; margin: auto 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--sq-line); }
-.sqh-scales li { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--sq-line); font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--sq-ink-2); }
-.sqh-scales li.on { color: var(--sq-ink); font-weight: 600; }
-.sqh-scales li.on::after { content: "Tested"; padding: 3px 8px; border-radius: 999px; background: var(--sq-good-soft); color: var(--sq-good); font-size: 12px; font-weight: 600; }
+/* Updates: what you see, in order, then the fine print. */
+.sqh-spec.is-updates { grid-column: 1 / -1; }
+.sqh-spec.is-updates h3 { margin-top: 12px; font-size: clamp(22px, 1.9vw, 27px); letter-spacing: -.03em; }
+.sqh-upd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: upd; }
+.sqh-upd li { position: relative; margin: 0; padding: 20px 20px 20px 62px; border-radius: 16px; background: var(--sq-bg); counter-increment: upd; }
+.sqh-upd li::before { content: counter(upd); position: absolute; left: 18px; top: 16px; font-size: 32px; line-height: 1; font-weight: 300; letter-spacing: -.04em; color: var(--sq-accent); font-variant-numeric: tabular-nums; }
+.sqh-upd b { display: block; font-size: 16px; font-weight: 600; color: var(--sq-ink); }
+.sqh-upd span { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--sq-ink-3); }
+.sqh-spec-foot { font-size: 13.5px !important; line-height: 1.5; color: var(--sq-ink-3); }
 @media (min-width: 1024px) {
   .sqh-spec.is-recipes { display: grid; grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr); column-gap: 40px; align-items: center; }
+  .sqh-spec.is-updates { display: grid; grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr); column-gap: 40px; row-gap: 18px; align-items: center; }
+  .sqh-spec.is-updates .sqh-spec-foot { grid-column: 2; }
 }
 
 /* Works with */
 .sqh-devs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .sqh-dev { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border-radius: 24px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
-.sqh-dev-art { width: 100%; height: 170px; margin-bottom: 18px; padding: 14px 0 6px; border-radius: 16px; background: radial-gradient(80% 90% at 50% 100%, #f1f2f5, #fafafb); }
+.sqh-dev-art { margin-bottom: 20px; }
 .sqh-dev h3 { margin-top: 14px; font-size: 22px; font-weight: 600; letter-spacing: -.025em; }
 .sqh-dev-kind { margin-top: 2px !important; font-size: 14px; color: var(--sq-ink-3); }
 .sqh-dev p:not(.sqh-dev-kind) { margin-top: 12px !important; font-size: 15.5px; line-height: 1.55; color: var(--sq-ink-3); }
@@ -513,25 +502,26 @@ function scrollStrip(dir: number) {
 .sqh-devmore { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .sqh-devmore li { display: flex; gap: 16px; align-items: flex-start; margin: 0; padding: 20px 22px; border-radius: 20px; border: 1px solid var(--sq-line); font-size: 14.5px; line-height: 1.5; color: var(--sq-ink-3); }
 .sqh-devmore li > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.sqh-devmore-art { flex: none; width: 76px; height: 56px; }
 .sqh-devmore b { font-size: 16.5px; font-weight: 600; color: var(--sq-ink); letter-spacing: -.01em; }
 .sqh-devmore a { color: var(--sq-ink); text-decoration: underline; text-decoration-color: var(--sq-surface-3); text-underline-offset: 4px; }
 .sqh-devmore a:hover { text-decoration-color: var(--sq-ink); }
 
-/* Phone: three phones in a row, the middle one raised, nothing hidden. */
+/* Phone: one readable phone, its page chosen above it. */
 .sqh-phone { position: relative; }
-.sqh-phone-in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr); gap: 56px; align-items: center; }
+.sqh-phone-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
 .sqh-phone h2 { margin-top: 16px; font-size: clamp(36px, 3.8vw, 54px); text-wrap: balance; line-height: 1.02; font-weight: 600; letter-spacing: -.04em; }
 .sqh-phone-copy > p:not(.sqh-eyebrow):not(.sqh-phone-note) { margin-top: 20px !important; font-size: 17px; line-height: 1.55; color: var(--sq-ink-3); max-width: 480px; }
 .sqh-phone ul { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--sq-line); max-width: 480px; }
 .sqh-phone li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--sq-line); font-size: 15.5px; line-height: 1.5; color: var(--sq-ink-2); }
 .sqh-phone-note { margin-top: 16px !important; font-size: 13.5px; color: var(--sq-ink-3); }
-.sqh-phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); align-items: start; }
-.sqh-ph { min-width: 0; }
-.sqh-ph.is-0, .sqh-ph.is-2 { margin-top: 56px !important; }
-.sqh-ph-body { padding: 7px; border-radius: 34px; background: #0d0e11; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), 0 40px 70px -34px rgba(16, 24, 40, .45); }
-.sqh-ph img { display: block; width: 100%; height: auto; border-radius: 27px; }
-.sqh-ph figcaption { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; color: var(--sq-ink-2); }
+.sqh-phones { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.sqh-phones::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 56%; width: 120%; height: 70%; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(62, 106, 225, .14), rgba(62, 106, 225, 0)); pointer-events: none; }
+.sqh-ph { width: min(330px, 100%); }
+.sqh-ph-body { position: relative; padding: 8px; border-radius: 46px; background: #0d0e11; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), 0 2px 3px rgba(16, 24, 40, .12), 0 50px 80px -40px rgba(16, 24, 40, .5); }
+.sqh-ph-body::before { content: ""; display: block; aspect-ratio: 390 / 844; }
+.sqh-ph img { position: absolute; left: 8px; top: 8px; width: calc(100% - 16px); height: calc(100% - 16px); max-width: none !important; border-radius: 38px; opacity: 0; transition: opacity .45s var(--ease); }
+.sqh-ph img.on { opacity: 1; }
 
 /* Standby: the second dark moment */
 .sqh-night { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(96px, 11vw, 160px); padding: clamp(96px, 11vw, 160px) 0 clamp(80px, 9vw, 128px); background: #0b0c0f; color: #e8e9ec; }
@@ -548,11 +538,8 @@ function scrollStrip(dir: number) {
 .sqh-night-scr { position: relative; aspect-ratio: 1024 / 600; overflow: hidden; border-radius: clamp(4px, .55vw, 8px); background: #0f1115; }
 .sqh-night-scr img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: opacity .6s var(--ease); }
 .sqh-night-scr.is-bench .is-news, .sqh-night-scr.is-news .is-bench { opacity: 0; }
-.sqh-night-floor { position: relative; height: 120px; margin-top: 2px; overflow: hidden; opacity: .1; pointer-events: none; padding: 0 clamp(5px, 1%, 11px);
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%); }
-/* Each mirror hangs from the floor's top edge: placed just above it, flipped about its own bottom. */
-.sqh-night-floor img { position: absolute; left: clamp(5px, 1%, 11px); bottom: 100%; display: block; width: calc(100% - 2 * clamp(5px, 1%, 11px)); max-width: none !important; height: auto; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(1.5px); transition: opacity .6s var(--ease); }
-.sqh-night-floor.is-bench .is-news, .sqh-night-floor.is-news .is-bench { opacity: 0; }
+.sqh-night-glow { display: block; width: 78%; height: 46px; margin: -6px auto 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(62, 106, 225, .34), rgba(62, 106, 225, 0)); filter: blur(10px); }
 .sqh-night-wins { display: none; }
 .sqh-night-stage figcaption a { color: #c9ccd3; text-decoration: underline; text-underline-offset: 3px; }
 /* The layout switch, as the panel's own segmented control, in Night. */
@@ -561,7 +548,7 @@ function scrollStrip(dir: number) {
 .sqh-night-seg button:hover { color: #fff; }
 .sqh-night-seg button[aria-pressed="true"] { background: #2a2d34; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
 .sqh-night-seg .sqh-night-tag { padding: 3px 7px; font-size: 11px; }
-.sqh-night-stage figcaption { margin: -84px auto 0; max-width: 760px; position: relative; text-align: center; font-size: 13.5px; line-height: 1.5; color: #9a9ea7; }
+.sqh-night-stage figcaption { margin: 18px auto 0; max-width: 760px; position: relative; text-align: center; font-size: 13.5px; line-height: 1.5; color: #9a9ea7; }
 .sqh-night-list { list-style: none; margin: 64px auto 0; padding: 0; max-width: 1044px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .sqh-night-list li { margin: 0; padding: 22px 24px; border-radius: 20px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); font-size: 15px; line-height: 1.55; color: #a9adb6; }
 .sqh-night-list b { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: #f2f3f5; font-size: 16.5px; font-weight: 600; }
@@ -598,7 +585,7 @@ function scrollStrip(dir: number) {
 .sqh-final .sq-btn-ghost:hover { border-color: rgba(255, 255, 255, .6); }
 .sqh-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sqh-steps li { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 18px 20px; border-radius: 16px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
-.sqh-steps li > span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sq-accent); color: #fff; font-size: 14px; font-weight: 700; }
+.sqh-steps li > span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sq-accent); color: #fff; font-size: 14px; font-weight: 600; }
 .sqh-steps b { display: block; font-size: 16px; font-weight: 600; color: #fff; }
 .sqh-steps div { font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .7); }
 .sqh-steps a { white-space: nowrap; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .4); text-underline-offset: 3px; }
@@ -613,24 +600,15 @@ function scrollStrip(dir: number) {
 .sqh [data-reveal].rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .sqh-crop, .sqh-crop img { transition: none; } .sqh-hot::after { animation: none !important; } }
 
-@media (max-width: 1279px) {
-  /* The phones stack under the copy, each wide enough to read. */
-  .sqh-phone-in { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .sqh-phone-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
-  .sqh-phone-copy > .sqh-eyebrow, .sqh-phone-copy > h2, .sqh-phone-copy > p:not(.sqh-phone-note) { grid-column: 1; }
-  .sqh-phone-copy > ul { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; }
-  .sqh-phone-note { grid-column: 2; }
-  .sqh-phones { max-width: 820px; margin: 0 auto; }
-}
 @media (max-width: 1023px) {
   .sqh-bento, .sqh-devs, .sqh-devmore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sqh-tile.is-wide, .sqh-tile.is-full { grid-column: 1 / -1; }
   .sqh-final, .sqh-phone-in { grid-template-columns: minmax(0, 1fr); }
   .sqh-night-list { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
-  .sqh-phones { max-width: 720px; }
+  .sqh-upd { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .sqh-night-panel, .sqh-night-floor { display: none; }
+  .sqh-night-panel, .sqh-night-glow { display: none; }
   .sqh-night-wins { display: grid; gap: 10px; }
   .sqh-night-win { position: relative; overflow: hidden; aspect-ratio: var(--w) / var(--h); border-radius: 14px; background: #121418; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
   .sqh-night-win img { position: absolute; max-width: none !important; display: block; height: auto; width: calc(1024 / var(--w) * 100%); left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
@@ -655,18 +633,10 @@ function scrollStrip(dir: number) {
   /* A window that runs past the right edge of its card fades out there. */
   .sqh-tile .sqh-crop { width: 100%; }
   .sqh-crop.has-hot { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent); }
-  /* Phones: one readable phone at a time, Home first, swiped sideways. */
-  .sqh-phones { display: flex; gap: 14px; margin: 0 -20px; padding: 4px 20px 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
-  .sqh-phones::-webkit-scrollbar { display: none; }
-  .sqh-ph { flex: 0 0 min(72vw, 300px); scroll-snap-align: center; }
-  .sqh-ph.is-1 { order: -1; }
-  .sqh-ph.is-0, .sqh-ph.is-2 { margin-top: 0 !important; }
-  .sqh-ph-body { padding: 5px; border-radius: 30px; }
-  .sqh-ph img { border-radius: 25px; }
+  .sqh-ph { width: min(300px, 80vw); }
   .sqh-night-head { text-align: left; }
   .sqh-night-head > p:not(.sqh-eyebrow) { font-size: 17px; }
-  .sqh-night-floor { height: 64px; }
-  .sqh-night-stage figcaption { margin-top: -36px; text-align: left; }
+  .sqh-night-stage figcaption { text-align: left; }
   .sqh-night-seg { margin-top: 24px; }
   .sqh-film-nav { display: none; }
   .sqh-strip { gap: 12px; }

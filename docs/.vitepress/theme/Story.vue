@@ -36,7 +36,7 @@ const caps: Cap[] = [
   { n: '03', label: 'Shot', title: 'The shot, live',
     text: 'The cup weight in 120-pixel numerals. Pressure, pump flow and cup weight, redrawn as each machine reading arrives, against the machine’s pressure target, your best-rated shot of this coffee, the stop weight and the recipe’s time window.' },
   { n: '04', label: 'Saved', title: 'Saved when the shot ends',
-    text: 'Ratio, time, first drip, peak pressure, the grind used and the full curve. Rate it, pull it again or keep it as a recipe. Shots under 5 s are not kept.' },
+    text: 'Ratio, time, first drip, peak pressure, the grind used and the full curve. Rate it, pull it again or keep it as a recipe. A shot under 5 s is not filed in the journal.' },
   { n: '05', label: 'Pour-over', title: 'Pour-over, step by step',
     text: 'Each pour has a target weight and time. Your scale fills it in live, and the finished brew is drawn over the plan.' },
   { n: '06', label: 'Journal', title: 'Journal',
@@ -45,32 +45,35 @@ const caps: Cap[] = [
 
 // Spotlights: a whole card of the capture (x, y, w, h in the panel's
 // 1024 x 600 pixels), lit while the chapter's progress is between from and to.
-type Spot = { from: number; to: number; r: [number, number, number, number]; label: string }
+type Spot = { from: number; to: number; r: [number, number, number, number]; label: string; img?: string }
 type Chapter = { cap: number; span: number; spots: Spot[]; dark?: boolean }
 const CH: Chapter[] = [
   { cap: 0, span: 0.75, spots: [
-    { from: 0.12, to: 0.5, r: [22, 419, 348, 93], label: 'Scale, grinder and machine, live' },
-    { from: 0.54, to: 1, r: [414, 77, 588, 268], label: 'The recipe and the next step' }] },
+    { from: 0.12, to: 0.5, r: [22, 419, 348, 93], label: 'Scale, grinder and machine, live', img: 'home' },
+    { from: 0.54, to: 1, r: [414, 77, 588, 268], label: 'The recipe and the next step', img: 'home' }] },
   { cap: 1, span: 0.8, spots: [
-    { from: 0.1, to: 0.46, r: [452, 72, 548, 180], label: 'Locks in when the scale is still' },
-    { from: 0.58, to: 1, r: [24, 72, 404, 300], label: 'At temperature: you start the shot' }] },
-  { cap: 2, span: 1.15, dark: true, spots: [
+    { from: 0.1, to: 0.46, r: [452, 72, 548, 180], label: 'Locks in when the scale is still', img: 'dose' },
+    { from: 0.58, to: 1, r: [24, 72, 404, 300], label: 'At temperature: you start the shot', img: 'ready' }] },
+  { cap: 2, span: 1.15, spots: [
     { from: 0.2, to: 0.46, r: [24, 72, 404, 450], label: 'Cup weight, first drip and the finish it expects' },
     { from: 0.5, to: 0.76, r: [452, 72, 548, 380], label: 'Against the machine’s targets and your best shot' },
     { from: 0.8, to: 1, r: [456, 462, 226, 66], label: 'Estimated finish against the 30.0 ± 2.0 s aim' }] },
-  { cap: 3, span: 0.65, dark: true, spots: [
-    { from: 0.18, to: 0.56, r: [36, 300, 368, 116], label: 'Rated with a tap' },
-    { from: 0.6, to: 1, r: [452, 468, 548, 56], label: 'Pull it again, or keep it as a recipe' }] },
+  { cap: 3, span: 0.65, spots: [
+    { from: 0.18, to: 0.56, r: [36, 300, 368, 116], label: 'Rated with a tap', img: 'shot-done' },
+    { from: 0.6, to: 1, r: [452, 468, 548, 56], label: 'Pull it again, or keep it as a recipe', img: 'shot-done' }] },
   { cap: 4, span: 0.85, spots: [
-    { from: 0.1, to: 0.44, r: [48, 302, 344, 112], label: 'The pour you are on, with its target' },
-    { from: 0.58, to: 1, r: [432, 170, 568, 282], label: 'This brew against the plan' }] },
+    { from: 0.1, to: 0.44, r: [48, 302, 344, 112], label: 'The pour you are on, with its target', img: 'pour' },
+    { from: 0.58, to: 1, r: [432, 170, 568, 282], label: 'This brew against the plan', img: 'pour-done' }] },
   { cap: 5, span: 0.7, spots: [
-    { from: 0.08, to: 0.44, r: [496, 72, 504, 452], label: 'Each brew with its curve' },
-    { from: 0.6, to: 1, r: [664, 72, 336, 326], label: 'Two shots, side by side' }] },
+    { from: 0.08, to: 0.44, r: [496, 72, 504, 452], label: 'Each brew with its curve', img: 'journal' },
+    { from: 0.6, to: 1, r: [664, 72, 336, 326], label: 'Two shots, side by side', img: 'compare' }] },
 ]
 const T = 0.55 // hero to the story, in window heights; --lp-len in the CSS follows it
 const spots = CH.flatMap((c, ch) => c.spots.map((s) => ({ ...s, ch })))
-const spotStyle = (r: number[]) => ({ left: (r[0] / 1024) * 100 + '%', top: (r[1] / 600) * 100 + '%', width: (r[2] / 1024) * 100 + '%', height: (r[3] / 600) * 100 + '%' })
+// A lit card is lifted: the same pixels of the same capture, a little forward.
+const spotStyle = (r: number[], img?: string) => ({ left: (r[0] / 1024) * 100 + '%', top: (r[1] / 600) * 100 + '%', width: (r[2] / 1024) * 100 + '%', height: (r[3] / 600) * 100 + '%',
+  ...(img ? { backgroundImage: `url(/screens/${img}.webp)`, backgroundSize: `${(1024 / r[2]) * 100}% auto`,
+    backgroundPosition: `${r[2] < 1024 ? (r[0] / (1024 - r[2])) * 100 : 0}% ${r[3] < 600 ? (r[1] / (600 - r[3])) * 100 : 0}%` } : {}) })
 // The label sits under the glass, centred under its card, kept inside the panel's width.
 const labelLeft = (r: number[]) => Math.min(80, Math.max(20, ((r[0] + r[2] / 2) / 1024) * 100)) + '%'
 
@@ -171,14 +174,17 @@ function layout() {
   L = { vh: st.clientHeight, stick: parseFloat(getComputedStyle(st).top) || 0 }
   // The floor shadow under the panel's box (its left/top are the centre).
   const s = shadow.value!, W = p.offsetWidth, H = p.offsetHeight
-  s.style.width = W * 0.86 + 'px'; s.style.left = p.offsetLeft - W * 0.43 + 'px'; s.style.top = p.offsetTop + H / 2 - 18 + 'px'
+  s.style.width = W * 0.72 + 'px'; s.style.left = p.offsetLeft - W * 0.36 + 'px'; s.style.top = p.offsetTop + H / 2 - 14 + 'px'
+  // The note sits under the glass, outside the turned panel, so it stays flat text.
+  const c = chip.value!
+  c.style.left = p.offsetLeft + 'px'; c.style.top = p.offsetTop + H / 2 + 26 + 'px'
 }
 
 // The hero pose: turned towards the words; flat once the story starts.
 function pose(e: number, now: number) {
   const k = 1 - smooth(clamp(e))
-  const ry = (-11 + mx * 3) * k, rx = (3 - my * 2.5) * k
-  panel.value!.style.transform = `translate(-50%,-50%) translate3d(${(-18 * k).toFixed(1)}px,0,0) perspective(2400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+  const ry = (-6 + mx * 1.5) * k, rx = (2 - my * 1.2) * k
+  panel.value!.style.transform = `translate(-50%,-50%) translate3d(${(-10 * k).toFixed(1)}px,0,0) perspective(2400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
   // A slow band of light crosses the glass every nine seconds in the hero.
   const sweep = ((now / 9000) % 1) * 1.7 - 0.45
   glare.value!.style.transform = `translate3d(${((k > 0.02 ? sweep : 0.2) * 100 + mx * 4).toFixed(1)}%,0,0)`
@@ -362,6 +368,7 @@ onBeforeUnmount(() => {
                 <svg class="sq-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </template>
           </div>
+          <p class="lp-devnote lp-rise lp-d3">This site shows development firmware planned for the next release. The current over-the-air release is 0.4.5.</p>
         </div>
       </div>
 
@@ -385,8 +392,9 @@ onBeforeUnmount(() => {
           <span class="lp-note-t">Close-ups of the panel’s shot screen, replaying a sample shot by the firmware’s rules.</span>
           <span class="lp-note-r">Close-ups of the panel’s shot screen, 15.0 s into a sample shot.</span>
         </figcaption>
-        <button type="button" class="lp-mob-whole" aria-label="Show the whole screen" @click="toggleWhole">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+        <button type="button" class="lp-mob-whole" tabindex="-1" aria-hidden="true" @click="toggleWhole" />
+        <button type="button" class="lp-mob-full" @click="toggleWhole">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>Show the whole screen
         </button>
       </figure>
 
@@ -409,16 +417,16 @@ onBeforeUnmount(() => {
                 </div>
                 <img v-for="s in lateScreens" :key="s.id" class="lp-scr" :class="{ on: screen === s.id }" :src="want[s.id] ? shot(s.id) : undefined"
                   width="1024" height="600" decoding="async" :alt="s.alt" :aria-hidden="screen !== s.id" @load="loaded[s.id] = true">
-                <span v-for="(o, i) in spots" :key="'s' + i" class="lp-spot" :class="{ on: lit === i }" :style="spotStyle(o.r)" aria-hidden="true" />
+                <span v-for="(o, i) in spots" :key="'s' + i" class="lp-spot" :class="{ on: lit === i, 'is-lift': o.img }" :style="spotStyle(o.r, lit === i || want[o.img || ''] ? o.img : undefined)" aria-hidden="true" />
                 <span ref="tap" class="lp-tap" aria-hidden="true" />
               </div>
             </div>
             <span class="lp-glass" aria-hidden="true"><span ref="glare" class="lp-glare" /></span>
-            <p ref="chip" class="lp-chip"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">Replaying a sample shot by the firmware’s rules</span><span class="lp-note-r">A sample shot, 15.0 s in</span></p>
           </div>
           <span v-for="(o, i) in spots" :key="'l' + i" class="lp-lab" :class="{ on: lit === i }" :style="{ left: labelLeft(o.r) }" aria-hidden="true">{{ o.label }}</span>
         </div>
       </div>
+      <p ref="chip" class="lp-chip"><span class="lp-live" aria-hidden="true" /><span class="lp-note-t">The panel’s shot screen, replaying a sample shot by the firmware’s rules</span><span class="lp-note-r">The panel’s shot screen, 15.0 s into a sample shot</span></p>
       <button type="button" class="lp-whole" :aria-pressed="whole" @click="toggleWhole">Show the close-ups</button>
 
       <div ref="caps$" class="lp-caps">
@@ -476,6 +484,7 @@ onBeforeUnmount(() => {
 .lp-cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
 .lp-cta .sq-btn { flex: 1 1 0; min-height: 50px; padding: 0 16px; }
 .lp-note-r { display: none; }
+.lp-devnote { margin: 22px auto 0 !important; max-width: 34em; font-size: 13.5px; line-height: 1.5; color: var(--sq-ink-3); }
 .lp-live { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sq-accent); }
 .lp-live::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--sq-accent); opacity: 0; animation: lp-ping 2.2s ease-out infinite; }
 
@@ -500,26 +509,27 @@ onBeforeUnmount(() => {
   background: linear-gradient(105deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, .16) 45%, rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, 0) 55%); mix-blend-mode: screen; }
 .lp-tap { position: absolute; width: 7%; aspect-ratio: 1; margin: -3.5% 0 0 -3.5%; border-radius: 50%; background: rgba(23, 26, 32, .18); opacity: 0; transform: scale(.3); pointer-events: none; }
 .lp-tap.go { animation: lp-tap .9s var(--ease) both; }
-.lp-shadow { position: absolute; z-index: 0; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, rgba(16, 24, 40, .32), rgba(16, 24, 40, 0)); filter: blur(14px); pointer-events: none; }
+.lp-shadow { position: absolute; z-index: 0; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, rgba(16, 24, 40, .24), rgba(16, 24, 40, 0)); filter: blur(8px); pointer-events: none; }
 .lp-whole { display: none; }
-/* The note, a chip on the bottom edge of the glass. */
-.lp-chip { position: absolute; left: 50%; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 9px; margin: 0 !important; padding: 0 14px 0 12px; height: 30px; transform: translate(-50%, 50%);
-  border-radius: 999px; background: #17191e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px -8px rgba(0, 0, 0, .4); color: #d5d8de; font: 500 12.5px/1 var(--sq-font); white-space: nowrap; }
-.lp-chip .lp-live { width: 7px; height: 7px; background: #6f95f0; }
-.lp-chip .lp-live::after { border-color: #6f95f0; }
+/* The note: plain muted text under the glass, never inside the turned panel. */
+.lp-chip { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 0 !important; color: var(--sq-ink-3); font: 500 13px/1.3 var(--sq-font); text-align: center; }
 
-/* Spotlights: the rest of the screen dims; the card stays lit, ringed. */
-.lp-spot { position: absolute; z-index: 3; border-radius: 1.7cqw; opacity: 0; pointer-events: none; transition: opacity .45s ease;
-  box-shadow: 0 0 0 .25cqw rgba(62, 106, 225, .9), 0 0 0 200cqw rgba(9, 11, 15, .46); }
+/* Spotlights: the rest of the screen darkens and loses some colour; the card
+   is lifted, its own pixels a little forward with a soft shadow. */
+.lp-spot { position: absolute; z-index: 3; border-radius: 1.6cqw; opacity: 0; pointer-events: none; background-repeat: no-repeat;
+  transition: opacity .45s ease, transform .6s var(--ease), box-shadow .6s var(--ease);
+  box-shadow: 0 0 0 200cqw rgba(15, 17, 22, .32); }
+.lp-spot.is-lift { box-shadow: 0 0 0 200cqw rgba(15, 17, 22, .32), 0 1.8cqw 4cqw rgba(0, 0, 0, .18), 0 0 0 1px rgba(16, 24, 40, .06); }
 .lp-spot.on { opacity: 1; }
-.lp-stage.is-dark .lp-spot { box-shadow: 0 0 0 .25cqw rgba(111, 149, 240, .95), 0 0 0 200cqw rgba(4, 5, 8, .58); }
+.lp-spot.is-lift.on { transform: scale(1.04); }
+.lp-cam .lp-scr { transition: opacity .45s ease, filter .45s ease; }
+.lp-stage.is-lit .lp-cam img.lp-scr, .lp-stage.is-lit .lp-scr-live picture { filter: saturate(.6); }
 /* Labels: under the glass, a hairline up to it. */
 .lp-lab { position: absolute; top: calc(100% + 30px); transform: translate(-50%, 6px); padding: 9px 15px; border-radius: 999px; white-space: nowrap; opacity: 0; pointer-events: none;
   background: var(--sq-surface); color: var(--sq-ink); font: 600 14px/1 var(--sq-font); box-shadow: 0 0 0 1px var(--sq-line), 0 10px 28px -12px rgba(16, 24, 40, .25);
   transition: opacity .35s ease, transform .5s var(--ease), background .6s ease, color .6s ease; }
 .lp-lab::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: 24px; background: linear-gradient(rgba(62, 106, 225, 0), rgba(62, 106, 225, .8)); }
 .lp-lab.on { opacity: 1; transform: translate(-50%, 0); }
-.lp-stage.is-dark .lp-lab { background: #17191e; color: #f2f3f5; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
 
 /* Phones: two close-ups, the replay running in each. */
 @media (max-width: 699px) {
@@ -532,8 +542,9 @@ onBeforeUnmount(() => {
     width: calc(1024 / var(--w) * 100%); aspect-ratio: 1024 / 600; left: calc(var(--x) / var(--w) * -100%); top: calc(var(--y) / var(--h) * -100%); }
   .lp-mob-scr picture > img { left: 0; top: 0; width: 100%; }
   .lp-mob-cap { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--sq-ink-3); text-align: left; }
-  .lp-mob-whole { position: absolute; inset: 0 0 auto; height: calc(100% - 36px); padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-  .lp-mob-whole svg { position: absolute; right: 14px; bottom: 14px; width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: rgba(13, 14, 17, .72); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lp-mob-whole { position: absolute; inset: 0 0 auto; height: calc(100% - 92px); padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+  .lp-mob-full { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 600 13.5px/1 var(--sq-font); cursor: pointer; }
+  .lp-mob-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .lp-whole { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--sq-surface-3); border-radius: 999px; background: var(--sq-surface); color: var(--sq-ink); font: 600 13.5px/1 var(--sq-font); cursor: pointer; }
   .lp-stage.is-whole .lp-whole { display: inline-flex; align-items: center; margin: 22px auto 0; }
   .lp-panel { max-width: 440px; }
@@ -569,13 +580,16 @@ onBeforeUnmount(() => {
   .lp-kicker { justify-content: flex-start; }
   .lp-stage .lp-hero h1 { margin: 22px 0 0; max-width: none; font-size: clamp(42px, min(4.2vw, 7.4vh), 66px); line-height: 1.0; }
   .lp-lead { margin: 22px 0 0 !important; max-width: 30em; font-size: clamp(17px, 1.25vw, 19px); }
-  .lp-cta { justify-content: flex-start; margin-top: 30px; }
+  .lp-cta { justify-content: flex-start; flex-wrap: nowrap; margin-top: 30px; }
+  .lp-devnote { margin: 26px 0 0 !important; }
+  .lp-cta .sq-btn { padding: 0 20px; white-space: nowrap; }
   .lp-panel { position: absolute; left: calc(100% - var(--pad) - var(--W) / 2); top: calc(var(--Hs) / 2 - 8px); width: var(--W); margin: 0; perspective: none; will-change: transform;
     /* Close to the hero pose the script sets: turned towards the words. */
-    transform: translate(-50%, -50%) translate3d(-18px, 0, 0) perspective(2400px) rotateX(3deg) rotateY(-11deg); }
+    transform: translate(-50%, -50%) translate3d(-10px, 0, 0) perspective(2400px) rotateX(2deg) rotateY(-6deg); }
   .lp-shadow { display: block; }
-  /* The floor: the glass mirrored, faint and fading, while the hero is up. */
-  .lp-stage.is-hero .lp-device { -webkit-box-reflect: below 26px linear-gradient(transparent 84%, rgba(255, 255, 255, .07)); }
+  .lp-chip { position: absolute; margin: 0 !important; transform: translateX(-50%); white-space: nowrap; }
+  /* Placed by the script under the panel; until then it is not shown, so it never shifts. */
+  .sq-js .lp:not(.lp-ready) .lp-chip { visibility: hidden; }
   .lp-caps { display: flex; flex-direction: column; justify-content: center; position: absolute; z-index: 2; left: var(--pad); top: 0; bottom: 0;
     width: var(--col); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
   .lp-stage.is-story .lp-caps { opacity: 1; pointer-events: auto; }
@@ -585,6 +599,10 @@ onBeforeUnmount(() => {
   /* The stacked list stays for screen readers, without its pictures. */
   .lp-still { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
   .lp-still .sq-shot { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .lp-cta .sq-btn { padding: 0 18px; }
+  .lp-cta .sq-btn-arrow { display: none; }
 }
 @media (min-width: 1024px) and (min-height: 640px) and (max-height: 780px) and (prefers-reduced-motion: no-preference) {
   .lp-lead { font-size: 16.5px; margin-top: 16px !important; }
