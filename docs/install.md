@@ -60,7 +60,7 @@ If the installer cannot connect, hold the panel's **BOOT** button, press and rel
 
 The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time zone, Scale, Grinder, Machine and How you brew**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**, and **Skip setup** on the first screen leaves every step for **Settings**. How you brew sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time.
 
-If the screen check on the Panel step looks wrong, **Try the other one** restarts on the panel's other display variant. Wi-Fi is 2.4 GHz only; **Use sipquel offline** skips it. The time zone is a city, picked by region or by search.
+If the screen check on the Panel step looks wrong (stripes, a shifted picture or wrong colours), install again and choose the other screen. Each Sipquel firmware drives one screen; the panel cannot switch between them. Wi-Fi is 2.4 GHz only; **Use sipquel offline** skips it. The time zone is a city, picked by region or by search.
 
 <SetupSteps />
 
