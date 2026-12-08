@@ -43,7 +43,7 @@ const tiles: Tile[] = [
   { id: 'bag', src: 'bag', h: 'Rest window from the roast date',
     p: 'Days since roast, the best-to day and the grams left after every brew.',
     r: [24, 72, 392, 338],
-    alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of 250 g left, 7 shots at 18.0 g.' },
+    alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of 250 g left, enough for 7 shots at 18.0 g.' },
   { id: 'tuner', src: 'tuner', wide: true, h: 'Sweeter or brighter, in one tap',
     p: 'On the 4:6 recipe, Taste and Strength rewrite the pour plan as a Sipquel guide.',
     r: [555, 192, 439, 226],
@@ -261,7 +261,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           </div>
           <figcaption>
             <span v-if="standby === 'bench'">The bench: the coffee in the hopper and its rest window, the last shot and the next maintenance.</span>
-            <span v-else>Coffee News: a headline from 14 coffee sites, its publisher and date, and a QR code for your phone.</span>
+            <span v-else>Coffee News: a headline from 14 coffee sites, with its photo when it has one, its publisher and date, and a QR code for your phone.</span>
             <span class="sqh-night-line">A touch wakes it; a weight change, a grinder start or a shot opens Brew · Auto theme: Day from 07:00, Night from 20:00</span>
           </figcaption>
         </figure>

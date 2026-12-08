@@ -72,6 +72,8 @@ You never need this page again for that panel. When a new version is out, **Sett
   <Panel tight src="/screens/update-ready.webp" crop="297,274,429,162" alt="Update cover: 100 %, Version 0.4.478 is ready. The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
 </div>
 
+The offer and the cover name the new release by its signed identifier, 0.4.478. Settings, the release notes and the card at the top of this page name the same release by its label, 0.0.478.
+
 ## If something goes wrong
 
 - **No device in the list:** use another data cable or the other USB-C port, and close any other program that uses the port, such as a serial monitor or the Arduino IDE.

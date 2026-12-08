@@ -18,15 +18,15 @@ const s = computed(() => r.value && summary(r.value))
 // Step times as the panel reads them: a step without "at" starts when the previous one ends.
 const steps = computed(() => {
   if (!r.value || !r.value.steps) return []
-  let cursor = 0, pours = 0
-  return r.value.steps.map(step => {
+  let cursor = 0
+  return r.value.steps.map((step, i) => {
     const at = Number.isInteger(step.at) ? step.at : cursor
     cursor = at + (step.dur || 0)
     const kind = step.k === 'pour' && step.bloom ? 'bloom' : step.k
     const grams = kind === 'bypass' ? r.value.bypass : step.to
-    // The plan chart numbers the pours with a target weight (PlanChart.vue);
-    // the list carries the same numbers, and other steps none.
-    const n = step.k === 'pour' && typeof step.to === 'number' ? ++pours : 0
+    // Every step is numbered by its place in the recipe, as the panel numbers
+    // it and as the plan chart's markers are (PlanChart.vue).
+    const n = i + 1
     return { at, dur: step.dur || 0, label: STEP_LABELS[kind] || kind, grams, text: step.text, n }
   })
 })
@@ -96,7 +96,7 @@ const cells = computed(() => {
     </figure>
 
     <figure v-if="steps.length" class="rc-plan-card">
-      <figcaption><b>The plan</b><span>Water against time, as the panel draws it</span></figcaption>
+      <figcaption><b>The plan</b><span>Water against time, with a marker at the start of each step</span></figcaption>
       <PlanChart :recipe="r" />
     </figure>
 
@@ -104,7 +104,7 @@ const cells = computed(() => {
       <li v-for="(step, n) in steps" :key="n">
         <span class="rc-time">{{ clock(step.at) }}</span>
         <span class="rc-step-main">
-          <strong><template v-if="step.n"><span class="rc-step-n" aria-hidden="true">{{ step.n }}</span><span class="sq-sr">Pour {{ step.n }}: </span></template>{{ step.label }}</strong>
+          <strong><template v-if="step.n"><span class="rc-step-n" aria-hidden="true">{{ step.n }}</span><span class="sq-sr">Step {{ step.n }}: </span></template>{{ step.label }}</strong>
           <span v-if="step.grams !== undefined || step.dur" class="rc-step-what"><template v-if="step.grams !== undefined">to {{ step.grams }} g<template v-if="step.dur"> in {{ step.dur }} s</template></template><template v-else>for {{ step.dur }} s</template></span>
           <span v-if="step.text" class="rc-step-text">{{ step.text }}</span>
         </span>

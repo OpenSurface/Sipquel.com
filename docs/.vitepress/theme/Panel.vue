@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 // One real capture of the 7-inch panel, framed as the glass-fronted module it
 // is (a thin dark border, no enclosure). Used by the landing, the guide pages
 // and the install page so every screen on the site is the same object.
@@ -28,6 +28,13 @@ onMounted(() => {
   io.observe(fig.value!)
 })
 onBeforeUnmount(() => io?.disconnect())
+// The whole screen is shorter than the close-up, so the figure is brought
+// back into view (clear of the phone's sticky menu bar) after the swap.
+async function toggle() {
+  full.value = !full.value
+  await nextTick()
+  fig.value?.scrollIntoView({ block: 'nearest' })
+}
 </script>
 
 <template>
@@ -36,11 +43,11 @@ onBeforeUnmount(() => io?.disconnect())
       <div class="sq-glass-screen">
         <img :src="near ? src : undefined" :alt="alt" width="1024" height="600" :loading="eager ? undefined : 'lazy'" decoding="async">
       </div>
-      <button v-if="c" type="button" class="sq-shot-hit" tabindex="-1" aria-hidden="true" @click="full = !full" />
+      <button v-if="c" type="button" class="sq-shot-hit" tabindex="-1" aria-hidden="true" @click="toggle" />
     </div>
     <figcaption v-if="c || caption" class="sq-shot-foot">
       <span v-if="caption" class="sq-shot-cap"><span>{{ caption }}</span></span>
-      <button v-if="c" type="button" class="sq-shot-exp" :aria-pressed="full" :aria-label="full ? 'Show the close-up' : 'Show the whole screen'" :title="full ? 'Show the close-up' : 'Show the whole screen'" @click="full = !full">
+      <button v-if="c" type="button" class="sq-shot-exp" :aria-pressed="full" :aria-label="full ? 'Show the close-up' : 'Show the whole screen'" :title="full ? 'Show the close-up' : 'Show the whole screen'" @click="toggle">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="!full" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /><path v-else d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7" /></svg>
       </button>
     </figcaption>

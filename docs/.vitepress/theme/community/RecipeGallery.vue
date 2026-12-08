@@ -45,9 +45,9 @@ const shown = computed(() => {
 <template>
   <div class="rc-gallery">
     <div class="rc-toolbar">
-      <div class="sq-seg" role="tablist" aria-label="Recipe type">
-        <button v-for="[key, label] in tabs" :key="key" type="button" role="tab"
-          :aria-selected="tab === key" @click="tab = key">
+      <div class="sq-seg" role="group" aria-label="Recipe type">
+        <button v-for="[key, label] in tabs" :key="key" type="button"
+          :aria-pressed="tab === key" @click="tab = key">
           {{ label }} <span class="rc-count">{{ counts[key] }}</span>
         </button>
       </div>
