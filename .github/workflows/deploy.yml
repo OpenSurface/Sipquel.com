@@ -79,23 +79,34 @@ jobs:
           for p in "$DIST"/community/v1/*/[0-9]*.json "$DIST"/community/v1/*/new-*.json; do
             [ "$(wc -c < "$p")" -le 32768 ] || { echo "::error::$p is over 32 KB"; exit 1; }
           done
-          OTA="$DIST/firmware/p4_7inch/manifest.json"
-          jq -e '.version and .url and .sha256' "$OTA" > /dev/null || { echo "::error::the OTA manifest does not parse or lacks version/url/sha256"; exit 1; }
-          BIN="$DIST/firmware/p4_7inch/$(jq -r '.url | split("/") | last' "$OTA")"
-          [ -s "$BIN" ] || { echo "::error::the OTA manifest names a missing image: $BIN"; exit 1; }
-          # The web installer folder is written by the release step. When it
-          # is present it must be the blank-panel layout the page expects.
-          WEB="$DIST/firmware/p4_7inch/web/manifest.json"
-          if [ -e "$WEB" ]; then
-            LAYOUT='.new_install_prompt_erase == false and (.builds | length) == 1 and .builds[0].chipFamily == "ESP32-P4" and ([.builds[0].parts[].offset] == [8192, 32768, 57344, 65536, 13172736])'
-            jq -e "$LAYOUT" "$WEB" > /dev/null || { echo "::error::web/manifest.json is not the expected new-panel installer layout"; exit 1; }
-            for p in $(jq -r '.builds[0].parts[].path' "$WEB"); do
-              [ -s "$DIST/firmware/p4_7inch/web/$p" ] || { echo "::error::installer part $p is missing"; exit 1; }
-            done
-            echo "ok  firmware/p4_7inch/web/manifest.json"
-          else
-            echo "note: no web installer files yet; /install says they come with the next release"
-          fi
+          # One self-contained folder per screen (docs/.vitepress/theme/screens.mjs).
+          # p4_7inch is required: every panel installed before 0.0.480 polls it.
+          # p4_7inch_oldlcd is checked whenever it is published.
+          for board in p4_7inch p4_7inch_oldlcd; do
+            DIR="$DIST/firmware/$board"
+            if [ "$board" != p4_7inch ] && [ ! -e "$DIR/manifest.json" ]; then
+              echo "note: firmware/$board is not published"; continue
+            fi
+            OTA="$DIR/manifest.json"
+            jq -e '.version and .url and .sha256' "$OTA" > /dev/null || { echo "::error::$board: the OTA manifest does not parse or lacks version/url/sha256"; exit 1; }
+            jq -e --arg b "$board" '.board == $b' "$OTA" > /dev/null || { echo "::error::$board: the OTA manifest names another board"; exit 1; }
+            BIN="$DIR/$(jq -r '.url | split("/") | last' "$OTA")"
+            [ -s "$BIN" ] || { echo "::error::$board: the OTA manifest names a missing image: $BIN"; exit 1; }
+            # The web installer folder is written by the release step. When it
+            # is present it must be the blank-panel layout the page expects.
+            WEB="$DIR/web/manifest.json"
+            if [ -e "$WEB" ]; then
+              LAYOUT='.new_install_prompt_erase == false and (.builds | length) == 1 and .builds[0].chipFamily == "ESP32-P4" and ([.builds[0].parts[].offset] == [8192, 32768, 57344, 65536, 13172736])'
+              jq -e "$LAYOUT" "$WEB" > /dev/null || { echo "::error::$board: web/manifest.json is not the expected new-panel installer layout"; exit 1; }
+              for p in $(jq -r '.builds[0].parts[].path' "$WEB"); do
+                [ -s "$DIR/web/$p" ] || { echo "::error::$board: installer part $p is missing"; exit 1; }
+              done
+              jq -e --arg b "$board" '.board == $b' "$DIR/web/parts.json" > /dev/null || { echo "::error::$board: web/parts.json names another board"; exit 1; }
+              echo "ok  firmware/$board/web/manifest.json"
+            else
+              echo "note: no web installer files for $board yet"
+            fi
+          done
 
       - uses: actions/configure-pages@v6
 

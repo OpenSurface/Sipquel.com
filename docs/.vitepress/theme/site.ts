@@ -10,7 +10,8 @@ export const GITHUB_URL = 'https://github.com/OpenSurface'
 // landing page and the footer; always a plain link, never a script widget.
 export const KOFI_URL = 'https://ko-fi.com/pizzapasta'
 // INSTALLER: whether the browser installer's files are in this build
-// (firmware/p4_7inch/web/manifest.json, written by the release step). The
+// (firmware/<board>/web/manifest.json for at least one screen, written by the
+// release step; screens.mjs). The
 // config decides it at build time; until then the pages offer the beta and
 // the install guide instead of an install that cannot run yet.
 declare const __SQ_INSTALLER__: boolean | undefined
