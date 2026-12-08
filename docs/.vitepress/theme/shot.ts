@@ -200,7 +200,9 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 
   tx({ x: X0 + 4, y: 202, size: 15, fill: C.label, text: 'Phase 1' })
   const stopY = Math.round(Y0 - (SHOT.target / 60) * 196)
   el(g, 'path', { d: `M${X0} ${stopY + 0.5}H${px(40) + 1}`, stroke: C.line2, 'stroke-width': 1, 'stroke-dasharray': '4 4', fill: 'none' })
-  tx({ x: X0 + 6, y: stopY + 17, size: 15, fill: C.label, halo: C.card, text: `Stop ${f1(SHOT.target)} g` })
+  // The stop name sits where no line crosses it: the firmware's fifth slot,
+  // column 2 under the line (src/ui/ui_chart.cpp stop_label_choose).
+  tx({ x: X0 + 80, y: stopY + 17, size: 15, fill: C.label, halo: C.card, text: `Stop ${f1(SHOT.target)} g` })
   tx({ x: px(SHOT.plan), y: 225, size: 15, anchor: 'middle', text: 'Aim', fill: C.label })
   const p2 = el(g, 'rect', { x: Math.round(px(7)), y: 208, width: 1, height: 197, fill: C.line2 })
   const p2Label = tx({ x: Math.round(px(7)) + 4, y: 202, size: 15, fill: C.label })

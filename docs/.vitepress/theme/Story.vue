@@ -67,8 +67,8 @@ const CH: Chapter[] = [
     { from: 0.18, to: 0.56, r: [[24, 72, 404, 452]], label: 'Rated with a tap, saved with its numbers', img: 'shot-done' },
     { from: 0.6, to: 1, r: [[452, 72, 548, 380]], label: 'The whole curve, with boiler and weight flow', img: 'shot-done' }] },
   { cap: 4, span: 0.85, spots: [
-    { from: 0.1, to: 0.44, r: [[48, 303, 344, 111]], label: 'The pour you are on, with its target', img: 'pour' },
-    { from: 0.58, to: 1, r: [[433, 170, 567, 282]], label: 'This brew against the plan', img: 'pour-done' }] },
+    { from: 0.1, to: 0.44, r: [[48, 307, 344, 111]], label: 'The pour you are on, with its target', img: 'pour' },
+    { from: 0.58, to: 1, r: [[433, 194, 567, 258]], label: 'This brew against the plan', img: 'pour-done' }] },
   { cap: 5, span: 0.7, spots: [
     { from: 0.08, to: 0.44, r: [[680, 120, 314, 152]], label: 'Shot times against the aim window', img: 'insights' },
     { from: 0.56, to: 1, r: [[664, 72, 336, 444]], label: 'Two shots, side by side', img: 'compare' }] },
@@ -92,8 +92,8 @@ const lateScreens = [
   { id: 'dose', alt: 'Dose held: 18.0 g locked in on the scale, with the stop weight, ratio and time targets and the grams left in the bag.' },
   { id: 'ready', alt: 'Ready to pull: the boiler at its 93.0 °C target, the held dose of 18.0 g and a grind time of 9.8 s, and the line Start with the machine’s switch.' },
   { id: 'shot-done', alt: 'Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, saved and rated four stars.' },
-  { id: 'pour', alt: 'A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan.' },
-  { id: 'pour-done', alt: 'Brew complete in 3:01: 250 g of water at 1:16.7, every pour against the plan, saved and rated five stars.' },
+  { id: 'pour', alt: 'A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g with 0:03 left, at a steady 5.0 g/s, on pace against the plan.' },
+  { id: 'pour-done', alt: 'Brew complete in 3:01: 250 g of water, all of the planned 250 g, at 1:16.7, each pour against the plan, saved and rated five stars.' },
   { id: 'insights', alt: 'Journal Insights for 14 to 20 November: 9 brews, an average rating of 4.4, shot times within ± 1.4 s of the 28 to 32 s window, saved time against grind for Kenya Gatomboya AA, the brew mix and the best-rated brews.' },
   { id: 'compare', alt: 'Two shots compared, today 07:42 against 06:42, this coffee’s best: their pressure and yield curves on one chart each, and a table of dose, yield, ratio, time, first drip, peak, grind and rating with the differences.' },
 ]

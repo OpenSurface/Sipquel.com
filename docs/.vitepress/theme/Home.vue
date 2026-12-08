@@ -69,13 +69,16 @@ const standbyWins = {
 }
 const cropVars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
 
-// The companion beside the panel, both from the same sample journal at the
-// same minute: the panel's Home just after the 07:42 shot, and the phone's
-// Journal or Home.
+// The companion beside the panel, both from the same sample journal on the
+// same morning: the panel's Home just after the 07:42 shot, and the phone's
+// Home, Brew (during that shot, 22 s in), Beans or Journal, in the order of
+// the companion's own tab bar.
 const webPage = ref('web-journal')
 const web = [
-  { id: 'web-journal', t: 'Journal', alt: 'The companion’s journal on a phone: 16 brews; today the 07:42 Kenya Gatomboya AA shot, 18.0 g to 36 g in 30 s, rated four stars, and the 06:42 shot rated five; yesterday’s shots under it.' },
-  { id: 'web-overview', t: 'Home', alt: 'The companion’s Home on a phone on Friday 20 November: the next shot, House espresso on Classic 9 bar with the Precision 18 g basket, 18.0 g in, 36.0 g out, 1:2.0 in 30 s, a Go to Brew button, and Kenya Gatomboya AA from Ridge Coffee Co. at its peak, 12 days since roast.' },
+  { id: 'web-overview', t: 'Home', alt: 'The companion’s Home on a phone: Kenya Gatomboya AA from Ridge Coffee Co., Nyeri, at its peak, with the espresso glass photo; the boiler at 93.1 °C against 93 °C; the next shot, House espresso on Classic 9 bar with the Precision 18 g basket and 125 µm, 18.0 g in, 36.0 g out, 1:2.00 in 30 s ± 4 s, and a Prepare shot button.' },
+  { id: 'web-brew', t: 'Brew', alt: 'The companion’s Brew page during the 07:42 shot: 23.1 g in the cup at 22.0 s, 11.4 g to go before the machine stops at 34.5 g; pressure 7.6 bar, flow 1.8 g/s, pump 1.9 ml/s; the Extraction chart draws pressure, pump flow and weight so far, with the target pressure, the 34.5 g stop line, the target time band and this coffee’s best shot ahead.' },
+  { id: 'web-coffees', t: 'Beans', alt: 'The companion’s Beans page on a phone: 4 active bags and 1 frozen, 647 g on the shelf (about 35 shots), 124 g of Kenya Gatomboya AA in use; its card shows Ridge Coffee Co., Nyeri, washed, at its peak on day 12, 124 g left of 250 g, about 6 shots.' },
+  { id: 'web-journal', t: 'Journal', alt: 'The companion’s journal on a phone: 16 brews; today the 07:42 Kenya Gatomboya AA shot, 18.0 g to 36.2 g in 29.5 s, rated four stars, and the 06:42 shot, 36.2 g in 29.8 s, rated five; yesterday the 09:42 and 06:42 shots under it.' },
 ]
 
 const vars = (r: number[]) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] })
@@ -205,7 +208,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
         <ul>
           <li>The live shot graph, and Tare</li>
           <li>The journal: rate, add notes and taste scores</li>
-          <li>Coffees, recipes, Bluetooth pairing and updates</li>
+          <li>Your beans, recipes, Bluetooth pairing and updates</li>
         </ul>
       </div>
       <figure class="sqh-duo" data-reveal>
@@ -221,7 +224,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           <div class="sq-seg sqh-ph-seg" role="group" aria-label="Page of sipquel.local on the phone">
             <button v-for="w in web" :key="w.id" type="button" :aria-pressed="webPage === w.id" @click="webPage = w.id">{{ w.t }}</button>
           </div>
-          <span>The panel’s Home and sipquel.local on a phone at the same minute, from the same firmware and sample journal.</span>
+          <span>The panel’s Home just after the 07:42 shot, and sipquel.local on a phone from the same firmware and sample journal. Brew shows that shot 22 s in.</span>
         </figcaption>
       </figure>
     </section>

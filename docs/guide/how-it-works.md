@@ -39,13 +39,15 @@ Put the beans on your scale. Sipquel reads the weight live and locks the dose wh
 
 <Panel src="/screens/shot.webp" crop="14,62,424,468" alt="A live shot at 11.5 g of 36.0 g after 15.0 s: 9.0 bar, 2.1 ml/s, first drip at 7.3 s and on pace, with the extraction chart." caption="A shot in progress, 15.0 s in." />
 
-<Panel src="/screens/pour.webp" crop="14,62,410,468" tight alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g, on pace against the plan." caption="A pour-over, step by step against the plan." />
+<Panel src="/screens/pour.webp" crop="14,62,410,468" tight alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g with 0:03 left, at a steady 5.0 g/s, on pace against the plan; the next step, pour to 250 g, in 0:13." caption="A pour-over, step by step against the plan." />
 
 ## 5. Saved
 
 When the shot ends it is saved with dose, yield, ratio, time, first drip, peak pressure, the grind settings used and the full curve. A shot under 5 s is not filed in the journal. Rate it with a tap, add a note, and next time pull it again with the same settings, or keep it as a recipe.
 
 <Panel src="/screens/shot-done.webp" crop="14,62,424,468" tight alt="Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, on time, saved and rated four stars." caption="Saved when the shot ends, rated four stars." />
+
+<Panel src="/screens/recipes.webp" crop="528,72,472,344" alt="Espresso recipes: House espresso, Long and light and Ristretto. The House espresso on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the Precision 18 g basket, 125 µm, 93 °C, a ±2 s time window, burr and feeder speed kept as they are, 6 brews with an average of 4.3 stars, last with Kenya Gatomboya AA, and Brew this." caption="Recipes: the House espresso's targets, basket, grind and temperature." />
 
 ## 6. Journal
 
@@ -57,10 +59,10 @@ Every brew is in the journal with its numbers, rating and curve. Open one to com
 
 ## On your phone
 
-On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your coffees and recipes, Bluetooth pairing and updates, on a second screen.
+On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your beans and recipes, Bluetooth pairing and updates, on a second screen.
 
 <figure class="sq-phone-fig">
-  <div class="sq-phone"><img src="/screens/web-journal.webp" width="390" height="844" loading="lazy" decoding="async" alt="The companion's journal on a phone: 16 brews; today the 07:42 Kenya Gatomboya AA shot, 18.0 g to 36 g in 30 s, rated four stars, and the 06:42 shot rated five; yesterday's shots under it."></div>
+  <div class="sq-phone"><img src="/screens/web-journal.webp" width="390" height="844" loading="lazy" decoding="async" alt="The companion's journal on a phone: 16 brews; today the 07:42 Kenya Gatomboya AA shot, 18.0 g to 36.2 g in 29.5 s, rated four stars, and the 06:42 shot, 36.2 g in 29.8 s, rated five; yesterday the 09:42 and 06:42 shots under it."></div>
   <figcaption>The journal at sipquel.local, served by the panel.</figcaption>
 </figure>
 
