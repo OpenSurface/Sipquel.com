@@ -14,6 +14,8 @@
 //  - the table is defined for the browser as __SQ_ASSETS__, so a path built
 //    at run time (theme/asset.ts: screenUrl('home')) gets the same version;
 //  - the config's head (og:image, preload, icons) and logo call versioned().
+// The web app manifest names the two app icons; the build writes it with
+// their versions (versionedManifest), and its own hash is that text's.
 // check-assets.mjs fails the deploy if a built reference lacks its version.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -27,11 +29,14 @@ export const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url))
 const FOLDERS = ['screens', 'brand']
 const FILES = ['og-card.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'icon-192.png', 'icon-512.png']
 
-// A reference in built code: "/screens/<name>", "/brand/<name>" or
-// "/og-card.png", with the version it carries, if any.
-export const ASSET_REF = /\/((?:screens|brand)\/[\w.-]+\.(?:webp|avif|png|jpe?g|svg)|og-card\.png)(\?v=([0-9a-f]*))?/g
+// A reference in built code: "/screens/<name>", "/brand/<name>", the share
+// card or a site icon, with the version it carries, if any.
+export const ASSET_REF = /\/((?:screens|brand)\/[\w.-]+\.(?:webp|avif|png|jpe?g|svg)|og-card\.png|favicon\.ico|favicon\.svg|apple-touch-icon\.png|site\.webmanifest|icon-(?:192|512)\.png)(\?v=([0-9a-f]*))?/g
+const HAS_REF = new RegExp(ASSET_REF.source)
 
-export const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8)
+const hashText = (data) => createHash('sha256').update(data).digest('hex').slice(0, 8)
+export const hashOf = (file) => hashText(readFileSync(file))
+const MANIFEST = 'site.webmanifest'
 
 /** { 'screens/home.webp': '1a2b3c4d', ... } for the files under a public (or built) folder. */
 export function assetHashes(root = PUBLIC_DIR) {
@@ -45,9 +50,18 @@ export function assetHashes(root = PUBLIC_DIR) {
     }
   }
   for (const n of FILES) {
+    if (n === MANIFEST) continue
     try { map[n] = hashOf(join(root, n)) } catch { /* not in this build */ }
   }
+  // Last: its text carries the icons' versions. A built manifest already
+  // carries them, so the same text and hash come from docs/public or dist.
+  try { map[MANIFEST] = hashText(versionedManifest(root, map)) } catch { /* not in this build */ }
   return map
+}
+
+/** site.webmanifest with each icon src carrying its ?v= (written by the build). */
+export function versionedManifest(root, map) {
+  return versionRefs(readFileSync(join(root, MANIFEST), 'utf8'), map)
 }
 
 /** "/screens/home.webp" -> "/screens/home.webp?v=1a2b3c4d"; other paths unchanged. */
@@ -70,7 +84,7 @@ export function versionAssets(map) {
       if (id.includes('node_modules') || id.startsWith('\0')) return null
       const file = id.split('?')[0].replace(/\\/g, '/')
       if (!/\/docs\//.test(file) || !/\.(md|vue|ts|mts|js|mjs)$/.test(file)) return null
-      if (!code.includes('/screens/') && !code.includes('/brand/') && !code.includes('/og-card.png')) return null
+      if (!HAS_REF.test(code)) return null
       const out = versionRefs(code, map)
       return out === code ? null : { code: out, map: null }
     },

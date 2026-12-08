@@ -71,7 +71,7 @@ async function toggle() {
     </div>
     <figcaption v-if="c || caption" class="sq-shot-foot">
       <span v-if="caption" class="sq-shot-cap"><span>{{ caption }}</span></span>
-      <button v-if="c" type="button" class="sq-shot-exp" :aria-pressed="full" :aria-label="full ? 'Show the close-up' : 'Show the whole screen'" :title="full ? 'Show the close-up' : 'Show the whole screen'" @click="toggle">
+      <button v-if="c" type="button" class="sq-shot-exp" :aria-label="full ? 'Show the close-up' : 'Show the whole screen'" :title="full ? 'Show the close-up' : 'Show the whole screen'" @click="toggle">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="!full" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /><path v-else d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7" /></svg>
       </button>
     </figcaption>

@@ -1,10 +1,11 @@
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 // The beta link lives in theme/site.ts, shared with the pages.
 import { betaLink } from './theme/site.ts'
 import { readRelease } from './release.mjs'
-import { assetHashes, versionAssets, versioned } from './assets.mjs'
+import { PUBLIC_DIR, assetHashes, versionAssets, versioned, versionedManifest } from './assets.mjs'
 
 const SITE = 'https://sipquel.com'
 // The browser installer exists only once the release step has written its
@@ -41,6 +42,11 @@ export default defineConfig({
   vite: {
     define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE), __SQ_ASSETS__: JSON.stringify(ASSETS) },
     plugins: [versionAssets(ASSETS)],
+  },
+  // The manifest is copied from docs/public as written; its icon srcs get
+  // their versions here, matching the hash the head links it by.
+  buildEnd(site) {
+    writeFileSync(join(site.outDir, 'site.webmanifest'), versionedManifest(PUBLIC_DIR, ASSETS))
   },
 
   head: [

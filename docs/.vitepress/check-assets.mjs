@@ -1,6 +1,6 @@
-// Fails when a built page or script refers to a capture, brand mark or the
-// share card without the content hash of the file that was built with it
-// (assets.mjs). Run after docs:build:  node docs/.vitepress/check-assets.mjs [dist]
+// Fails when a built page, script or the web app manifest refers to a
+// capture, brand mark, the share card or a site icon without the content
+// hash of the file that was built with it (assets.mjs). Run after docs:build:  node docs/.vitepress/check-assets.mjs [dist]
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,12 +9,12 @@ import { ASSET_REF, assetHashes } from './assets.mjs'
 const DIST = process.argv[2] || fileURLToPath(new URL('./dist/', import.meta.url))
 const built = assetHashes(DIST)
 
-// Pages, scripts and styles; the published recipe library and firmware are data.
+// Pages, scripts, styles and the manifest; the recipe library and firmware are data.
 function* files(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
     if (e.isDirectory()) { if (!['community', 'firmware'].includes(e.name)) yield* files(p) }
-    else if (/\.(html|js|css)$/.test(e.name)) yield p
+    else if (/\.(html|js|css|webmanifest)$/.test(e.name)) yield p
   }
 }
 
@@ -37,6 +37,10 @@ const total = [...seen.values()].reduce((a, b) => a + b, 0)
 if (!seen.has('og-card.png') || !seen.has('screens/home.webp') || total < 40) {
   errors.push(`only ${total} versioned references found; expected the share card, screens/home.webp and the rest`)
 }
+// Every page links the icons and the manifest; the manifest names the app icons.
+for (const key of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'icon-192.png', 'icon-512.png']) {
+  if (!seen.has(key)) errors.push(`no built reference to /${key}; the icon links or the manifest were not scanned`)
+}
 // Paths built at run time come from the table the build defines for the
 // browser; it must hold the built files' own hashes.
 const table = [...new Set([...readdirSync(join(DIST, 'assets'), { recursive: true })])]
@@ -49,4 +53,4 @@ if (errors.length) {
   for (const e of errors) console.error(`::error::${e}`)
   process.exit(1)
 }
-console.log(`ok  ${total} references to ${seen.size} images carry their content hash`)
+console.log(`ok  ${total} references to ${seen.size} images, icons and the manifest carry their content hash`)
