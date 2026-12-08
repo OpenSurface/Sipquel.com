@@ -7,43 +7,51 @@ import Panel from './Panel.vue'
 // panel's own step strip: a step or the arrow keys move the row, and phones
 // can swipe it. When the section is in view the row advances once through
 // to Ready, a line filling towards the next step while it waits; hover,
-// focus, a tap, a swipe or the pause button stop it, and it never moves on
-// its own under prefers-reduced-motion.
+// focus, a tap, a swipe or the pause button stop it. Under
+// prefers-reduced-motion it never moves on its own and has no play button.
 //
-// crop: the left column of the setup screen (the step strip, the title and
-// what the step is for), so a phone shows it readable; tapping opens the
-// whole screen, as everywhere else on the site.
-const CROP = '0,12,392,400'
+// crop: on phones each step shows the part that says what it is for or what
+// changed (the panel's own step strip is left out, so the page's rail is the
+// only one); tapping opens the whole screen, as everywhere else on the site.
+// Every crop has about the same shape, so the row keeps one height.
+//
+// The nine captures come from one fixture run of the current firmware: a
+// fresh panel set up in order with every step done, joined to one network,
+// with the scale, grinder and machine answering.
+const LEFT = '0,120,392,460'
+// The device card and what pairing gives, left of the card's own button.
+const DEVICE = '416,24,316,368'
 const steps = [
-  { mark: '', label: 'Start', src: '/screens/setup-start.webp',
+  { mark: '', label: 'Start', src: '/screens/setup-start.webp', crop: LEFT,
     alt: 'First-run setup, welcome: Let’s set up your bench. Seven short steps, about five minutes; any step can wait. The seven steps are listed with what each sets, with Skip setup and Start.',
     caption: 'The seven steps, in order. Any of them can wait; Skip setup leaves them all for Settings.' },
-  { mark: '1', label: 'Panel', src: '/screens/setup-panel.webp',
+  { mark: '1', label: 'Panel', src: '/screens/setup-panel.webp', crop: LEFT,
     alt: 'Step 1 of 7, the panel: Does the panel look right? Look set to Night, brightness 100 %, and a screen check with nine grey steps, four colour swatches, a round ring and a 1 px grid. Variant 1 of 2, with Try the other one.',
     caption: 'Night, Day or Automatic, the brightness and a screen check. If it looks wrong, Try the other one restarts on the other display variant.' },
-  { mark: '2', label: 'Wi-Fi', src: '/screens/setup-wifi.webp',
-    alt: 'Step 2 of 7, Wi-Fi: Join your Wi-Fi. Connected and saved to a network; 2.4 GHz only, with Scan again, Use sipquel offline and Next.',
+  { mark: '2', label: 'Wi-Fi', src: '/screens/setup-wifi.webp', crop: LEFT,
+    alt: 'Step 2 of 7, Wi-Fi: Join your Wi-Fi. Connected and saved to the network Kitchen at 192.168.1.42; 2.4 GHz only, with Scan again, Use sipquel offline and Next.',
     caption: 'Joins a 2.4 GHz network for machine control, network time and the journal at sipquel.local. Use sipquel offline skips it.' },
-  { mark: '3', label: 'Time zone', src: '/screens/setup-time.webp',
-    alt: 'Step 3 of 7, time zone: Which time zone? Havana, 08:00, 3 Nov 2026. Cities in the Americas are listed with their UTC offset and local time; 24 h clock and day-first dates are chosen.',
+  { mark: '3', label: 'Time zone', src: '/screens/setup-time.webp', crop: LEFT,
+    alt: 'Step 3 of 7, time zone: Which time zone? New York, 08:01, 3 Nov 2026, set from the network at 07:59. Cities in the Americas are listed with their UTC offset and local time; 24 h clock and day-first dates are chosen.',
     caption: 'A city by region or by search sets the zone; the 12 or 24 hour clock and the date order are chosen here too.' },
-  { mark: '4', label: 'Scale', src: '/screens/setup-scale.webp',
+  { mark: '4', label: 'Scale', src: '/screens/setup-scale.webp', crop: DEVICE,
     alt: 'Step 4 of 7, the scale: Pair the scale. A BooKoo Themis connected to this panel, live weight 0.0 g on the pan, with Tare and Connection settings.',
     caption: 'Pairs a Bluetooth scale with this panel for weighed doses and guided pours, or leaves it connected to Gaggiuino.' },
-  { mark: '5', label: 'Grinder', src: '/screens/setup-grinder.webp',
-    alt: 'Step 5 of 7, the grinder: Pair the grinder. A BooKoo Motto80 connected, waiting for a reading of its setting.',
+  { mark: '5', label: 'Grinder', src: '/screens/setup-grinder.webp', crop: DEVICE,
+    alt: 'Step 5 of 7, the grinder: Pair the grinder. A BooKoo Motto80 connected, reporting a setting of 620 µm.',
     caption: 'Pairs a grinder that reports its setting, which is saved with each brew. You still turn the collar by hand.' },
-  { mark: '6', label: 'Machine', src: '/screens/setup-machine.webp',
-    alt: 'Step 6 of 7, the machine: Add your machine. It looks for gaggiuino.local on the Wi-Fi and has not reached it yet; Machine choices opens the list of models.',
-    caption: 'Machine choices lists the models: Gaggiuino, and GaggiMate as experimental. Brewing still works without a machine.' },
-  { mark: '7', label: 'How you brew', src: '/screens/setup-brew.webp',
-    alt: 'Step 7 of 7, how you brew: Espresso, Pour-over, Immersion or Choose on Home, with Choose on Home selected.',
+  { mark: '6', label: 'Machine', src: '/screens/setup-machine.webp', crop: DEVICE,
+    alt: 'Step 6 of 7, the machine: Add your machine. The machine at gaggiuino.local is connected and reporting a boiler temperature of 93.1 °C, with Machine choices.',
+    caption: 'Finds the machine on the Wi-Fi and shows its boiler once it answers. Machine choices lists the models: Gaggiuino, and GaggiMate as experimental. Brewing still works without one.' },
+  { mark: '7', label: 'How you brew', src: '/screens/setup-brew.webp', crop: '416,24,416,488',
+    alt: 'Step 7 of 7, how you brew: Espresso, Pour-over, Immersion or Choose on Home, with Espresso selected. Each tile lists the devices it uses.',
     caption: 'Sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time. Espresso needs a machine.' },
-  { mark: '', label: 'Ready', src: '/screens/setup-ready.webp',
-    alt: 'Ready when you are: 4 steps are waiting. Each step is listed with its state and Do it now for the ones that waited, beside a QR code for http://sipquel.local/, Add a coffee first and Start brewing.',
-    caption: 'What is done and what waited, with Do it now for each, and a QR code for the journal on a phone.' },
+  { mark: '', label: 'Ready', src: '/screens/setup-ready.webp', crop: '416,24,392,460',
+    alt: 'Your bench is ready. Every step is ticked with what it saved: Night at 100 %, Kitchen, New York, the scale connected, the grinder at 620 µm, gaggiuino.local and Espresso; the first coffee is not added yet. Beside it a QR code for http://sipquel.local/, Add a coffee first and Start brewing.',
+    caption: 'Each step with what it saved, and a QR code for the journal on a phone. A step that waited has Do it now here.' },
 ]
 const last = steps.length - 1
+const counted = steps.filter((s) => s.mark).length
 
 const idx = ref(0)
 const playing = ref(false)   // the one automatic pass, until something stops it
@@ -146,14 +154,20 @@ onBeforeUnmount(() => { io?.disconnect(); ro?.disconnect(); clearTimeout(settle)
           </span>
         </template>
       </div>
-      <button type="button" class="sq-steps-play" :aria-label="playing ? 'Pause the steps' : 'Play the steps'" :title="playing ? 'Pause' : 'Play'" @click="toggle">
+      <button v-if="!reduced" type="button" class="sq-steps-play" :aria-label="playing ? 'Pause the steps' : 'Play the steps'" :title="playing ? 'Pause' : 'Play'" @click="toggle">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing" d="M8.5 6v12M15.5 6v12" /><path v-else d="M8 5.5v13l10.5-6.5z" /></svg>
       </button>
     </div>
-    <div ref="track" class="sq-steps-track" @scroll.passive="onScroll">
+    <!-- Phones: the dots are too close for the filling line, so the step is
+         named here, with a full-width line that fills while the row waits. -->
+    <div class="sq-steps-now" aria-hidden="true">
+      <span>{{ steps[idx].mark ? `${steps[idx].mark} of ${counted} · ${steps[idx].label}` : steps[idx].label }}</span>
+      <span class="sq-steps-meter"><i v-if="playing" :key="`m${idx}`" @animationend="advance" /></span>
+    </div>
+    <div ref="track" class="sq-steps-track" tabindex="-1" @scroll.passive="onScroll">
       <div v-for="(s, i) in steps" :key="s.src" :id="`sq-step-${i}`" class="sq-steps-slide" role="tabpanel"
         :aria-labelledby="`sq-step-tab-${i}`" :inert="i !== idx || undefined">
-        <Panel :src="s.src" :alt="s.alt" :caption="s.caption" :crop="CROP" />
+        <Panel :src="s.src" :alt="s.alt" :caption="s.caption" :crop="s.crop" />
       </div>
     </div>
   </section>

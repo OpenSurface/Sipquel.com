@@ -63,14 +63,12 @@ The panel shows the Sipquel logo and checks its parts. Because storage is empty,
 
 ## After that: updates over the air
 
-You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its release notes. Tap **Install** and the version: a cover shows the download and the check, and once the checked image is ready the panel restarts by itself. If a coffee or other work is running at that moment, the restart waits until it is finished, and Alerts keeps a "ready to restart" entry. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
+You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its release notes. Tap the **Install** button, which names the new version: a cover shows the download and the check, and once the checked image is ready the panel restarts by itself. If a coffee or other work is running at that moment, the restart waits until it is finished, and Alerts keeps a "ready to restart" entry. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
 
 <div class="sq-strip">
-  <Panel tight src="/screens/update-available.webp" crop="330,74,670,420" alt="Settings, Updates: installed firmware 0.0.477 on app0, New firmware is available with an Install button, Release notes, and Look for updates daily switched off." caption="Settings → Updates offers the newer version." />
-  <Panel tight src="/screens/update-notes.webp" crop="60,100,670,420" alt="Release notes sheet over Settings, Updates: the offered version and its one-line note." caption="Release notes for the offered version." />
-  <Panel tight src="/screens/update-ready.webp" crop="177,95,670,420" alt="Update cover over a blurred screen: a spinner at 100 %, the version is ready, The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
+  <Panel tight src="/screens/update-available.webp" crop="324,80,664,324" alt="Settings, Updates: installed firmware 0.0.477 on app0. Version 0.4.478 is available. This panel has 0.0.477, with an Install 0.4.478 button, Release notes, and Look for updates daily switched on." caption="Settings → Updates offers the newer version, with its release notes." />
+  <Panel tight src="/screens/update-ready.webp" crop="252,164,520,272" alt="Update cover over the blurred Updates page: 100 %, Version 0.4.478 is ready, The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
 </div>
-<p class="sq-strip-note">Captures from the test fixture; the version numbers on them are test values.</p>
 
 ## If something goes wrong
 
