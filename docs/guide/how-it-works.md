@@ -47,7 +47,7 @@ When the shot ends it is saved with dose, yield, ratio, time, first drip, peak p
 
 <Panel src="/screens/shot-done.webp" crop="14,62,424,468" tight alt="Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, on time, saved and rated four stars." caption="Saved when the shot ends, rated four stars." />
 
-<Panel src="/screens/recipes.webp" crop="528,72,472,344" alt="Espresso recipes: House espresso, Long and light and Ristretto. The House espresso on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the Precision 18 g basket, 125 µm, 93 °C, a ±2 s time window, burr and feeder speed kept as they are, 6 brews with an average of 4.3 stars, last with Kenya Gatomboya AA, and Brew this." caption="Recipes: the House espresso's targets, basket, grind and temperature." />
+<Panel src="/screens/recipes.webp" crop="528,72,472,344" tight alt="The House espresso recipe on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the Precision 18 g basket, 125 µm, 93 °C, a ±2 s time window, and burr and feeder speed kept as they are." caption="Recipes: the House espresso's targets, basket, grind and temperature." />
 
 ## 6. Journal
 

@@ -51,7 +51,7 @@ export default defineConfig({
     ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'Sipquel’s live shot screen on the 7-inch panel: 11.5 g of 36.0 g at 15.0 s, first drip 7.3 s, on pace, with the extraction chart.' }],
+    ['meta', { property: 'og:image:alt', content: 'Sipquel’s live shot screen on the 7-inch panel: 11.5 g of a 36.0 g stop, first drip 7.3 s, on pace, with the extraction chart.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: TITLE }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
