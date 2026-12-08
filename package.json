@@ -8,7 +8,8 @@
     "docs:build": "node community/tools/build-index.mjs && vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "recipes:check": "node community/tools/validate.mjs",
-    "recipes:test": "node --test \"community/tools/test/*.test.mjs\""
+    "recipes:test": "node --test \"community/tools/test/*.test.mjs\"",
+    "docs:check-assets": "node docs/.vitepress/check-assets.mjs"
   },
   "devDependencies": {
     "@fontsource/hanken-grotesk": "^5.2.0",

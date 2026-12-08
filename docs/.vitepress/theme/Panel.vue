@@ -28,12 +28,36 @@ onMounted(() => {
   io.observe(fig.value!)
 })
 onBeforeUnmount(() => io?.disconnect())
-// The whole screen is shorter than the close-up, so the figure is brought
-// back into view (clear of the phone's sticky menu bar) after the swap.
+// The bottom edge of the bars that stay on screen while the page scrolls:
+// the navigation bar when it is fixed, and on narrow windows the sticky
+// Menu / On this page bar under it, measured where it will rest.
+function barsBottom() {
+  let b = 0
+  for (const el of document.querySelectorAll<HTMLElement>('.VPNav, .VPLocalNav')) {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect()
+    if (!r.height || cs.display === 'none' || cs.visibility === 'hidden') continue
+    if (cs.position === 'fixed') b = Math.max(b, r.bottom)
+    else if (cs.position === 'sticky') b = Math.max(b, (parseFloat(cs.top) || 0) + r.height)
+  }
+  return b
+}
+// The whole screen is shorter than the close-up (and the close-up taller
+// than the whole screen), so after the swap the figure can sit above the
+// window or under the bars. Bring the whole figure back into view, its top
+// clear of the bars; smoothly, unless the reader asks for reduced motion.
 async function toggle() {
   full.value = !full.value
   await nextTick()
-  fig.value?.scrollIntoView({ block: 'nearest' })
+  const el = fig.value
+  if (!el) return
+  const r = el.getBoundingClientRect(), gap = 12
+  const top = barsBottom() + gap, bottom = window.innerHeight - gap
+  let dy = 0
+  if (r.top < top || r.height > bottom - top) dy = r.top - top
+  else if (r.bottom > bottom) dy = r.bottom - bottom
+  if (Math.abs(dy) < 1) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollBy({ top: dy, behavior: reduce ? 'instant' : 'smooth' })
 }
 </script>
 

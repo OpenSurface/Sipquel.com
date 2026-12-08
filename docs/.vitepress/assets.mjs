@@ -1,0 +1,78 @@
+// Content-hash versions for the site's images.
+//
+// GitHub Pages serves every file with a four-hour cache under its own name,
+// so a recaptured /screens/home.webp under the same name could stay old in a
+// visitor's browser. Every reference to a versioned file therefore carries
+// ?v=<the first 8 hex digits of the file's SHA-256>: a changed file has a new
+// URL and always loads fresh, an unchanged one keeps its cache.
+//
+// Three paths apply it, all from one table read from docs/public at build:
+//  - versionAssets() is a Vite plugin: every literal "/screens/x.webp",
+//    "/brand/x.svg" or "/og-card.png" in a page, component or script gets
+//    its ?v= (Markdown <img> and <Panel src>, component templates, <source
+//    srcset>, CSS url() strings built in script);
+//  - the table is defined for the browser as __SQ_ASSETS__, so a path built
+//    at run time (theme/asset.ts: screenUrl('home')) gets the same version;
+//  - the config's head (og:image, preload, icons) and logo call versioned().
+// check-assets.mjs fails the deploy if a built reference lacks its version.
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+export const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url))
+
+// The versioned files: the captures, the brand marks, the share card and the
+// site icons, each named by its path under docs/public (no leading slash).
+const FOLDERS = ['screens', 'brand']
+const FILES = ['og-card.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'icon-192.png', 'icon-512.png']
+
+// A reference in built code: "/screens/<name>", "/brand/<name>" or
+// "/og-card.png", with the version it carries, if any.
+export const ASSET_REF = /\/((?:screens|brand)\/[\w.-]+\.(?:webp|avif|png|jpe?g|svg)|og-card\.png)(\?v=([0-9a-f]*))?/g
+
+export const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8)
+
+/** { 'screens/home.webp': '1a2b3c4d', ... } for the files under a public (or built) folder. */
+export function assetHashes(root = PUBLIC_DIR) {
+  const map = {}
+  for (const dir of FOLDERS) {
+    let names = []
+    try { names = readdirSync(join(root, dir)) } catch { continue }
+    for (const n of names.sort()) {
+      const f = join(root, dir, n)
+      if (statSync(f).isFile()) map[`${dir}/${n}`] = hashOf(f)
+    }
+  }
+  for (const n of FILES) {
+    try { map[n] = hashOf(join(root, n)) } catch { /* not in this build */ }
+  }
+  return map
+}
+
+/** "/screens/home.webp" -> "/screens/home.webp?v=1a2b3c4d"; other paths unchanged. */
+export function versioned(path, map = assetHashes()) {
+  const h = map[String(path).replace(/^\//, '')]
+  return h ? `${path}?v=${h}` : path
+}
+
+/** Rewrite every literal reference in a piece of source or built code. */
+export function versionRefs(code, map) {
+  return code.replace(ASSET_REF, (all, key, query) => (query || !map[key] ? all : `/${key}?v=${map[key]}`))
+}
+
+/** The Vite plugin: versions literal references in the site's own modules. */
+export function versionAssets(map) {
+  return {
+    name: 'sipquel-asset-versions',
+    enforce: 'post',
+    transform(code, id) {
+      if (id.includes('node_modules') || id.startsWith('\0')) return null
+      const file = id.split('?')[0].replace(/\\/g, '/')
+      if (!/\/docs\//.test(file) || !/\.(md|vue|ts|mts|js|mjs)$/.test(file)) return null
+      if (!code.includes('/screens/') && !code.includes('/brand/') && !code.includes('/og-card.png')) return null
+      const out = versionRefs(code, map)
+      return out === code ? null : { code: out, map: null }
+    },
+  }
+}

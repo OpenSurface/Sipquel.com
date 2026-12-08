@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import BetaButton from './BetaButton.vue'
 import Panel from './Panel.vue'
 import { mountShot, SHOT, type ShotView } from './shot'
+import { screenUrl } from './asset'
 import { INSTALLER, RELEASED, RELEASE_NOTE } from './site'
 
 // The landing hero and its scroll story.
@@ -26,7 +27,9 @@ import { INSTALLER, RELEASED, RELEASE_NOTE } from './site'
 // values are redrawn from the fixture's samples by the firmware's rules (see
 // shot.ts). Scroll drives transforms and opacity only.
 
-const shot = (id: string) => `/screens/${id}.webp`
+// Every capture's URL carries its content hash (asset.ts), so a recapture
+// under the same name never shows from an old cache.
+const shot = (id: string) => screenUrl(id)
 const PINNED = '(min-width: 1180px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)'
 const PHONE = '(max-width: 699px)'
 
@@ -50,7 +53,10 @@ const caps: Cap[] = [
 // y, w, h in the panel's 1024 x 600 pixels, measured from the captures), lit
 // while the chapter's progress is between from and to. A spot with img lifts
 // its cards forward; without one (the live shot) only the label shows.
-type Spot = { from: number; to: number; r: number[][]; label: string; img?: string }
+// hold: the spot stays lit to the end of the tour, because its card runs on
+// below the box in the capture (compare's notes card ends in a half-drawn
+// line under the dock): the box is the crop, as on How it works.
+type Spot = { from: number; to: number; r: number[][]; label: string; img?: string; hold?: boolean }
 type Chapter = { cap: number; span: number; spots: Spot[]; dark?: boolean }
 const CH: Chapter[] = [
   { cap: 0, span: 0.75, spots: [
@@ -71,7 +77,7 @@ const CH: Chapter[] = [
     { from: 0.58, to: 1, r: [[433, 194, 567, 258]], label: 'This brew against the plan', img: 'pour-done' }] },
   { cap: 5, span: 0.7, spots: [
     { from: 0.08, to: 0.44, r: [[680, 120, 314, 152]], label: 'Shot times against the aim window', img: 'insights' },
-    { from: 0.5, to: 1, r: [[664, 72, 336, 436]], label: 'Two shots, side by side', img: 'compare' }] },
+    { from: 0.5, to: 1, r: [[664, 72, 336, 436]], label: 'Two shots, side by side', img: 'compare', hold: true }] },
 ]
 const T = 0.9 // hero to the story, in window heights; --lp-len in the CSS follows it
 const spots = CH.flatMap((c, ch) => c.spots.map((s) => ({ ...s, ch })))
@@ -79,7 +85,7 @@ const spots = CH.flatMap((c, ch) => c.spots.map((s) => ({ ...s, ch })))
 const cards = spots.flatMap((o, i) => o.r.map((r) => ({ i, r, img: o.img })))
 // A lit card is lifted: the same pixels of the same capture, a little forward.
 const spotStyle = (r: number[], img?: string) => ({ left: (r[0] / 1024) * 100 + '%', top: (r[1] / 600) * 100 + '%', width: (r[2] / 1024) * 100 + '%', height: (r[3] / 600) * 100 + '%',
-  ...(img ? { '--bg': `url(/screens/${img}.webp)`, '--bs': `${(1024 / r[2]) * 100}% auto`,
+  ...(img ? { '--bg': `url(${shot(img)})`, '--bs': `${(1024 / r[2]) * 100}% auto`,
     '--bp': `${r[2] < 1024 ? (r[0] / (1024 - r[2])) * 100 : 0}% ${r[3] < 600 ? (r[1] / (600 - r[3])) * 100 : 0}%` } : {}) })
 // The label sits under the glass, centred under its cards, kept inside the panel's width.
 const labelLeft = (rs: number[][]) => {
@@ -326,7 +332,8 @@ function story(s: number) {
   if (i !== 3 && i !== 0) lastTapKey = ''
   // A spotlight only on the screen it was chosen for.
   const total = CH.reduce((a, c) => a + c.span, 0)
-  lit.value = s > total - 0.04 ? -1 : spots.findIndex((o) => o.ch === i && l >= o.from && l <= o.to)
+  const on = spots.findIndex((o) => o.ch === i && l >= o.from && l <= o.to)
+  lit.value = s > total - 0.04 && !spots[on]?.hold ? -1 : on
   need('home', 'dose', 'ready', 'shot', 'shot-done')
   if (s > 0.8) need('pour', 'pour-done', 'insights', 'compare')
   fillBar.value!.style.transform = `scaleX(${clamp(s / total).toFixed(4)})`

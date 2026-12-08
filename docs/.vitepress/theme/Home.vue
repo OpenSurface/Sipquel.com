@@ -4,6 +4,7 @@ import BetaButton from './BetaButton.vue'
 import ShotChart from './ShotChart.vue'
 import Story from './Story.vue'
 import { savedShot } from './shot'
+import { screenUrl } from './asset'
 import { INSTALLER, KOFI_URL, RELEASED } from './site'
 
 // The landing in five acts: the Night hero and its story (Story.vue), the
@@ -15,7 +16,9 @@ import { INSTALLER, KOFI_URL, RELEASED } from './site'
 // connected, one morning (Fri 20 Nov, 07:42). The house espresso pulled at
 // 07:42 is the shot the hero replays, the numbers quote, the journal saves
 // and standby shows as the last shot.
-const shot = (id: string) => `/screens/${id}.webp`
+// Every capture's URL carries its content hash (asset.ts), so a recapture
+// under the same name never shows from an old cache.
+const shot = (id: string) => screenUrl(id)
 const arrow = '<svg class="sq-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 // The 07:42 sample shot, as the journal saved it (journal, compare and standby agree).
@@ -43,7 +46,7 @@ const tiles: Tile[] = [
   { id: 'bag', src: 'bag', h: 'Rest window from the roast date',
     p: 'Days since roast, the best-to day and the grams left after every brew.',
     r: [24, 72, 392, 338],
-    alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of 250 g left, enough for 7 shots at 18.0 g.' },
+    alt: 'Kenya Gatomboya AA at its peak: roasted 8 Nov 2026, day 12, in its window and best to day 28, 142 g of the 250 g bag left after the 6 shots brewed from it, and the beans left make about 7 more shots at 18.0 g.' },
   { id: 'tuner', src: 'tuner', wide: true, h: 'Sweeter or brighter, in one tap',
     p: 'On the 4:6 recipe, Taste and Strength rewrite the pour plan as a Sipquel guide.',
     r: [555, 192, 439, 226],
@@ -261,7 +264,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           </div>
           <figcaption>
             <span v-if="standby === 'bench'">The bench: the coffee in the hopper and its rest window, the last shot and the next maintenance.</span>
-            <span v-else>Coffee News: a headline from 14 coffee sites, with its photo when it has one, its publisher and date, and a QR code for your phone.</span>
+            <span v-else>Coffee News: a headline from 14 coffee sites, its publisher and date, and a QR code for your phone. Stories with a photo the panel can show have it beside the headline; this one has none.</span>
             <span class="sqh-night-line">A touch wakes it; a weight change, a grinder start or a shot opens Brew · Auto theme: Day from 07:00, Night from 20:00</span>
           </figcaption>
         </figure>

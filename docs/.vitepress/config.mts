@@ -4,6 +4,7 @@ import { defineConfig } from 'vitepress'
 // The beta link lives in theme/site.ts, shared with the pages.
 import { betaLink } from './theme/site.ts'
 import { readRelease } from './release.mjs'
+import { assetHashes, versionAssets, versioned } from './assets.mjs'
 
 const SITE = 'https://sipquel.com'
 // The browser installer exists only once the release step has written its
@@ -13,6 +14,11 @@ const HAS_INSTALLER = existsSync(fileURLToPath(new URL('web/manifest.json', FIRM
 // The published release against the firmware the screens show (release.mjs):
 // the pages drop their "next release" notes once it is out.
 const RELEASE = readRelease(FIRMWARE)
+// Each image's content hash (assets.mjs): every reference to a capture, a
+// brand mark, the share card or an icon carries ?v=<hash>, so a changed file
+// loads fresh despite the host's four-hour cache.
+const ASSETS = assetHashes()
+const v = (path: string) => versioned(path, ASSETS)
 const TITLE = 'Sipquel: touch-panel firmware for your espresso machine, grinder and scale'
 const DESCRIPTION =
   'Sipquel is firmware for the GUITION 7-inch ESP32-P4 touch panel. It reads a Gaggiuino, a BOOKOO Motto80 and a BOOKOO Themis scale live, writes recipe targets to the machine and grinder, and saves each shot to a journal.'
@@ -32,30 +38,33 @@ export default defineConfig({
 
   // ESP Web Tools renders <esp-web-install-button>, a custom element.
   vue: { template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('esp-') } } },
-  vite: { define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE) } },
+  vite: {
+    define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE), __SQ_ASSETS__: JSON.stringify(ASSETS) },
+    plugins: [versionAssets(ASSETS)],
+  },
 
   head: [
     // Lets the landing hold back the hero panel's floor shadow until the
     // script has placed it (no layout shift); without scripts it simply shows.
     ['script', {}, "document.documentElement.classList.add('sq-js');if(['/','/index.html','/index'].indexOf(location.pathname)>=0)document.documentElement.classList.add('sq-nav-dark')"],
-    ['link', { rel: 'icon', href: '/favicon.ico?v=blue', sizes: '48x48' }],
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=blue' }],
-    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=blue' }],
-    ['link', { rel: 'manifest', href: '/site.webmanifest?v=blue' }],
+    ['link', { rel: 'icon', href: v('/favicon.ico'), sizes: '48x48' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: v('/favicon.svg') }],
+    ['link', { rel: 'apple-touch-icon', href: v('/apple-touch-icon.png') }],
+    ['link', { rel: 'manifest', href: v('/site.webmanifest') }],
     ['meta', { name: 'theme-color', content: '#f6f6f7' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Sipquel' }],
     ['meta', { property: 'og:url', content: SITE + '/' }],
     ['meta', { property: 'og:title', content: TITLE }],
     ['meta', { property: 'og:description', content: DESCRIPTION }],
-    ['meta', { property: 'og:image', content: SITE + '/og-card.png' }],
+    ['meta', { property: 'og:image', content: SITE + v('/og-card.png') }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { property: 'og:image:alt', content: 'Sipquel’s live shot screen on the 7-inch panel: 11.5 g of a 36.0 g stop, first drip 7.3 s, on pace, with the extraction chart.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: TITLE }],
     ['meta', { name: 'twitter:description', content: DESCRIPTION }],
-    ['meta', { name: 'twitter:image', content: SITE + '/og-card.png' }],
+    ['meta', { name: 'twitter:image', content: SITE + v('/og-card.png') }],
   ],
 
   // Preload the Hanken Grotesk faces the first screen is set in (light
@@ -71,8 +80,8 @@ export default defineConfig({
     return [
       // The hero opens on the Night shot as it starts (Shot complete with reduced
       // motion): it is the largest paint.
-      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-start-night.webp', type: 'image/webp', fetchpriority: 'high', media: '(prefers-reduced-motion: no-preference)' }],
-      ['link', { rel: 'preload', as: 'image', href: '/screens/shot-done-night.webp', type: 'image/webp', fetchpriority: 'high', media: '(prefers-reduced-motion: reduce)' }],
+      ['link', { rel: 'preload', as: 'image', href: v('/screens/shot-start-night.webp'), type: 'image/webp', fetchpriority: 'high', media: '(prefers-reduced-motion: no-preference)' }],
+      ['link', { rel: 'preload', as: 'image', href: v('/screens/shot-done-night.webp'), type: 'image/webp', fetchpriority: 'high', media: '(prefers-reduced-motion: reduce)' }],
       ...assets
         .filter((a) => /hanken-grotesk-latin-(300|400|500|600)-normal\.[\w-]+\.woff2$/.test(a))
         .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),
@@ -81,7 +90,7 @@ export default defineConfig({
 
   themeConfig: {
     // The approved Sipquel mark, then the lowercase wordmark.
-    logo: { src: '/brand/sipquel-mark.svg', alt: '' },
+    logo: { src: v('/brand/sipquel-mark.svg'), alt: '' },
     siteTitle: 'sipquel',
 
     nav: [

@@ -69,6 +69,10 @@ jobs:
             if [ -s "$DIST/$f" ]; then echo "ok  $f"; else echo "::error::$f missing from the build"; exit 1; fi
           done
           grep -qx 'sipquel.com' "$DIST/CNAME" || { echo "::error::CNAME is not sipquel.com"; exit 1; }
+          # Pages caches each file for four hours under its name: every built
+          # reference to /screens, /brand and the share card must carry
+          # ?v=<the built file's content hash>, so a changed image loads fresh.
+          node docs/.vitepress/check-assets.mjs "$DIST"
           # The panel refuses an index over 4 KB or a page over 32 KB.
           [ "$(wc -c < "$DIST/community/v1/index.json")" -le 4096 ] || { echo "::error::community index.json is over 4 KB"; exit 1; }
           for p in "$DIST"/community/v1/*/[0-9]*.json "$DIST"/community/v1/*/new-*.json; do

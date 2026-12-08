@@ -27,6 +27,7 @@ npm run recipes:test  # community tool tests
 | `docs/public/firmware/p4_7inch/` | Signed over-the-air images and `manifest.json`; `web/` holds the installer manifest, regenerated per release (see `web/README.md`) |
 | `docs/public/screens/` | Captures of development firmware planned for the next release, rendered by the firmware's own code with sample data (1024 × 600, WebP and AVIF) |
 | `docs/public/` | Images, logo, favicon, share card, CNAME |
+| `docs/.vitepress/assets.mjs`, `theme/asset.ts` | Content-hash versions: every reference to `/screens/*`, `/brand/*`, the share card and the icons is built as `?v=<first 8 hex of the file's SHA-256>`, so a recaptured image under the same name loads fresh past the host's four-hour cache. Build a path in script with `screenUrl('home')`; `check-assets.mjs` (`npm run docs:check-assets`, run by the deploy) fails on any built reference without the right hash |
 | `community/` | The community recipe library, its tools and tests ([community/README.md](community/README.md)) |
 | `docs/recipes/` | The recipe gallery (`/recipes/`) and one page per recipe |
 | `CONTRIBUTING-RECIPES.md` | How to share a recipe |
