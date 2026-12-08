@@ -13,6 +13,7 @@ import BetaButton from './BetaButton.vue'
 import ScaleList from './ScaleList.vue'
 import Installer from './Installer.vue'
 import Panel from './Panel.vue'
+import SetupSteps from './SetupSteps.vue'
 import SupportLine from './SupportLine.vue'
 import SiteFooter from './SiteFooter.vue'
 import Release from './Release.vue'
@@ -29,6 +30,7 @@ export default {
     app.component('ScaleList', ScaleList)
     app.component('Installer', Installer)
     app.component('Panel', Panel)
+    app.component('SetupSteps', SetupSteps)
     app.component('Release', Release)
   },
 } satisfies Theme

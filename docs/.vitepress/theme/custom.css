@@ -235,6 +235,9 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
   .sq-shot.has-crop:not(.is-full) .sq-glass { padding: 0; background: var(--sq-surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--sq-line), 0 18px 40px -28px rgba(16, 24, 40, .28); }
   .sq-shot.has-crop:not(.is-full) .sq-glass::before, .sq-shot.has-crop:not(.is-full) .sq-glass::after { display: none; }
   .sq-shot.has-crop:not(.is-full) .sq-glass-screen { border-radius: 12px; }
+  /* A tight crop opens to the whole screen too, or its expand button would do nothing. */
+  .sq-shot.is-tight.is-full .sq-glass-screen { aspect-ratio: 1024 / 600; }
+  .sq-shot.is-tight.is-full .sq-glass-screen img { inset: 0; width: 100%; height: 100%; left: 0; top: 0; }
 }
 
 /* Text stays a readable column on these pages without the outline. */
@@ -245,6 +248,87 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
   .sq-wfig .vp-doc .sq-shot:not(.is-tight) { --bw: min(960px, calc(100vw - var(--vp-sidebar-width, 0px) - 128px)); width: var(--bw); max-width: none; margin-left: calc((100% - var(--bw)) / 2); margin-right: 0; }
   .sq-wfig .VPDoc:not(.has-sidebar) .vp-doc .sq-shot:not(.is-tight) { --bw: min(960px, calc(100vw - 128px)); }
 }
+
+/* First-run setup, screen by screen (SetupSteps.vue): a rail of numbered
+   steps like the panel's own strip, over a row of glass Panels that snaps.
+   Phones swipe the row and see the next screen at its edge. */
+.sq-steps { position: relative; margin: 32px 0 12px; }
+.sq-steps-bar { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.sq-steps-rail { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; }
+.sq-steps-tab { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 32px; padding: 0; border: 0; background: none; color: var(--sq-ink-3); font: inherit; cursor: pointer; }
+.sq-steps-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--sq-surface-3); background: var(--sq-surface);
+  color: var(--sq-ink-3); font-size: 14px; font-weight: 600; line-height: 1; transition: background .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.sq-steps-dot svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sq-steps-name { font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap; transition: color .25s ease; }
+.sq-steps-tab:hover .sq-steps-dot { border-color: var(--sq-ink-4); color: var(--sq-ink); }
+.sq-steps-tab:hover .sq-steps-name { color: var(--sq-ink); }
+.sq-steps-tab.is-done .sq-steps-dot { border-color: var(--sq-accent-soft); background: var(--sq-accent-soft); color: var(--sq-accent-ink); }
+.sq-steps-tab.is-on .sq-steps-dot { border-color: var(--sq-accent); background: var(--sq-accent); color: #fff; box-shadow: 0 0 0 4px var(--sq-accent-soft); }
+.sq-steps-tab.is-on .sq-steps-name { color: var(--sq-ink); font-weight: 600; }
+.sq-steps-tab:focus-visible { outline: none; }
+.sq-steps-tab:focus-visible .sq-steps-dot { outline: 2px solid var(--sq-ink); outline-offset: 3px; }
+/* The line to the next step: filled behind the chosen one, filling while the row waits to move on. */
+.sq-steps-seg { flex: 1 1 0; min-width: 6px; height: 2px; margin: 15px 4px 0; border-radius: 1px; background: var(--sq-surface-3); position: relative; overflow: hidden; }
+.sq-steps-seg.is-done { background: var(--sq-accent); opacity: .45; }
+.sq-steps-seg i { position: absolute; inset: 0; display: none; background: var(--sq-accent); transform-origin: left; transform: scaleX(0);
+  animation: sq-steps-fill 6s linear forwards; animation-play-state: paused; }
+.sq-steps.is-playing .sq-steps-seg i { display: block; }
+.sq-steps.is-running .sq-steps-seg i { animation-play-state: running; }
+@keyframes sq-steps-fill { to { transform: scaleX(1); } }
+.sq-steps-play { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--sq-surface-3); border-radius: 50%; background: var(--sq-surface); color: var(--sq-ink-2); cursor: pointer; position: relative; }
+.sq-steps-play::before { content: ""; position: absolute; inset: -6px; }
+.sq-steps-play:hover { border-color: var(--sq-ink-4); color: var(--sq-ink); }
+.sq-steps-play svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sq-steps-play svg path[d^="M8 5"] { fill: currentColor; stroke-width: 1.5; }
+.sq-steps-track { display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0 8px; }
+/* Room inside the scrolling row for the glass's long shadow, so it is not cut
+   off at the row's edges; the next screen stays out of that room. */
+@media (min-width: 700px) {
+  .sq-steps-track { gap: 64px; padding: 4px 24px 56px; margin: 0 -24px -48px; scroll-padding-inline: 24px; }
+  /* The same glass with a shorter shadow that ends inside that room. */
+  .sq-steps .sq-glass { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 2px 3px rgba(16, 24, 40, .10), 0 26px 44px -26px rgba(16, 24, 40, .32); }
+}
+.sq-steps-track::-webkit-scrollbar { display: none; }
+.sq-steps-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; transition: opacity .35s ease; }
+.sq-steps-slide[inert] { opacity: .35; }
+.vp-doc .sq-steps .sq-shot, .sq-wfig .vp-doc .sq-steps .sq-shot:not(.is-tight) { width: auto; max-width: none; margin: 0; }
+@media (min-width: 1100px) {
+  .sq-wfig .vp-doc .sq-steps { --bw: min(960px, calc(100vw - var(--vp-sidebar-width, 0px) - 128px)); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
+  .sq-wfig .VPDoc:not(.has-sidebar) .vp-doc .sq-steps { --bw: min(960px, calc(100vw - 128px)); }
+}
+@media (max-width: 699px) {
+  .sq-steps-bar { margin-bottom: 14px; gap: 8px; }
+  .sq-steps-tab { min-width: 28px; }
+  .sq-steps-dot { width: 28px; height: 28px; font-size: 13px; }
+  .sq-steps-name { display: none; }
+  .sq-steps-seg { margin: 13px 2px 0; min-width: 4px; }
+  .sq-steps-play { width: 28px; height: 28px; }
+  /* The next screen shows at the edge, so the row reads as one to swipe. */
+  .sq-steps-track { gap: 12px; margin-right: -24px; }
+  .sq-steps-slide { flex-basis: 86%; }
+  .sq-steps-slide:last-child { margin-right: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-steps-dot, .sq-steps-name, .sq-steps-slide { transition: none; }
+  .sq-steps-seg i { animation: none; }
+}
+
+/* A short row of captures (the Updates strip on /install): three across on
+   wide screens, a row that snaps on phones. */
+.sq-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 28px 0 12px; }
+.vp-doc .sq-strip .sq-shot, .sq-wfig .vp-doc .sq-strip .sq-shot:not(.is-tight) { width: auto; max-width: none; margin: 0; }
+.sq-strip .sq-shot-cap { font-size: 13px; }
+@media (min-width: 1100px) {
+  .sq-wfig .vp-doc .sq-strip { --bw: min(960px, calc(100vw - var(--vp-sidebar-width, 0px) - 128px)); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
+  .sq-wfig .VPDoc:not(.has-sidebar) .vp-doc .sq-strip { --bw: min(960px, calc(100vw - 128px)); }
+}
+@media (max-width: 699px) {
+  .sq-strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: -24px; padding: 4px 0 8px; }
+  .sq-strip::-webkit-scrollbar { display: none; }
+  .sq-strip > * { flex: 0 0 86%; scroll-snap-align: start; }
+  .sq-strip > :last-child { margin-right: 24px; }
+}
+.sq-strip-note { margin: 4px 0 0; font-size: 13px; color: var(--sq-ink-4); text-align: center; }
 
 /* Recipe pages: the plan beside the steps on wide screens. */
 @media (min-width: 1280px) {

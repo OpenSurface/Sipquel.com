@@ -59,11 +59,18 @@ If the installer cannot connect, hold the panel's **BOOT** button, press and rel
 
 The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time zone, Scale, Grinder, Machine and How you brew**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**. How you brew sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time.
 
-<Panel src="/screens/onboard-wifi.webp" crop="14,62,470,460" alt="First-run setup, step 2 of 7: Join your Wi-Fi. Connected, with a QR code for http://sipquel.local/ and the network listed." caption="Setup, step 2 of 7: Wi-Fi, with a QR code for sipquel.local." />
+<SetupSteps />
 
 ## After that: updates over the air
 
-You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its notes. Tap **Install**: it downloads in the background while you keep brewing, is checked, and the panel restarts only when you tap **Restart now**. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
+You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its release notes. Tap **Install** and the version: a cover shows the download and the check, and once the checked image is ready the panel restarts by itself. If a coffee or other work is running at that moment, the restart waits until it is finished, and Alerts keeps a "ready to restart" entry. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
+
+<div class="sq-strip">
+  <Panel tight src="/screens/update-available.webp" crop="330,74,670,420" alt="Settings, Updates: installed firmware 0.0.477 on app0, New firmware is available with an Install button, Release notes, and Look for updates daily switched off." caption="Settings → Updates offers the newer version." />
+  <Panel tight src="/screens/update-notes.webp" crop="60,100,670,420" alt="Release notes sheet over Settings, Updates: the offered version and its one-line note." caption="Release notes for the offered version." />
+  <Panel tight src="/screens/update-ready.webp" crop="177,95,670,420" alt="Update cover over a blurred screen: a spinner at 100 %, the version is ready, The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
+</div>
+<p class="sq-strip-note">Captures from the test fixture; the version numbers on them are test values.</p>
 
 ## If something goes wrong
 
