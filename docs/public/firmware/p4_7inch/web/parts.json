@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "board": "p4_7inch",
+ "version": "0.4.478",
+ "displayVersion": "0.0.478",
+ "chipFamily": "ESP32-P4",
+ "use": "blank-panel-only",
+ "warning": "Erases the whole chip. Existing panels update from Settings > Updates.",
+ "factorySha256": "682776d28c1a4e858fb13d5e7fb3529d7fd44258875787ea4b116919da0d6c21",
+ "factorySize": 6557120,
+ "factoryManifest": "factory-manifest.json",
+ "parts": [
+  {
+   "path": "bootloader.bin",
+   "offset": 8192,
+   "size": 21392,
+   "sha256": "d67cc325965a562494c6d769af9634d5f53b767704cf43ec33fbf00b8acf6b3b"
+  },
+  {
+   "path": "partitions.bin",
+   "offset": 32768,
+   "size": 3072,
+   "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+  },
+  {
+   "path": "otadata.bin",
+   "offset": 57344,
+   "size": 8192,
+   "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+  },
+  {
+   "path": "../sipquel-0.4.478.bin",
+   "offset": 65536,
+   "size": 6491584,
+   "sha256": "eaffa8ea0be14032c75c3778104242dfcc99ce4520cbea1de707d30f875bd9a9"
+  },
+  {
+   "path": "littlefs.bin",
+   "offset": 13172736,
+   "size": 3538944,
+   "sha256": "b2019e45bd2fdd578068fb0838eb0cf06fb580a7db4db509f5a7859e32e6f828"
+  }
+ ]
+}

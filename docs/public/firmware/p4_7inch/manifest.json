@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "board": "p4_7inch",
- "version": "0.4.5",
- "size": 5226720,
- "sha256": "7cc7c7e1cbf357a0f17dfd083ab58290c49609d8a33dbddc3a38a8415bb32194",
- "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch/sipquel-0.4.5.bin",
- "notes": "GaggiMate (experimental), saved devices, device switching fixes, more room",
- "signature": "MEYCIQDI/rBH0dnJF549SSkTkTdL0UW+LxaCAisQY3HhhPsNewIhAPBJkkSzB7/rGTfiBooek3e0Nb+s33uA+xXexFzS2Efg"
+ "version": "0.4.478",
+ "size": 6491584,
+ "sha256": "eaffa8ea0be14032c75c3778104242dfcc99ce4520cbea1de707d30f875bd9a9",
+ "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch/sipquel-0.4.478.bin",
+ "notes": "Bug sweep: Home swipe, charts, pour locks. Web companion redone in panel blue with real photos",
+ "signature": "MEYCIQDQiNdb9C/GiAw6NrEOKcHNErnEduuG4cQNtSeYUA/QmAIhAMDWINl42CmX6Hk22i8BUk2+tADwUOlrnZ6+ozzO+32F"
 }
