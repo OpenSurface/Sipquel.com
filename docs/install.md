@@ -57,7 +57,9 @@ If the installer cannot connect, hold the panel's **BOOT** button, press and rel
 
 ## The first start
 
-The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time zone, Scale, Grinder, Machine and How you brew**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**. How you brew sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time.
+The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time zone, Scale, Grinder, Machine and How you brew**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**, and **Skip setup** on the first screen leaves every step for **Settings**. How you brew sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time.
+
+If the screen check on the Panel step looks wrong, **Try the other one** restarts on the panel's other display variant. Wi-Fi is 2.4 GHz only; **Use sipquel offline** skips it. The time zone is a city, picked by region or by search.
 
 <SetupSteps />
 
@@ -66,8 +68,8 @@ The panel shows the Sipquel logo and checks its parts. Because storage is empty,
 You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its release notes. Tap the **Install** button, which names the new version: a cover shows the download and the check, and once the checked image is ready the panel restarts by itself. If a coffee or other work is running at that moment, the restart waits until it is finished, and Alerts keeps a "ready to restart" entry. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
 
 <div class="sq-strip">
-  <Panel tight src="/screens/update-available.webp" crop="324,80,664,324" alt="Settings, Updates: installed firmware 0.0.477 on app0. Version 0.4.478 is available. This panel has 0.0.477, with an Install 0.4.478 button, Release notes, and Look for updates daily switched on." caption="Settings → Updates offers the newer version, with its release notes." />
-  <Panel tight src="/screens/update-ready.webp" crop="252,164,520,272" alt="Update cover over the blurred Updates page: 100 %, Version 0.4.478 is ready, The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
+  <Panel tight src="/screens/update-available.webp" crop="328,72,672,254" alt="Settings, Updates: installed firmware 0.0.477 on app0. Version 0.4.478 is available. This panel has 0.0.477, with an Install 0.4.478 button and Release notes." caption="Settings → Updates offers the newer version, with its release notes." />
+  <Panel tight src="/screens/update-ready.webp" crop="297,274,429,162" alt="Update cover: 100 %, Version 0.4.478 is ready. The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
 </div>
 
 ## If something goes wrong

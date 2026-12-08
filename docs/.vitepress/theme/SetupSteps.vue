@@ -10,45 +10,50 @@ import Panel from './Panel.vue'
 // focus, a tap, a swipe or the pause button stop it. Under
 // prefers-reduced-motion it never moves on its own and has no play button.
 //
-// crop: on phones each step shows the part that says what it is for or what
-// changed (the panel's own step strip is left out, so the page's rail is the
-// only one); tapping opens the whole screen, as everywhere else on the site.
-// Every crop has about the same shape, so the row keeps one height.
+// crop: on phones each step shows the panel's left column, its title, what
+// the step is for and the choice it makes (the panel's own step strip is left
+// out, so the page's rail is the only one). How you brew and Ready show their
+// tiles and list instead. Every crop is 408 by 464 or the same shape, ends
+// in the gap between columns or past the last word of each row, and is about
+// 400 source pixels wide so a phone shows the text at under 2.5 times its
+// pixels. Each caption names what its crop shows; tapping opens the whole
+// screen, as everywhere else on the site.
 //
 // The nine captures come from one fixture run of the current firmware: a
 // fresh panel set up in order with every step done, joined to one network,
 // with the scale, grinder and machine answering.
-const LEFT = '0,120,392,460'
-// The device card and what pairing gives, left of the card's own button.
-const DEVICE = '416,24,316,368'
+const LEFT = '0,120,408,464'
+// The right column, the same shape as LEFT: the tiles and the list end
+// before x 836, the radio buttons and empty card after it are left out.
+const RIGHT = '416,24,420,478'
 const steps = [
   { mark: '', label: 'Start', src: '/screens/setup-start.webp', crop: LEFT,
     alt: 'First-run setup, welcome: Let’s set up your bench. Seven short steps, about five minutes; any step can wait. The seven steps are listed with what each sets, with Skip setup and Start.',
-    caption: 'The seven steps, in order. Any of them can wait; Skip setup leaves them all for Settings.' },
+    caption: 'Seven short steps, about five minutes, and any of them can wait. Coffees, recipes and the journal stay on the panel.' },
   { mark: '1', label: 'Panel', src: '/screens/setup-panel.webp', crop: LEFT,
     alt: 'Step 1 of 7, the panel: Does the panel look right? Look set to Night, brightness 100 %, and a screen check with nine grey steps, four colour swatches, a round ring and a 1 px grid. Variant 1 of 2, with Try the other one.',
-    caption: 'Night, Day or Automatic, the brightness and a screen check. If it looks wrong, Try the other one restarts on the other display variant.' },
+    caption: 'Night, Day or Automatic and the brightness, then a check of the screen itself: nine grey steps, true colours and a round ring.' },
   { mark: '2', label: 'Wi-Fi', src: '/screens/setup-wifi.webp', crop: LEFT,
     alt: 'Step 2 of 7, Wi-Fi: Join your Wi-Fi. Connected and saved to the network Kitchen at 192.168.1.42; 2.4 GHz only, with Scan again, Use sipquel offline and Next.',
-    caption: 'Joins a 2.4 GHz network for machine control, network time and the journal at sipquel.local. Use sipquel offline skips it.' },
+    caption: 'Gaggiuino control, the time from the network and the journal at sipquel.local all come through Wi-Fi.' },
   { mark: '3', label: 'Time zone', src: '/screens/setup-time.webp', crop: LEFT,
     alt: 'Step 3 of 7, time zone: Which time zone? New York, 08:01, 3 Nov 2026, set from the network at 07:59. Cities in the Americas are listed with their UTC offset and local time; 24 h clock and day-first dates are chosen.',
-    caption: 'A city by region or by search sets the zone; the 12 or 24 hour clock and the date order are chosen here too.' },
-  { mark: '4', label: 'Scale', src: '/screens/setup-scale.webp', crop: DEVICE,
+    caption: 'A city whose local time matches yours sets the zone; the time itself comes from the network. The 12 or 24 hour clock and the date order are chosen here too.' },
+  { mark: '4', label: 'Scale', src: '/screens/setup-scale.webp', crop: LEFT,
     alt: 'Step 4 of 7, the scale: Pair the scale. A BooKoo Themis connected to this panel, live weight 0.0 g on the pan, with Tare and Connection settings.',
-    caption: 'Pairs a Bluetooth scale with this panel for weighed doses and guided pours, or leaves it connected to Gaggiuino.' },
-  { mark: '5', label: 'Grinder', src: '/screens/setup-grinder.webp', crop: DEVICE,
+    caption: 'Connect a Bluetooth scale to this panel for weighed doses and guided pours, or leave it connected to Gaggiuino.' },
+  { mark: '5', label: 'Grinder', src: '/screens/setup-grinder.webp', crop: LEFT,
     alt: 'Step 5 of 7, the grinder: Pair the grinder. A BooKoo Motto80 connected, reporting a setting of 620 µm.',
-    caption: 'Pairs a grinder that reports its setting, which is saved with each brew. You still turn the collar by hand.' },
-  { mark: '6', label: 'Machine', src: '/screens/setup-machine.webp', crop: DEVICE,
+    caption: 'The grind setting comes from the grinder and is saved with each brew. You still turn the collar by hand.' },
+  { mark: '6', label: 'Machine', src: '/screens/setup-machine.webp', crop: LEFT,
     alt: 'Step 6 of 7, the machine: Add your machine. The machine at gaggiuino.local is connected and reporting a boiler temperature of 93.1 °C, with Machine choices.',
-    caption: 'Finds the machine on the Wi-Fi and shows its boiler once it answers. Machine choices lists the models: Gaggiuino, and GaggiMate as experimental. Brewing still works without one.' },
-  { mark: '7', label: 'How you brew', src: '/screens/setup-brew.webp', crop: '416,24,416,488',
+    caption: 'Once the machine on the Wi-Fi answers, it reports its temperature and shot curves here. Machine choices lists Gaggiuino, and GaggiMate as experimental. Brewing still works without one.' },
+  { mark: '7', label: 'How you brew', src: '/screens/setup-brew.webp', crop: RIGHT,
     alt: 'Step 7 of 7, how you brew: Espresso, Pour-over, Immersion or Choose on Home, with Espresso selected. Each tile lists the devices it uses.',
     caption: 'Sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time. Espresso needs a machine.' },
-  { mark: '', label: 'Ready', src: '/screens/setup-ready.webp', crop: '416,24,392,460',
+  { mark: '', label: 'Ready', src: '/screens/setup-ready.webp', crop: RIGHT,
     alt: 'Your bench is ready. Every step is ticked with what it saved: Night at 100 %, Kitchen, New York, the scale connected, the grinder at 620 µm, gaggiuino.local and Espresso; the first coffee is not added yet. Beside it a QR code for http://sipquel.local/, Add a coffee first and Start brewing.',
-    caption: 'Each step with what it saved, and a QR code for the journal on a phone. A step that waited has Do it now here.' },
+    caption: 'Each step with what it saved; a step that waited has Do it now here. Beside the list, a QR code opens the journal on a phone.' },
 ]
 const last = steps.length - 1
 const counted = steps.filter((s) => s.mark).length
@@ -63,6 +68,8 @@ const track = ref<HTMLElement | null>(null)
 const tabs = ref<HTMLButtonElement[]>([])
 
 let steering = false   // the row is moving because of go(), not a swipe
+let gliding = false    // ... and smoothly
+let width = 0          // the row's width when the ResizeObserver last saw it
 let settle: number | undefined
 let io: IntersectionObserver | null = null
 let ro: ResizeObserver | null = null
@@ -73,13 +80,29 @@ function slideLeft(i: number) {
 }
 function go(i: number, smooth = true) {
   i = Math.max(0, Math.min(last, i))
-  idx.value = i
   const t = track.value
+  const from = idx.value
+  idx.value = i
   if (!t) return
+  const glide = smooth && !reduced.value
   steering = true
+  gliding = glide
+  // The row's own scrollend clears this once it lands; the timeout is only a
+  // fallback, long enough for a smooth scroll across the whole row.
   clearTimeout(settle)
-  settle = window.setTimeout(() => { steering = false }, smooth && !reduced.value ? 700 : 60)
-  t.scrollTo({ left: slideLeft(i), behavior: smooth && !reduced.value ? 'smooth' : 'auto' })
+  settle = window.setTimeout(() => { steering = false }, glide ? 400 + 150 * Math.abs(i - from) : 60)
+  t.scrollTo({ left: slideLeft(i), behavior: glide ? 'smooth' : 'auto' })
+}
+function onScrollEnd() {
+  // Only a smooth glide ends here. An instant jump (a resize, reduced motion)
+  // keeps its short timeout, which also covers the browser re-snapping the
+  // row after a resize.
+  if (!steering || !gliding) return
+  // A scrollend from a scroll that was already running is ignored until the
+  // row is at the chosen slide.
+  if (Math.abs((track.value?.scrollLeft ?? 0) - slideLeft(idx.value)) > 2) return
+  clearTimeout(settle)
+  steering = false
 }
 // A person chose: the automatic pass ends there.
 function pick(i: number) { playing.value = false; go(i) }
@@ -96,6 +119,10 @@ function onScroll() {
   if (steering) return
   const t = track.value
   if (!t) return
+  // A resize makes the browser re-snap the row, often to another slide,
+  // before the ResizeObserver runs; that is not a swipe, and the observer
+  // then puts the row back on the chosen step.
+  if (ro && t.clientWidth !== width) return
   let best = 0, d = Infinity
   for (let i = 0; i <= last; i++) {
     const x = Math.abs(slideLeft(i) - t.scrollLeft)
@@ -120,13 +147,14 @@ function onFocusOut(e: FocusEvent) {
 
 onMounted(() => {
   reduced.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  width = track.value!.clientWidth
   playing.value = !reduced.value
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver((es) => { seen.value = es[0].isIntersecting }, { threshold: 0.5 })
     io.observe(track.value!)
   } else seen.value = true
   if ('ResizeObserver' in window) {
-    ro = new ResizeObserver(() => go(idx.value, false))
+    ro = new ResizeObserver(() => { width = track.value!.clientWidth; go(idx.value, false) })
     ro.observe(track.value!)
   }
 })
@@ -164,7 +192,7 @@ onBeforeUnmount(() => { io?.disconnect(); ro?.disconnect(); clearTimeout(settle)
       <span>{{ steps[idx].mark ? `${steps[idx].mark} of ${counted} · ${steps[idx].label}` : steps[idx].label }}</span>
       <span class="sq-steps-meter"><i v-if="playing" :key="`m${idx}`" @animationend="advance" /></span>
     </div>
-    <div ref="track" class="sq-steps-track" tabindex="-1" @scroll.passive="onScroll">
+    <div ref="track" class="sq-steps-track" tabindex="-1" @scroll.passive="onScroll" @scrollend="onScrollEnd">
       <div v-for="(s, i) in steps" :key="s.src" :id="`sq-step-${i}`" class="sq-steps-slide" role="tabpanel"
         :aria-labelledby="`sq-step-tab-${i}`" :inert="i !== idx || undefined">
         <Panel :src="s.src" :alt="s.alt" :caption="s.caption" :crop="s.crop" />

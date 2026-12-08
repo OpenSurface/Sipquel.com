@@ -255,7 +255,10 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 /* First-run setup, screen by screen (SetupSteps.vue): a rail of numbered
    steps like the panel's own strip, over a row of glass Panels that snaps.
    Phones swipe the row and see the next screen at its edge. */
-.sq-steps { position: relative; margin: 32px 0 12px; }
+/* --sq-bleed: how far the row may run past the text column into the page's
+   gutter (VPDoc's side padding is 20 px below 768 px, 32 px above). */
+.sq-steps { position: relative; margin: 32px 0 12px; --sq-bleed: 20px; }
+@media (min-width: 768px) { .sq-steps { --sq-bleed: 24px; } }
 .sq-steps-bar { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
 .sq-steps-rail { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; }
 .sq-steps-tab { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 32px; padding: 0; border: 0; background: none; color: var(--sq-ink-3); font: inherit; cursor: pointer; }
@@ -287,7 +290,7 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 /* Room inside the scrolling row for the glass's long shadow, so it is not cut
    off at the row's edges; the next screen stays out of that room. */
 @media (min-width: 700px) {
-  .sq-steps-track { gap: 64px; padding: 4px 24px 56px; margin: 0 -24px -48px; scroll-padding-inline: 24px; }
+  .sq-steps-track { gap: 64px; padding: 4px var(--sq-bleed) 56px; margin: 0 calc(-1 * var(--sq-bleed)) -48px; scroll-padding-inline: var(--sq-bleed); }
   /* The same glass with a shorter shadow that ends inside that room. */
   .sq-steps .sq-glass { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 2px 3px rgba(16, 24, 40, .10), 0 26px 44px -26px rgba(16, 24, 40, .32); }
 }
@@ -320,9 +323,18 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
   .sq-steps.is-running .sq-steps-meter i { animation-play-state: running; }
   /* The next screen shows at the edge, so the row reads as one to swipe. The
      room after the last screen lets it snap to the start like the others. */
-  .sq-steps-track { gap: 12px; margin-right: -24px; }
+  .sq-steps-track { gap: 12px; margin-right: calc(-1 * var(--sq-bleed)); }
   .sq-steps-slide { flex-basis: 86%; }
   .sq-steps-track::after { content: ""; flex: 0 0 calc(14% - 12px); }
+}
+/* The narrowest phones (320 px): eight dots, seven lines and the play button
+   fit only with smaller dots and shorter gaps. */
+@media (max-width: 359px) {
+  .sq-steps-tab { min-width: 24px; }
+  .sq-steps-dot { width: 24px; height: 24px; font-size: 12px; }
+  .sq-steps-dot svg { width: 14px; height: 14px; }
+  .sq-steps-seg { margin: 11px 1px 0; min-width: 2px; }
+  .sq-steps-play { width: 24px; height: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sq-steps-dot, .sq-steps-name, .sq-steps-slide { transition: none; }
@@ -339,6 +351,11 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
   .sq-wfig .vp-doc .sq-strip { --bw: min(960px, calc(100vw - var(--vp-sidebar-width, 0px) - 128px)); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2);
     grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .sq-wfig .VPDoc:not(.has-sidebar) .vp-doc .sq-strip { --bw: min(960px, calc(100vw - 128px)); }
+  /* Both close-ups fill their column (their crops share one shape, so the
+     captions line up), and an expanded one takes the whole band. */
+  .vp-doc .sq-strip .sq-shot.is-tight { max-width: none; }
+  .vp-doc .sq-strip .sq-shot.is-full { grid-column: 1 / -1; }
+  .vp-doc .sq-strip .sq-shot-cap { text-align: left; justify-content: flex-start; }
 }
 
 /* Recipe pages: the plan beside the steps on wide screens. */
@@ -425,7 +442,8 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 /* Install: the two warnings side by side, and the steps as a timeline. */
 /* Install: the way in that works today, then the two notes, stacked. */
 .sq-inst-alt { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 8px; }
-.vp-doc .sq-inst-alt .sq-btn { margin: 0; }
+.vp-doc .sq-inst-alt .sq-btn { margin: 0; max-width: 100%; }
+@media (max-width: 359px) { .sq-inst-alt .sq-btn { white-space: normal; text-align: center; padding: 10px 18px; } }
 .sq-notes { display: grid; gap: 10px; margin: 28px 0 8px; }
 .vp-doc .sq-notes p { margin: 0; padding: 14px 18px; border-radius: 14px; font-size: 15px; line-height: 1.55; color: var(--sq-ink-2); }
 .vp-doc .sq-notes b { color: var(--sq-ink); }
