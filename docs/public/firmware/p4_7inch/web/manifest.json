@@ -1,6 +1,6 @@
 {
  "name": "Sipquel (new panel: erases everything on it)",
- "version": "0.0.478",
+ "version": "0.0.479",
  "new_install_prompt_erase": false,
  "new_install_improv_wait_time": 0,
  "builds": [
@@ -20,7 +20,7 @@
      "offset": 57344
     },
     {
-     "path": "../sipquel-0.4.478.bin",
+     "path": "../sipquel-0.4.479.bin",
      "offset": 65536
     },
     {
