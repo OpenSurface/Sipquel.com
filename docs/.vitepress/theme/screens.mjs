@@ -9,18 +9,26 @@
 // Board ids never change: every panel installed before 0.0.480 updates from
 // firmware/p4_7inch/.
 
+// The label rule is GUITION's own, from the burning instructions in their
+// JC1060P470C_I_W_Y download package (8-Burn operation, line 3): 'For those
+// with "V2" after the material number on the label on the back of the shell,
+// please program a new panel'. It names no mark for the older screen, and we
+// know of no count of panels per screen, so the copy claims neither.
+// `untested` stays until someone with that screen confirms the build
+// (HARDWARE_VARIANTS.md in the private repository, "Not qualified").
 export const SCREENS = [
   {
     id: 'newer',
     board: 'p4_7inch',
     title: 'Newer screen',
-    text: 'The label on the back has V2 after the number, for example 10153004-V2. Most panels have this screen. If you are not sure, start here.',
+    text: 'GUITION: "V2" after the material number on the back label means this screen. Sipquel before 0.0.480 was built only for this screen. If you are not sure, start here.',
   },
   {
     id: 'older',
     board: 'p4_7inch_oldlcd',
     title: 'Older screen',
-    text: 'No V2 after the number on the back label. Early panels, before GUITION changed the LCD.',
+    text: 'The screen GUITION call the old panel. GUITION name no label mark for it. Try it if the screen stays dark or striped with the newer screen.',
+    untested: 'Not yet tested on this screen by anyone using Sipquel. Tell us on Discord whether it works.',
   },
 ]
 
@@ -53,6 +61,22 @@ export function blankPanelParts(manifest) {
   if (parts.length !== EXPECTED_OFFSETS.length) return null
   if (!parts.every((p, i) => p && typeof p.path === 'string' && p.offset === EXPECTED_OFFSETS[i])) return null
   return parts
+}
+
+/**
+ * The advice for a screen that stays dark after installing: choose the other
+ * screen, but only when its card can be chosen. `other` is the screen not
+ * chosen, or null before a choice (then "the other screen" means either, and
+ * `switchable` needs both published). When it is false the page says the
+ * other firmware is not published yet and points to Discord, never to a card
+ * that cannot be chosen.
+ */
+export function otherScreenAdvice({ screen, cards }) {
+  const ready = (s) => cards?.[s.id]?.status === 'ready'
+  const chosen = screenById(screen)
+  if (!chosen) return { other: null, switchable: SCREENS.every(ready) }
+  const other = SCREENS.find((s) => s.id !== chosen.id)
+  return { other, switchable: ready(other) }
 }
 
 /** The install button works only for a chosen, published screen and a ticked erase box. */

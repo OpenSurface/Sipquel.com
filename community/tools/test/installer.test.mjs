@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import {
-  SCREENS, EXPECTED_OFFSETS, manifestPath, screenById, screenFromQuery, blankPanelParts, canInstall,
+  SCREENS, EXPECTED_OFFSETS, manifestPath, screenById, screenFromQuery, blankPanelParts, canInstall, otherScreenAdvice,
 } from '../../../docs/.vitepress/theme/screens.mjs'
 
 const PUBLIC = new URL('../../../docs/public/', import.meta.url)
@@ -18,10 +18,39 @@ test('two screens, one firmware folder each, with the back-label rule', () => {
     ['newer', 'p4_7inch', 'Newer screen'],
     ['older', 'p4_7inch_oldlcd', 'Older screen'],
   ])
-  assert.match(screenById('newer').text, /V2 after the number/)
+  // GUITION's rule says only that V2 means the new panel (their burning
+  // instructions, line 3). Nothing claims the converse, an example number or
+  // a share of panels that no source gives.
+  assert.match(screenById('newer').text, /"V2" after the material number/)
   assert.match(screenById('newer').text, /If you are not sure, start here/)
-  assert.match(screenById('older').text, /No V2 after the number/)
+  assert.match(screenById('older').text, /GUITION name no label mark/)
+  for (const s of SCREENS) {
+    assert.doesNotMatch(s.text, /\d{6,}-V2|Most panels|No V2 after/i, s.id)
+  }
   for (const s of SCREENS) assert.equal(manifestPath(s.board), `/firmware/${s.board}/web/manifest.json`)
+})
+
+test('the older screen stays labelled untested until someone with it confirms it', () => {
+  // HARDWARE_VARIANTS.md "Not qualified"; RELEASE.md's owner exception.
+  assert.match(screenById('older').untested, /^Not yet tested on this screen by anyone using Sipquel\./)
+  assert.equal(screenById('newer').untested, undefined, 'the newer screen runs on every installed panel')
+  const vue = readFileSync(new URL('Installer.vue', THEME), 'utf8')
+  assert.match(vue, /<span v-if="s\.untested" class="sq-inst-card-untested">\{\{ s\.untested \}\}<\/span>/)
+})
+
+test('a dark screen is sent to the other card only when it can be chosen', () => {
+  const both = { newer: { status: 'ready' }, older: { status: 'ready' } }
+  const newerOnly = { newer: { status: 'ready' }, older: { status: 'missing' } }
+  assert.deepEqual(otherScreenAdvice({ screen: 'newer', cards: both }), { other: screenById('older'), switchable: true })
+  assert.deepEqual(otherScreenAdvice({ screen: 'older', cards: both }), { other: screenById('newer'), switchable: true })
+  assert.deepEqual(otherScreenAdvice({ screen: 'newer', cards: newerOnly }), { other: screenById('older'), switchable: false })
+  assert.deepEqual(otherScreenAdvice({ screen: null, cards: both }), { other: null, switchable: true })
+  assert.deepEqual(otherScreenAdvice({ screen: null, cards: newerOnly }), { other: null, switchable: false })
+  assert.deepEqual(otherScreenAdvice({ screen: 'p4_7inch', cards: newerOnly }), { other: null, switchable: false })
+  assert.equal(otherScreenAdvice({ screen: 'newer', cards: { newer: { status: 'ready' }, older: { status: 'checking' } } }).switchable, false)
+  const vue = readFileSync(new URL('Installer.vue', THEME), 'utf8')
+  assert.match(vue, /<p v-if="advice\.switchable" class="sq-inst-note">/)
+  assert.match(vue, /<p v-else class="sq-inst-note">[^<]*not published here yet/)
 })
 
 test('?screen= preselects a card; anything else preselects nothing', () => {

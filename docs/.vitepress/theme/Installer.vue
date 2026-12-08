@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { INSTALLER } from './site'
 // @ts-ignore: a plain ES module shared with node --test (community/tools/test/installer.test.mjs)
-import { SCREENS, manifestPath, screenFromQuery, blankPanelParts, canInstall } from './screens.mjs'
+import { SCREENS, manifestPath, screenFromQuery, blankPanelParts, canInstall, otherScreenAdvice } from './screens.mjs'
 
 // The browser installer for a BLANK panel, built on ESP Web Tools 10.5.2
 // (package.json pins it exactly; it brings esptool-js 0.7.x, the first that
@@ -19,7 +19,7 @@ import { SCREENS, manifestPath, screenFromQuery, blankPanelParts, canInstall } f
 
 type Status = 'checking' | 'missing' | 'ready'
 type Card = { status: Status; version: string }
-type Screen = { id: string; board: string; title: string; text: string }
+type Screen = { id: string; board: string; title: string; text: string; untested?: string }
 type Part = { path: string; offset: number }
 
 const screens = SCREENS as Screen[]
@@ -40,6 +40,9 @@ const chosen = computed(() => screens.find((s) => s.id === screen.value))
 const MANIFEST = computed(() => chosen.value ? manifestPath(chosen.value.board) : '')
 const version = computed(() => chosen.value ? cards[chosen.value.id].version
   : screens.map((s) => cards[s.id].version).find(Boolean) || '')
+// If the screen stays dark: the other card only when it can be chosen.
+const advice = computed(() => otherScreenAdvice({ screen: screen.value, cards }) as
+  { other: Screen | null; switchable: boolean })
 const installable = computed(() => canInstall({
   screen: screen.value, cards, confirmed: confirmed.value, supported: supported.value }))
 
@@ -109,6 +112,7 @@ onMounted(async () => {
           <span class="sq-inst-card-body">
             <span class="sq-inst-card-title">{{ s.title }}</span>
             <span class="sq-inst-card-text">{{ s.text }}</span>
+            <span v-if="s.untested" class="sq-inst-card-untested">{{ s.untested }}</span>
             <span class="sq-inst-card-meta">{{
               cards[s.id].status === 'ready' ? 'Version ' + cards[s.id].version
               : cards[s.id].status === 'checking' ? 'Checking…' : 'Not published yet' }}</span>
@@ -117,7 +121,7 @@ onMounted(async () => {
       </div>
       <details class="sq-inst-help">
         <summary>How to tell them apart</summary>
-        <p>GUITION changed the LCD part-way through production without changing the product name (JC1060P470C). The two screens look the same. GUITION's own instructions say: if the label on the back of the case has "V2" after the material number, it has the newer screen. We know no other reliable difference: not the chip revision and not the purchase date.</p>
+        <p>GUITION changed the LCD part-way through production without changing the product name (JC1060P470C). The two screens look the same. The burning instructions in GUITION's download package for this panel say: "For those with "V2" after the material number on the label on the back of the shell, please program a new panel". That is the newer screen here. GUITION name no mark for the older screen, and we know no other reliable difference: not the chip revision and not the purchase date. If there is no V2, or you cannot read the label, start with the newer screen.</p>
       </details>
     </fieldset>
 
@@ -135,7 +139,8 @@ onMounted(async () => {
       <button v-else type="button" class="sq-btn sq-inst-btn" disabled>Connect and install</button>
       <p v-if="!installable" class="sq-inst-msg">{{ !screen ? 'Choose the screen your panel has, then tick the box.' : 'Tick the box to continue.' }}</p>
       <p class="sq-inst-note">The installer erases the whole panel first, then writes Sipquel for the screen you chose and empty storage. It does not ask about erasing: a new install always starts from an empty chip.</p>
-      <p class="sq-inst-note">If the screen stays dark, shows stripes, or shows a picture that flashes and then goes blank after installing, install again and choose the other screen. A wrong choice does not damage the panel; a faint ghost of the last picture can stay for a while and fades. If the screen stays completely dark with both, the installer log may show "ESP32-P4 (revision v3.x)": that chip is not supported yet. Ask on <a href="https://discord.gg/UugAvUumBP">Discord</a> with a photo of the back label.</p>
+      <p v-if="advice.switchable" class="sq-inst-note">If the screen stays dark, shows stripes, or shows a picture that flashes and then goes blank after installing, install again and choose {{ advice.other ? 'the ' + advice.other.title.toLowerCase() : 'the other screen' }}. A wrong choice does not damage the panel; a faint ghost of the last picture can stay for a while and fades. If the screen stays completely dark with both, the installer log may show "ESP32-P4 (revision v3.x)": that chip is not supported yet. Ask on <a href="https://discord.gg/UugAvUumBP">Discord</a> with a photo of the back label.</p>
+      <p v-else class="sq-inst-note">If the screen stays dark, shows stripes, or shows a picture that flashes and then goes blank after installing, your panel may have the other screen, whose firmware is not published here yet. A wrong choice does not damage the panel. Ask on <a href="https://discord.gg/UugAvUumBP">Discord</a> with a photo of the back label and of the screen.</p>
     </template>
 
     <template v-else-if="state === 'unsupported'">
@@ -186,6 +191,7 @@ onMounted(async () => {
 .sq-inst-card-text { font-size: 14.5px; line-height: 1.5; color: #c9ccd3; }
 .sq-inst-card-meta { font-size: 13px; color: #9db5f5; font-variant-numeric: tabular-nums; }
 .sq-inst-card.is-off .sq-inst-card-meta { color: #8d919a; }
+.sq-inst-card-untested { font-size: 13px; line-height: 1.45; color: #e8c37a; }
 .sq-inst-help { margin: 12px 0 0; font-size: 14.5px; line-height: 1.55; color: #a9adb6; }
 .sq-inst-help summary { cursor: pointer; color: #c9ccd3; font-weight: 600; }
 .vp-doc .sq-inst-help p { margin: 8px 0 0; color: #a9adb6; }

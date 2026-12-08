@@ -33,7 +33,7 @@ import { INSTALLER } from './.vitepress/theme/site'
 ## What you need
 
 - **The panel:** a GUITION **JC1060P470C**, the 7-inch ESP32-P4 touch panel with 1024 × 600 pixels and 16 MB of flash. Other boards are not supported.
-- **Which screen it has.** GUITION fitted two different screens under that one name, and each needs its own Sipquel. Look at the label on the back of the case: **V2** after the material number (for example 10153004-V2) means the newer screen. Without V2 it is the older screen. The installer asks which one.
+- **Which screen it has.** GUITION fitted two different screens under that one name, and each needs its own Sipquel. GUITION's instructions say that **V2** after the material number on the label on the back of the case means the newer screen. They name no mark for the older one. Without V2, or if you cannot tell, start with the newer screen. The installer asks which one.
 - **A computer with Chrome or Edge** on Windows, macOS, Linux or ChromeOS. The installer talks to the panel over Web Serial, which Safari and iPhone or iPad browsers do not offer.
 - **A USB-C cable that carries data.** Many charging cables carry power only.
 - **Direct power from the computer.** For installing, plug the panel straight into the computer, not a hub.
@@ -51,7 +51,7 @@ The panel has more than one USB-C port. If the browser lists no device, try the 
   <li><b>Choose the panel</b> in the browser's list. It appears as <em>USB JTAG/serial debug unit</em>, <em>USB Single Serial</em> or similar.</li>
   <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. It does not ask about erasing: it always erases the whole panel first.</li>
   <li><b>Wait</b> while it erases the panel, then writes and checks Sipquel (about 6 MB) and an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>
-  <li><b>Done.</b> The panel restarts into Sipquel on its own. If the screen stays dark, shows stripes, or flashes a picture and goes blank, install again and choose the other screen. A wrong choice does no harm.</li>
+  <li><b>Done.</b> The panel restarts into Sipquel on its own. If the screen stays dark, shows stripes, or flashes a picture and goes blank, install again and choose the other screen. If the installer shows that screen as not published yet, ask on <a href="https://discord.gg/UugAvUumBP">Discord</a> with a photo of the back label. A wrong choice does no harm.</li>
 </ol>
 
 If the installer cannot connect, hold the panel's **BOOT** button, press and release **RESET**, then release BOOT and try again. This starts the chip in download mode.
