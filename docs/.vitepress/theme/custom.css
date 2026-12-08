@@ -400,6 +400,8 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 .sq-seg button { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--sq-ink-3);
   font: 500 15px/1 var(--sq-font); cursor: pointer; white-space: nowrap; transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
 .sq-seg button:hover { color: var(--sq-ink); }
+/* The ring is drawn inside the button: the scrolling track has only 4 px of padding to clip it. */
+.sq-seg button:focus-visible { outline-offset: -2px; }
 .sq-seg button[aria-selected="true"], .sq-seg button[aria-pressed="true"] { background: var(--sq-surface); color: var(--sq-ink); font-weight: 600; box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
 
 /* 404 */
@@ -415,8 +417,9 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 .sq-devcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 36px 0 28px; }
 .sq-devcards article { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow); }
 .sq-devcards-top { position: relative; width: 100%; margin-bottom: 16px; }
-.sq-devcards .sq-art { display: grid; place-items: center; width: 100%; height: 148px; border-radius: 14px; background: radial-gradient(80% 90% at 50% 100%, #eceef2, #f7f7f9); color: var(--sq-ink-2); }
-.sq-devcards .sq-art svg { width: auto; height: 120px; }
+/* The drawing sits at the bottom, below the 38 px strip that holds the status pill. */
+.sq-devcards .sq-art { display: grid; place-items: end center; width: 100%; height: 148px; padding-bottom: 10px; border-radius: 14px; background: radial-gradient(80% 90% at 50% 100%, #eceef2, #f7f7f9); color: var(--sq-ink-2); }
+.sq-devcards .sq-art svg { width: auto; height: 100px; }
 .sq-devcards-top .sq-pill { position: absolute; top: 12px; right: 12px; }
 .vp-doc .sq-devcards h2 { margin: 12px 0 0; padding: 0; border: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.015em; }
 .vp-doc .sq-devcards .sq-devcards-k { margin: 2px 0 0; font-size: 14px; color: var(--sq-ink-4); }
@@ -436,6 +439,11 @@ html.sq-nav-dark .VPNavBarTitle .logo, html.sq-nav-dark2 .VPNavBarTitle .logo { 
 .vp-doc table.sq-matrix th[scope="row"] { text-align: left; color: var(--sq-ink); font-weight: 600; font-size: 15px; background: none; }
 .vp-doc table.sq-matrix tr:last-child th, .vp-doc table.sq-matrix tr:last-child td { border-bottom: 0; }
 .vp-doc table.sq-matrix td::before { content: none !important; }
+/* On a phone all five columns fit: headers wrap instead of scrolling sideways. */
+@media (max-width: 640px) {
+  .vp-doc table.sq-matrix th, .vp-doc table.sq-matrix td { white-space: normal; padding: 10px 6px; font-size: 13px; }
+  .vp-doc table.sq-matrix th[scope="row"] { font-size: 14px; padding-left: 12px; }
+}
 .sq-matrix .y { color: var(--sq-good); font-weight: 600; }
 .sq-matrix .n { color: var(--sq-ink-4); }
 
@@ -491,8 +499,9 @@ b, strong { font-weight: 600; }
 
 /* Hardware: the spec sheet, no header row. */
 .vp-doc table.sq-spec { display: table; width: 100%; margin: 28px 0; border-collapse: collapse; font-size: 15.5px; }
-.vp-doc table.sq-spec tr { background: none !important; border: 0; }
-.vp-doc table.sq-spec th, .vp-doc table.sq-spec td { padding: 14px 0; border: 0; border-bottom: 1px solid var(--sq-line); vertical-align: top; text-align: left; line-height: 1.5; }
+.vp-doc table.sq-spec tbody { display: table-row-group; }
+.vp-doc table.sq-spec tr { display: table-row; padding: 0; background: none !important; border: 0; }
+.vp-doc table.sq-spec th, .vp-doc table.sq-spec td { display: table-cell; padding: 14px 0; border: 0; border-bottom: 1px solid var(--sq-line); vertical-align: top; text-align: left; line-height: 1.5; }
 .vp-doc table.sq-spec tr:first-child :is(th, td) { border-top: 1px solid var(--sq-line); }
 .vp-doc table.sq-spec th { width: 9.5em; padding-right: 20px; font-weight: 500; color: var(--sq-ink-3); background: none; }
 .vp-doc table.sq-spec td { color: var(--sq-ink); }

@@ -30,7 +30,7 @@ Put the beans on your scale. Sipquel reads the weight live and locks the dose wh
 
 <Panel src="/screens/dose.webp" crop="14,62,424,468" alt="Dose held: 18.0 g locked in on the scale, with the stop weight, ratio and time targets and the grams left in the bag." caption="The dose locks in when the scale is still." />
 
-<Panel src="/screens/ready.webp" crop="14,62,424,468" tight alt="Ready to pull: the boiler at its 93.0 °C target, the held dose of 18.0 g and a grind time of 9.8 s, and the line Start with the machine’s switch." caption="Ready to pull. You start the shot with the machine's switch." />
+<Panel src="/screens/ready.webp" crop="14,62,424,468" tight alt="Ready to pull: the boiler at its 93.0 °C target, At temperature, then pull, and the line Start with the machine’s switch, over the stop weight of 36.0 g, the 1:2.00 ratio target and the 30.0 s time guide." caption="Ready to pull. You start the shot with the machine's switch." />
 
 ## 4. Brew
 
@@ -39,13 +39,13 @@ Put the beans on your scale. Sipquel reads the weight live and locks the dose wh
 
 <Panel src="/screens/shot.webp" crop="14,62,424,468" alt="A live shot at 11.5 g of 36.0 g after 15.0 s: 9.0 bar, 2.1 ml/s, first drip at 7.3 s and on pace, with the extraction chart." caption="A shot in progress, 15.0 s in." />
 
-<Panel src="/screens/pour.webp" crop="14,62,410,468" tight alt="A guided Better 1-Cup on a V60 at 1:37 of 3:00: 185 g in, 15 g to go in the pour to 200 g with 0:03 left, at a steady 5.0 g/s, on pace against the plan; the next step, pour to 250 g, in 0:13." caption="A pour-over, step by step against the plan." />
+<Panel src="/screens/pour.webp" crop="14,62,410,468" tight alt="A guided pour at 1:37 of 3:00: 185 g in and 15 g to go in step 5, the pour to 200 g (+50 g, 0:03 left); next, step 6, pour to 250 g in 0:13, then a swirl." caption="A pour-over, step by step against the plan." />
 
 ## 5. Saved
 
 When the shot ends it is saved with dose, yield, ratio, time, first drip, peak pressure, the grind settings used and the full curve. A shot under 5 s is not filed in the journal. Rate it with a tap, add a note, and next time pull it again with the same settings, or keep it as a recipe.
 
-<Panel src="/screens/shot-done.webp" crop="14,62,424,468" tight alt="Shot complete: ratio 1:2.01, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, on time, saved and rated four stars." caption="Saved when the shot ends, rated four stars." />
+<Panel src="/screens/shot-done.webp" crop="14,62,424,468" tight alt="Shot complete: ratio 1:2.01 against the recipe’s 1:2.00, 18.0 g in and 36.2 g out in 29.5 s, first drip 7.3 s, peak 9.0 bar, saved and rated four stars." caption="Saved when the shot ends, rated four stars." />
 
 <Panel src="/screens/recipes.webp" crop="528,72,472,344" tight alt="The House espresso recipe on Classic 9 bar: 18.0 g in, 36.0 g out, 1:2.00 in 30 s, the Precision 18 g basket, 125 µm, 93 °C, a ±2 s time window, and burr and feeder speed kept as they are." caption="Recipes: the House espresso's targets, basket, grind and temperature." />
 
@@ -55,7 +55,7 @@ Every brew is in the journal with its numbers, rating and curve. Open one to com
 
 <Panel src="/screens/journal.webp" crop="14,62,476,472" tight alt="The journal's list of brews: today the 07:42 and 06:42 Kenya Gatomboya AA shots, yesterday the 09:42 and 06:42 ones, each with dose, yield, ratio, time, recipe, rating and On time." caption="The journal, newest first, with each brew's numbers and rating." />
 
-<Panel src="/screens/compare.webp" crop="654,62,356,464" alt="Two shots compared, today 07:42 against 06:42, this coffee's best: their pressure and yield curves, and a table of dose, yield, ratio, time, first drip, peak, grind and rating with the differences." caption="Compare: the 07:42 shot against this coffee's best." />
+<Panel src="/screens/compare.webp" crop="654,62,356,446" tight alt="Two shots compared, today 07:42 against 06:42, this coffee's best: dose, yield, ratio, time, first drip, peak, grind and rating side by side with the differences, and a note that both used the same dose and grind and stayed within their saved windows." caption="Compare: the 07:42 shot against this coffee's best." />
 
 ## On your phone
 

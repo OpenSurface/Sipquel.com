@@ -213,7 +213,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
       </div>
       <figure class="sqh-duo" data-reveal>
         <div class="sqh-duo-panel">
-          <div class="sqh-duo-scr"><img :src="shot('home-after')" width="1024" height="600" loading="lazy" decoding="async" alt="The panel’s Home in the Day theme just after the 07:42 shot: Kenya Gatomboya AA at its peak, the house espresso at 18.0 g in and 36.0 g out with Start brew, the last shot at 29.5 s and 36.2 g rated four stars, and 124 g of beans left."></div>
+          <div class="sqh-duo-scr"><img :src="shot('home-after')" width="1024" height="600" loading="lazy" decoding="async" alt="The panel’s Home in the Day theme just after the 07:42 shot: Kenya Gatomboya AA at its peak, the House espresso at 18.0 g in and 36.0 g out with Start brew, the last shot at 29.5 s and 36.2 g rated four stars, and 124 g of beans left."></div>
         </div>
         <div class="sqh-ph">
           <div class="sqh-ph-body">
