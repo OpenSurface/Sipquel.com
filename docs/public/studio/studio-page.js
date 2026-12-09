@@ -2,7 +2,7 @@
 // (Sipquel docs/web/STUDIO.md section 7, site mode). The private repository's
 // tools/studio_publish.py rewrites the two literals below with each module it
 // publishes under /companion/<TAG>/; the module itself is never changed there.
-const SH = 'sha384-Ln+OWlNJmzqYzk3WXp35AqgoOeKnkN/0ANE2rgGVZLbMzAp5dscmyK5TiFaG9B+T', SU = '/companion/2e7f8e5a53499b3a/studio.js';
+const SH = 'sha384-+C2LvNSkoKss/CFLn7oc6Lio0tGbs+TKUkEVaUiWlGAxKePKddeKixCk3jratyxd', SU = '/companion/f82d8bbcd4a4a0ab/studio.js';
 const mount = document.getElementById('sq-studio');
 const fail = () => {
   if (mount.dataset.studio !== 'loading') return;

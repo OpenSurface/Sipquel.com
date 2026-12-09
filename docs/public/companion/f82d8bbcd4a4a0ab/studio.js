@@ -1210,7 +1210,8 @@ function createEditor(el, {mode, route, site}) {
     E.opener = 'save'; E.dialog = 'review'; E.render();
   }
   async function commit() {
-    E.dialog = null; E.busy = 'save'; E.refocus = true; E.render();
+    // A new attempt replaces the last attempt's outcome: never "Saved" beside "unknown".
+    E.dialog = null; E.busy = 'save'; E.refocus = true; E.notes = E.notes.filter(n => !n.result && !n.uncertain); E.render();
     if (site) { await site.save(E); E.busy = ''; return E.render() }
     const wasNew = !E.id, body = saveBody(E.draft, {keepSrc: !!(E.id || E.from)});
     const structure = wasNew || !same(saveBody(E.draft), saveBody(E.base.recipe));
@@ -1253,7 +1254,7 @@ function createEditor(el, {mode, route, site}) {
     else if (!mine && stored !== E.base.aboutCanon) E.notes.push({kind: 'info', keep: 1, text: 'The About notes changed on the panel meanwhile. The studio shows them as they are now.'});
     if (E.link?.nonce) nonceUse(E.link.nonce);
     E.busy = '';
-    const note = {kind: msg ? 'warn' : 'good', text: msg || (wasNew ? 'Recipe saved on the panel.' : 'Saved on the panel.')};
+    const note = {kind: msg ? 'warn' : 'good', result: 1, text: msg || (wasNew ? 'Recipe saved on the panel.' : 'Saved on the panel.')};
     // A new recipe, or an edit opened from a link: the studio reopens at the recipe's own address.
     if (wasNew || E.link) {
       carry = note;
