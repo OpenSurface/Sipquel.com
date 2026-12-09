@@ -66,4 +66,11 @@ On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live sho
   <figcaption>The journal at sipquel.local, served by the panel.</figcaption>
 </figure>
 
+Pour-over recipes open in the recipe studio, which draws the plan as water over time. Drag a step's dot or change its fields, add notes about the recipe, then save it on the panel. The studio loads from sipquel.com; without an Internet connection, Recipes keeps the basic editor.
+
+<figure class="sq-phone-fig">
+  <div class="sq-phone"><img src="/screens/web-studio.webp" width="390" height="844" loading="lazy" decoding="async" alt="The recipe studio on a phone, editing Kalita three pours on the panel: tabs Plan, Basics, Coffee and About; the plan chart draws water in grams over time, a bloom to 60 g, then pours to 160, 240 and 320 g by 2:00, with step 1 selected; 20 g · 320 g · 1:16, Save and Brew this."></div>
+  <figcaption>The recipe studio at sipquel.local, editing a pour-over's plan.</figcaption>
+</figure>
+
 Captures on this page are rendered by the firmware's own code with sample data.
