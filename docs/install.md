@@ -69,8 +69,8 @@ After a fresh install, storage is empty and setup starts. If the screen check on
 You never need this page again for that panel. When a new version is out, **Settings → Updates** shows it with its release notes. Tap the **Install** button, which names the new version: a cover shows the download and the check, and once the checked image is ready the panel restarts by itself. If a coffee or other work is running at that moment, the restart waits until it is finished, and Alerts keeps a "ready to restart" entry. The new version must start and reach Home before it is kept; until then, a restart returns to the previous one.
 
 <div class="sq-strip">
-  <Panel tight src="/screens/update-available.webp" crop="328,72,672,254" alt="Settings, Updates: installed firmware 0.0.482 on app0. Version 0.0.483 is available. This panel has 0.0.482, with an Install 0.0.483 button and Release notes." caption="Settings → Updates offers the newer version, with its release notes." />
-  <Panel tight src="/screens/update-ready.webp" crop="297,274,429,162" alt="Update cover: 100 %, Version 0.0.483 is ready. The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
+  <Panel tight src="/screens/update-available.webp" crop="328,72,672,254" alt="Settings, Updates: installed firmware 0.0.482 on app0. Version 0.0.484 is available. This panel has 0.0.482, with an Install 0.0.484 button and Release notes." caption="Settings → Updates offers the newer version, with its release notes." />
+  <Panel tight src="/screens/update-ready.webp" crop="297,274,429,162" alt="Update cover: 100 %, Version 0.0.484 is ready. The panel will restart to start the new version." caption="Checked and ready: the panel restarts by itself." />
 </div>
 
 From 0.0.479 on, the offer, the cover and Alerts name a release by its label, 0.0.N, as Settings and the card at the top of this page do. A panel on 0.0.478 or earlier names the offer by its signed identifier instead: 0.4.479 for 0.0.479.

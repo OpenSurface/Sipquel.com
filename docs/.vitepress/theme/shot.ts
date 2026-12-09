@@ -119,9 +119,10 @@ export function state(t: number) {
 }
 
 // ------------------------------------------------------------------ drawing
-// The live card's plot (src/ui/ui_chart.cpp, instrument mode): 0 to 40 s across
-// 426 px, 0 to 12 bar (and 0 to 60 g on the right) over 196 px.
-const X0 = 512, XS = 426 / 40, Y0 = 404, YS = 196 / 12
+// The live card's plot (src/ui/ui_chart.cpp, instrument mode, 0.0.484): 0 to
+// 40 s across 460 px, 0 to 12 bar over 196 px. Weight (0 to 60 g) and boiler
+// temperature (0 to 100 °C) share that height with no axis of their own.
+const X0 = 512, XS = 460 / 40, Y0 = 404, YS = 196 / 12
 const px = (t: number) => X0 + t * XS
 const py = (v: number) => Y0 - v * YS
 const NS = 'http://www.w3.org/2000/svg'
@@ -130,18 +131,18 @@ const NS = 'http://www.w3.org/2000/svg'
 // bar; live marks what is happening now.
 type Palette = {
   ink: string; ink2: string; ink3: string; label: string; accent: string; live: string; track: string; best: string
-  pressure: string; pump: string; weight: string; grid: string; line2: string; band: string; bestLine: string
+  pressure: string; pump: string; weight: string; temp: string; stop: string; grid: string; line2: string; band: string; bestLine: string
   card: string; canvas: string; glyphFill: string; glyphInk: string; tone: Record<string, [string, string]>
 }
 const DAY: Palette = {
   ink: '#171a20', ink2: '#393c41', ink3: '#5c5e62', label: '#52555a', accent: '#2a59cd', live: '#2a59cd', track: '#d6d6d6', best: '#a7a6ab',
-  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff', bestLine: '#a4a5ac',
+  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', temp: '#bd3429', stop: '#c57183', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff', bestLine: '#a4a5ac',
   card: '#ffffff', canvas: '#f6f6f6', glyphFill: '#dedac5', glyphInk: '#836100',
   tone: { live: ['#eef2ff', '#2959cd'], done: ['#d5eade', '#208941'], warn: ['#e6e6d5', '#836100'], quiet: ['#efeff1', '#5c5e62'] },
 }
 const NIGHT: Palette = {
   ink: '#f6f6ff', ink2: '#c5c6cd', ink3: '#acaeb4', label: '#acaeb4', accent: '#4169de', live: '#7ba1ff', track: '#292c31', best: '#6a6d73',
-  pressure: '#4a9dee', pump: '#f6b241', weight: '#e67994', grid: '#202429', line2: '#393c41', band: '#182031', bestLine: '#6a6d73',
+  pressure: '#4a9dee', pump: '#f6b241', weight: '#e67994', temp: '#ee594a', stop: '#ac6173', grid: '#202429', line2: '#393c41', band: '#182031', bestLine: '#6a6d73',
   card: '#181c20', canvas: '#101418', glyphFill: '#181c18', glyphInk: '#f6d273',
   tone: { live: ['#182031', '#7ba1ff'], done: ['#203431', '#7bd29c'], warn: ['#393429', '#f6d273'], quiet: ['#292c31', '#acaeb4'] },
 }
@@ -191,15 +192,17 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 
   }
   const g = el(svg, 'g')
   // The plot's fixed marks: the aim band (the recipe's 30 +/- 2 s), the grid,
-  // the first phase line and the stop weight on the weight scale.
+  // the first phase line and the stop weight's tick at the plot's right edge.
   el(g, 'rect', { x: Math.round(px(SHOT.plan - SHOT.tol)), y: 208, width: Math.round(px(SHOT.plan + SHOT.tol)) - Math.round(px(SHOT.plan - SHOT.tol)) + 1, height: 197, fill: C.band })
   const grid = el(g, 'g', { fill: C.grid })
-  for (const v of [0, 3, 6, 9, 12]) el(grid, 'rect', { x: X0, y: Math.round(py(v)), width: 427, height: 1 })
+  for (const v of [0, 3, 6, 9, 12]) el(grid, 'rect', { x: X0, y: Math.round(py(v)), width: 461, height: 1 })
   for (const s of [10, 20, 30, 40]) el(grid, 'rect', { x: Math.round(px(s)), y: 208, width: 1, height: 197 })
   el(g, 'rect', { x: X0, y: 208, width: 1, height: 197, fill: C.line2 })
   tx({ x: X0 + 4, y: 202, size: 15, fill: C.label, text: 'Phase 1' })
   const stopY = Math.round(Y0 - (SHOT.target / 60) * 196)
-  el(g, 'path', { d: `M${X0} ${stopY + 0.5}H${px(40) + 1}`, stroke: C.line2, 'stroke-width': 1, 'stroke-dasharray': '4 4', fill: 'none' })
+  // No dashed line across the plot since 0.0.484: a short solid tick at the
+  // right edge marks the stop weight, and its name stays where it was.
+  el(g, 'rect', { x: Math.round(px(40)) - 11, y: stopY - 1, width: 12, height: 2, fill: C.stop })
   // The stop name sits where no line crosses it: the firmware's fifth slot,
   // column 2 under the line (src/ui/ui_chart.cpp stop_label_choose).
   tx({ x: X0 + 80, y: stopY + 17, size: 15, fill: C.label, halo: C.card, text: `Stop ${f1(SHOT.target)} g` })
@@ -209,10 +212,12 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 
 
   const line = (stroke: string, w = 2, extra: Record<string, string | number> = {}) =>
     el(g, 'path', { fill: 'none', stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra })
-  // Drawn in the firmware's order: best, targets, pump, pressure, then the
-  // cup weight last and widest.
-  const best = line(C.bestLine, 1, { 'stroke-dasharray': '2 4', 'stroke-linecap': 'butt' })
-  const pTarget = line(C.pressure, 2, { 'stroke-dasharray': '4 3', 'stroke-linecap': 'butt' })
+  // Drawn in the firmware's order: best, boiler, targets, pump, pressure,
+  // then the cup weight last and widest. Targets are dots (no profile plan is
+  // known for this shot, so the machine's reported targets stand in).
+  const best = line(C.bestLine, 2, { 'stroke-dasharray': '2 5', 'stroke-linecap': 'butt' })
+  const temp = line(C.temp, 2)
+  const pTarget = line(C.pressure, 2, { 'stroke-dasharray': '2 4.5', 'stroke-linecap': 'butt' })
   const pump = line(C.pump, 2)
   const pres = line(C.pressure, 2)
   const cup = line(C.weight, 3)
@@ -279,6 +284,7 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 
       pTarget.setAttribute('d', td)
       const bi = BEST.findIndex((p) => p.tds / 10 >= s.s)
       best.setAttribute('d', bi < 0 ? '' : `M${px(s.s)} ${py(sampleAt(BEST, s.s, 'p'))}` + trace(BEST, bi, BEST.length - 1, (p) => p.p / 100).replace(/^M/, 'L'))
+      temp.setAttribute('d', trace(LIVE, 0, kk, (p) => (p.c / 10 / 100) * 12))
       pump.setAttribute('d', trace(LIVE, 0, kk, (p) => p.f / 100))
       pres.setAttribute('d', trace(LIVE, 0, kk, (p) => p.p / 100))
       cup.setAttribute('d', trace(LIVE, 0, kk, (p) => (p.w / 10 / 60) * 12))
