@@ -76,3 +76,20 @@ test('every deploy requires Rev 2 and the legacy manifest, for ever', () => {
   assert.match(deploy, /for board in p4_7inch_rev1 p4_7inch_rev2 p4_7inch_rev3; do/)
   assert.match(deploy, /if \[ "\$board" != p4_7inch_rev2 \]/)
 })
+
+// The setup Panel step shows a real capture of the release: 0.0.481 names
+// Rev 2's board p4_7inch_rev2 there. The 0.0.480 capture (and its alt text,
+// "board p4_7inch") must be replaced with the 0.0.481 one in the commit that
+// publishes 0.0.481: this test fails until then, so the deploy that carries
+// Rev 2's new id cannot carry the old screen.
+test('the setup Panel step is a capture that names Rev 2 by its own id', async () => {
+  const { createHash } = await import('node:crypto')
+  const steps = readFileSync(new URL('../../../docs/.vitepress/theme/SetupSteps.vue', import.meta.url), 'utf8')
+  const panel = steps.slice(steps.indexOf("src: '/screens/setup-panel.webp'"))
+  const alt = panel.slice(0, panel.indexOf('caption:'))
+  assert.match(alt, /\(board p4_7inch_rev2\)/)
+  assert.doesNotMatch(alt, /\bp4_7inch\b(?!_)/)
+  const image = readFileSync(new URL('../../../docs/public/screens/setup-panel.webp', import.meta.url))
+  assert.notEqual(createHash('sha256').update(image).digest('hex'),
+    'c87f772f0c8380f195ae969eb72a8c4f3562b30b767ed475d1fec8c91f0effc9', 'still the 0.0.480 capture')
+})
