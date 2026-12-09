@@ -27,7 +27,7 @@ import { INSTALLER } from './.vitepress/theme/site'
 
 <div class="sq-notes">
   <p class="is-info"><b>Already brewing with Sipquel?</b> Update from <strong>Settings → Updates</strong> on the panel instead. An update replaces only the app, keeps your journal, coffees, recipes and settings, and keeps the previous version for rollback.</p>
-  <p class="is-bad"><b>A fresh install erases the panel.</b> It erases the whole chip, then writes a complete new image: Wi-Fi, settings, the journal, coffees and recipes on that panel are gone. <b>Keep my data</b> writes the firmware only and leaves them. Coffee data on a microSD card stays on the card either way; after a fresh install choose it again in <strong>Settings → Storage</strong>.</p>
+  <p class="is-bad"><b>A fresh install erases the panel.</b> It erases the whole chip, then writes a complete new image: Wi-Fi, settings, the journal, coffees and recipes on that panel are gone. <b>Keep my data</b> writes the firmware only and leaves them. Coffee data on a microSD card stays on the card either way, but a fresh install also erases the panel's record of which card holds it, and the panel cannot take up an existing card's data again (see <a href="/guide/sd-card">microSD card</a>).</p>
 </div>
 
 ## What you need

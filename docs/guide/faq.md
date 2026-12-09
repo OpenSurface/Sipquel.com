@@ -23,7 +23,7 @@ No. Everything runs on the panel. On the same Wi-Fi, `sipquel.local` opens a sec
 
 ## Where is my data kept?
 
-Coffees, recipes, baskets and the journal are stored on the panel's flash, or on a microSD card if you choose one in **Settings → Storage**.
+Coffees, recipes, baskets and the journal are stored on the panel's flash, or on a microSD card if you move them there in **Settings → Storage**. Settings and Wi-Fi always stay on the panel. The move is one way; see [microSD card](/guide/sd-card).
 
 ## Does the panel use the internet?
 
