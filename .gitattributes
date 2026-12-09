@@ -1,2 +1,5 @@
 # Recipe files are byte-counted and compared to the tools' layout: keep LF everywhere.
 community/** text eol=lf
+
+# Pinned recipe studio modules: every panel firmware carries the SHA-384 of these exact bytes.
+docs/public/companion/** -text

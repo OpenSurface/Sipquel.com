@@ -42,6 +42,16 @@ jobs:
       - name: Install
         run: npm ci
 
+      # The recipe studio modules (docs/public/companion/<TAG>/studio.js) are
+      # pinned by hash in every panel firmware that shipped: a push may add
+      # one, never change or remove one (Sipquel docs/web/STUDIO.md 3).
+      - name: Published studio modules stay as they are
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          git fetch --no-tags --depth=1 origin ${{ github.event.before }}
+          CHANGED=$(git diff --name-only --diff-filter=DMRT ${{ github.event.before }} HEAD -- docs/public/companion/)
+          if [ -n "$CHANGED" ]; then echo "::error::a published studio module was changed or removed: $CHANGED"; exit 1; fi
+
       - name: Community tool tests
         run: node --test 'community/tools/test/*.test.mjs'
 
@@ -66,7 +76,7 @@ jobs:
                    firmware/p4_7inch_rev2/manifest.json firmware/p4_7inch/manifest.json \
                    recipes/index.html recipes/v60-rao.html recipes/submit.html \
                    community/v1/index.json community/v1/ratings.json community/v1/pour-over/1.json \
-                   community/v1/espresso/1.json community/v1/r/v60-rao.json; do
+                   community/v1/espresso/1.json community/v1/r/v60-rao.json \n                   studio/index.html studio/studio-page.js studio/studio-page.css; do
             if [ -s "$DIST/$f" ]; then echo "ok  $f"; else echo "::error::$f missing from the build"; exit 1; fi
           done
           grep -qx 'sipquel.com' "$DIST/CNAME" || { echo "::error::CNAME is not sipquel.com"; exit 1; }

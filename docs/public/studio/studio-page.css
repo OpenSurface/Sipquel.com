@@ -1,0 +1,26 @@
+/* sipquel.com/studio: the page around the recipe studio module. The module styles
+   itself from these tokens, the same names and light values as the panel's web
+   companion (PANEL BLUE accent, light dashboard tone). */
+:root{
+  --bg:#f0f4f0;--s1:#f8fcf8;--s2:#e0e4e0;--s3:#d0d4d0;--line:#e0e4e0;--line2:#c8ccc8;--grid:#e8ece8;
+  --ink:#181c20;--ink2:#383c40;--ink3:#505458;--off:#888c90;
+  --acc:#2858c8;--acch:#2048a8;--onacc:#f8fcf8;--acci:#2858c8;--accs:rgba(40,88,200,.10);--live:#2858c8;
+  --pr:#1f6cc0;--wt:#b8405c;--flow:#a86a00;--tmp:#b83428;--band:#e8f0f8;--bandn:#d0e0f8;--bande:#a8c0e8;
+  --good:#208840;--goods:rgba(32,136,64,.10);--warn:#806000;--warns:rgba(128,96,0,.10);--crit:#b02018;--crits:rgba(176,32,24,.08);
+  --glass:rgba(248,252,248,.86);--scrim:rgba(24,28,32,.36);
+  --edge:inset 0 0 0 1px rgba(24,28,32,.04);--shadow:0 1px 2px rgba(24,28,32,.05),0 10px 30px rgba(24,28,32,.07);
+  --f:"Segoe UI Variable Display","Segoe UI Variable Text","SF Pro Display",-apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r-s:10px;--r-m:14px;--r-l:20px;--d1:140ms;--tabs:0px;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+a{color:var(--acci)}
+.top{display:flex;align-items:center;gap:16px;max-width:1360px;margin:0 auto;padding:14px 24px}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{padding:10px 12px;border-radius:var(--r-s);color:var(--ink2);text-decoration:none;font-weight:600;font-size:14px}
+.top nav a:hover{background:var(--s2)}
+main{max-width:1360px;margin:0 auto;padding:8px 24px 32px}
+.wait{color:var(--ink3)}
+.fail{background:var(--crits);border-radius:var(--r-m);padding:12px 16px}
+.foot{max-width:1360px;margin:0 auto;padding:0 24px 32px;color:var(--ink3);font-size:13px}
+@media (max-width:760px){.top,main,.foot{padding-left:14px;padding-right:14px}.top nav a{padding:10px 8px}}

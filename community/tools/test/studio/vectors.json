@@ -1,0 +1,2358 @@
+{
+ "schema": "sipquel-recipe-about-vectors/1",
+ "contract": "docs/web/API_CONTRACT.md section 16 (aboutV1 and its routes)",
+ "howToRun": "For each case take the request body (text, or hex when it is not UTF-8), run the about-route check for `kind`, and compare with `expect`: status, reason, and for 400 the rule and field; for 200 the canonical aboutV1 text and aboutRev. A store, built-in, rev, editor or room outcome is never in a vector.",
+ "limits": {
+  "bodyMax": 1536,
+  "aboutMax": 1024,
+  "depthMax": 6,
+  "idMax": {
+   "pour": 31,
+   "espresso": 13
+  }
+ },
+ "glyphs": {
+  "ranges": [
+   [
+    32,
+    63
+   ],
+   [
+    65,
+    126
+   ],
+   [
+    160,
+    383
+   ]
+  ],
+  "singles": [
+   8211,
+   8217,
+   8220,
+   8221,
+   8230,
+   8250,
+   8594,
+   8722,
+   916
+  ],
+  "note": "Code points the panel fonts draw (tools/gen_fonts.py TEXT range), as sipquel_community.cpp glyph(). U+0040 @ is outside the set and has its own rule, at."
+ },
+ "enums": {
+  "if": [
+   "sour",
+   "bitter",
+   "weak",
+   "strong",
+   "fast",
+   "slow",
+   "astringent"
+  ],
+  "do": [
+   "finer",
+   "coarser",
+   "hotter",
+   "cooler",
+   "moreDose",
+   "lessDose",
+   "longerRatio",
+   "shorterRatio"
+  ],
+  "roast": [
+   "light",
+   "medium",
+   "dark"
+  ]
+ },
+ "sentences": {
+  "if": {
+   "sour": "it tastes sour",
+   "bitter": "it tastes bitter",
+   "weak": "it tastes weak",
+   "strong": "it tastes strong",
+   "fast": "it runs fast",
+   "slow": "it runs slow",
+   "astringent": "it tastes dry or astringent"
+  },
+  "do": {
+   "finer": "grind finer",
+   "coarser": "grind coarser",
+   "hotter": "use hotter water",
+   "cooler": "use cooler water",
+   "moreDose": "use more coffee",
+   "lessDose": "use less coffee",
+   "longerRatio": "use a longer ratio",
+   "shorterRatio": "use a shorter ratio"
+  },
+  "rule": "If {if}, {do}.",
+  "review": "The recipe says: if {if}, {do}.",
+  "authorNote": "From the author: {note}",
+  "examples": {
+   "sour+finer": "If it tastes sour, grind finer.",
+   "fast+finer review": "The recipe says: if it runs fast, grind finer."
+  }
+ },
+ "schemaTable": [
+  {
+   "key": "notes",
+   "type": "text",
+   "max": 200
+  },
+  {
+   "key": "flavour",
+   "type": "list",
+   "max": 6,
+   "item": {
+    "type": "text",
+    "max": 23
+   },
+   "unique": "value"
+  },
+  {
+   "key": "coffee",
+   "type": "object",
+   "fields": [
+    {
+     "key": "name",
+     "type": "text",
+     "max": 39
+    },
+    {
+     "key": "roaster",
+     "type": "text",
+     "max": 27
+    },
+    {
+     "key": "origin",
+     "type": "text",
+     "max": 27
+    },
+    {
+     "key": "process",
+     "type": "text",
+     "max": 63
+    },
+    {
+     "key": "variety",
+     "type": "text",
+     "max": 63
+    },
+    {
+     "key": "roast",
+     "type": "enum",
+     "values": [
+      "light",
+      "medium",
+      "dark"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "water",
+   "type": "object",
+   "fields": [
+    {
+     "key": "name",
+     "type": "text",
+     "max": 23
+    },
+    {
+     "key": "tds",
+     "type": "int",
+     "min": 0,
+     "max": 1000
+    },
+    {
+     "key": "gh",
+     "type": "int",
+     "min": 0,
+     "max": 500
+    },
+    {
+     "key": "kh",
+     "type": "int",
+     "min": 0,
+     "max": 500
+    }
+   ]
+  },
+  {
+   "key": "filter",
+   "type": "text",
+   "max": 23,
+   "kinds": [
+    "pour"
+   ]
+  },
+  {
+   "key": "brewer",
+   "type": "text",
+   "max": 23,
+   "kinds": [
+    "pour"
+   ]
+  },
+  {
+   "key": "targetTds",
+   "type": "pair",
+   "min": 1,
+   "max": 2500
+  },
+  {
+   "key": "targetEy",
+   "type": "pair",
+   "min": 1,
+   "max": 300
+  },
+  {
+   "key": "restDays",
+   "type": "pair",
+   "min": 0,
+   "max": 120
+  },
+  {
+   "key": "grinders",
+   "type": "list",
+   "max": 3,
+   "unique": "name",
+   "item": {
+    "type": "object",
+    "fields": [
+     {
+      "key": "name",
+      "type": "text",
+      "max": 23,
+      "required": true
+     },
+     {
+      "key": "setting",
+      "type": "text",
+      "max": 15,
+      "required": true
+     }
+    ]
+   }
+  },
+  {
+   "key": "adjust",
+   "type": "list",
+   "max": 6,
+   "unique": "if+do",
+   "item": {
+    "type": "object",
+    "fields": [
+     {
+      "key": "if",
+      "type": "enum",
+      "values": [
+       "sour",
+       "bitter",
+       "weak",
+       "strong",
+       "fast",
+       "slow",
+       "astringent"
+      ],
+      "required": true
+     },
+     {
+      "key": "do",
+      "type": "enum",
+      "values": [
+       "finer",
+       "coarser",
+       "hotter",
+       "cooler",
+       "moreDose",
+       "lessDose",
+       "longerRatio",
+       "shorterRatio"
+      ],
+      "required": true
+     },
+     {
+      "key": "note",
+      "type": "text",
+      "max": 63
+     }
+    ]
+   }
+  },
+  {
+   "key": "difficulty",
+   "type": "int",
+   "min": 1,
+   "max": 3
+  }
+ ],
+ "rules": [
+  "utf8",
+  "json",
+  "depth",
+  "key_escape",
+  "duplicate_key",
+  "type",
+  "required",
+  "unknown_key",
+  "empty",
+  "too_long",
+  "padding",
+  "at",
+  "glyph",
+  "link",
+  "range",
+  "whole",
+  "order",
+  "count",
+  "enum",
+  "duplicate",
+  "not_for_kind",
+  "format"
+ ],
+ "aboutRevOfNull": "77074ba4",
+ "cases": [
+  {
+   "name": "valid: every field, pour",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Bright and sweet. Keep the bed flat; swirl once after the last pour.\",\"flavour\":[\"jasmine\",\"bergamot\",\"peach\"],\"coffee\":{\"name\":\"Guji Hambela\",\"roaster\":\"Example Roasters\",\"origin\":\"Ethiopia\",\"process\":\"Washed\",\"variety\":\"Heirloom\",\"roast\":\"light\"},\"water\":{\"name\":\"Third Wave light\",\"tds\":70,\"gh\":50,\"kh\":20},\"filter\":\"Cafec Abaca\",\"brewer\":\"V60 02 plastic\",\"targetTds\":[130,140],\"targetEy\":[195,215],\"restDays\":[10,30],\"grinders\":[{\"name\":\"Comandante C40\",\"setting\":\"24 clicks\"},{\"name\":\"EK43\",\"setting\":\"9.5\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"coarser\",\"note\":\"Or drop the temperature 2 °C.\"},{\"if\":\"fast\",\"do\":\"finer\"}],\"difficulty\":2}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"Bright and sweet. Keep the bed flat; swirl once after the last pour.\",\"flavour\":[\"jasmine\",\"bergamot\",\"peach\"],\"coffee\":{\"name\":\"Guji Hambela\",\"roaster\":\"Example Roasters\",\"origin\":\"Ethiopia\",\"process\":\"Washed\",\"variety\":\"Heirloom\",\"roast\":\"light\"},\"water\":{\"name\":\"Third Wave light\",\"tds\":70,\"gh\":50,\"kh\":20},\"filter\":\"Cafec Abaca\",\"brewer\":\"V60 02 plastic\",\"targetTds\":[130,140],\"targetEy\":[195,215],\"restDays\":[10,30],\"grinders\":[{\"name\":\"Comandante C40\",\"setting\":\"24 clicks\"},{\"name\":\"EK43\",\"setting\":\"9.5\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"coarser\",\"note\":\"Or drop the temperature 2 °C.\"},{\"if\":\"fast\",\"do\":\"finer\"}],\"difficulty\":2}",
+    "aboutRev": "708c0261"
+   }
+  },
+  {
+   "name": "valid: every espresso field",
+   "kind": "espresso",
+   "text": "{\"id\":\"e1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Bright and sweet. Keep the bed flat; swirl once after the last pour.\",\"flavour\":[\"jasmine\",\"bergamot\",\"peach\"],\"coffee\":{\"name\":\"Guji Hambela\",\"roaster\":\"Example Roasters\",\"origin\":\"Ethiopia\",\"process\":\"Washed\",\"variety\":\"Heirloom\",\"roast\":\"light\"},\"water\":{\"name\":\"Third Wave light\",\"tds\":70,\"gh\":50,\"kh\":20},\"targetTds\":[850,1000],\"targetEy\":[180,220],\"restDays\":[10,30],\"grinders\":[{\"name\":\"Comandante C40\",\"setting\":\"24 clicks\"},{\"name\":\"EK43\",\"setting\":\"9.5\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"coarser\",\"note\":\"Or drop the temperature 2 °C.\"},{\"if\":\"fast\",\"do\":\"finer\"}],\"difficulty\":2}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"Bright and sweet. Keep the bed flat; swirl once after the last pour.\",\"flavour\":[\"jasmine\",\"bergamot\",\"peach\"],\"coffee\":{\"name\":\"Guji Hambela\",\"roaster\":\"Example Roasters\",\"origin\":\"Ethiopia\",\"process\":\"Washed\",\"variety\":\"Heirloom\",\"roast\":\"light\"},\"water\":{\"name\":\"Third Wave light\",\"tds\":70,\"gh\":50,\"kh\":20},\"targetTds\":[850,1000],\"targetEy\":[180,220],\"restDays\":[10,30],\"grinders\":[{\"name\":\"Comandante C40\",\"setting\":\"24 clicks\"},{\"name\":\"EK43\",\"setting\":\"9.5\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"coarser\",\"note\":\"Or drop the temperature 2 °C.\"},{\"if\":\"fast\",\"do\":\"finer\"}],\"difficulty\":2}",
+    "aboutRev": "8e77eb1d"
+   }
+  },
+  {
+   "name": "valid: one field",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":1}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"difficulty\":1}",
+    "aboutRev": "38f73607"
+   }
+  },
+  {
+   "name": "valid: remove (aboutV1 null)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":null}",
+   "expect": {
+    "status": 200,
+    "canonical": "null",
+    "aboutRev": "77074ba4"
+   }
+  },
+  {
+   "name": "valid: keys out of order become canonical order",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":2,\"water\":{\"kh\":20,\"tds\":70,\"name\":\"Third Wave light\",\"gh\":50},\"notes\":\"Sweet\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"Sweet\",\"water\":{\"name\":\"Third Wave light\",\"tds\":70,\"gh\":50,\"kh\":20},\"difficulty\":2}",
+    "aboutRev": "cac158f4"
+   }
+  },
+  {
+   "name": "valid: whitespace between tokens is allowed",
+   "kind": "pour",
+   "text": "{ \"id\" : \"r1\" ,\n\t\"aboutRev\":\"00000000\",\r\n \"aboutV1\" : { \"notes\" : \"Sweet\" , \"restDays\" : [ 7 , 21 ] } }",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"Sweet\",\"restDays\":[7,21]}",
+    "aboutRev": "c6b232d5"
+   }
+  },
+  {
+   "name": "valid: whole numbers written as 70.0, 7e1 and -0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":70.0,\"gh\":7e1,\"kh\":-0}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"tds\":70,\"gh\":70,\"kh\":0}}",
+    "aboutRev": "7260332f"
+   }
+  },
+  {
+   "name": "valid: escaped ASCII and slash in text",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Say \\\"bloom\\\" \\u0026 wait 1/2 min\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"Say \\\"bloom\\\" & wait 1/2 min\"}",
+    "aboutRev": "895f139d"
+   }
+  },
+  {
+   "name": "valid: panel specials – ’ “ ” … › → − Δ ° é ł",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"20–30 s ’ “ok” … › → −2 °C Δ é ł ½\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"20–30 s ’ “ok” … › → −2 °C Δ é ł ½\"}",
+    "aboutRev": "cc947d32"
+   }
+  },
+  {
+   "name": "valid: decimals and abbreviations are not links",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"1.5 g, ratio 1:16.5, e.g. sweet, v2.0 kettle, No.5\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"1.5 g, ratio 1:16.5, e.g. sweet, v2.0 kettle, No.5\"}",
+    "aboutRev": "7aff3eb4"
+   }
+  },
+  {
+   "name": "valid: same if with two actions",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"sour\",\"do\":\"hotter\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"sour\",\"do\":\"hotter\"}]}",
+    "aboutRev": "935ea2b2"
+   }
+  },
+  {
+   "name": "valid: same action for two tastes",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"fast\",\"do\":\"finer\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"fast\",\"do\":\"finer\"}]}",
+    "aboutRev": "0e550441"
+   }
+  },
+  {
+   "name": "valid: espresso id at 13 bytes",
+   "kind": "espresso",
+   "text": "{\"id\":\"e123456789abc\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":3}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"difficulty\":3}",
+    "aboutRev": "3cfbb981"
+   }
+  },
+  {
+   "name": "valid: pour id at 31 bytes",
+   "kind": "pour",
+   "text": "{\"id\":\"ppppppppppppppppppppppppppppppp\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":3}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"difficulty\":3}",
+    "aboutRev": "3cfbb981"
+   }
+  },
+  {
+   "name": "cap: notes at 200 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+    "aboutRev": "b0ebe438"
+   }
+  },
+  {
+   "name": "cap: notes at 201 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "cap: notes 200 B of 2-byte letters",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}",
+    "aboutRev": "e3022b10"
+   }
+  },
+  {
+   "name": "cap: notes 201 B of 2-byte letters plus one",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééa\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "cap: notes 199 B plus a 2-byte letter (201 B)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "cap: flavour item at 23 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"aaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"flavour\":[\"aaaaaaaaaaaaaaaaaaaaaaa\"]}",
+    "aboutRev": "cfb48d97"
+   }
+  },
+  {
+   "name": "cap: flavour item at 24 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"aaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.flavour[0]"
+   }
+  },
+  {
+   "name": "cap: coffee.name at 39 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"coffee\":{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "aboutRev": "a2aff017"
+   }
+  },
+  {
+   "name": "cap: coffee.name at 40 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.coffee.name"
+   }
+  },
+  {
+   "name": "cap: coffee.roaster at 27 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"roaster\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"coffee\":{\"roaster\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "aboutRev": "3893ea9a"
+   }
+  },
+  {
+   "name": "cap: coffee.roaster at 28 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"roaster\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.coffee.roaster"
+   }
+  },
+  {
+   "name": "cap: coffee.origin at 27 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"origin\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"coffee\":{\"origin\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "aboutRev": "1145c568"
+   }
+  },
+  {
+   "name": "cap: coffee.origin at 28 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"origin\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.coffee.origin"
+   }
+  },
+  {
+   "name": "cap: coffee.process at 63 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"process\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"coffee\":{\"process\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "aboutRev": "80b3d80b"
+   }
+  },
+  {
+   "name": "cap: coffee.process at 64 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"process\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.coffee.process"
+   }
+  },
+  {
+   "name": "cap: coffee.variety at 63 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"variety\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"coffee\":{\"variety\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "aboutRev": "69432d44"
+   }
+  },
+  {
+   "name": "cap: coffee.variety at 64 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"variety\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.coffee.variety"
+   }
+  },
+  {
+   "name": "cap: water.name at 23 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "aboutRev": "40114ade"
+   }
+  },
+  {
+   "name": "cap: water.name at 24 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.water.name"
+   }
+  },
+  {
+   "name": "cap: filter at 23 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"filter\":\"aaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"filter\":\"aaaaaaaaaaaaaaaaaaaaaaa\"}",
+    "aboutRev": "281a41a0"
+   }
+  },
+  {
+   "name": "cap: filter at 24 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"filter\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.filter"
+   }
+  },
+  {
+   "name": "cap: brewer at 23 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"brewer\":\"aaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"brewer\":\"aaaaaaaaaaaaaaaaaaaaaaa\"}",
+    "aboutRev": "17e25e69"
+   }
+  },
+  {
+   "name": "cap: brewer at 24 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"brewer\":\"aaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.brewer"
+   }
+  },
+  {
+   "name": "cap: grinders.name at 23 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaa\",\"setting\":\"9\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"grinders\":[{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaa\",\"setting\":\"9\"}]}",
+    "aboutRev": "6587cbc4"
+   }
+  },
+  {
+   "name": "cap: grinders.name at 24 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaa\",\"setting\":\"9\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.grinders[0].name"
+   }
+  },
+  {
+   "name": "cap: grinders.setting at 15 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"EK43\",\"setting\":\"aaaaaaaaaaaaaaa\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"grinders\":[{\"name\":\"EK43\",\"setting\":\"aaaaaaaaaaaaaaa\"}]}",
+    "aboutRev": "15b3aed8"
+   }
+  },
+  {
+   "name": "cap: grinders.setting at 16 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"EK43\",\"setting\":\"aaaaaaaaaaaaaaaa\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.grinders[0].setting"
+   }
+  },
+  {
+   "name": "cap: adjust.note at 63 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"slow\",\"do\":\"coarser\",\"note\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"adjust\":[{\"if\":\"slow\",\"do\":\"coarser\",\"note\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}",
+    "aboutRev": "808ecc7f"
+   }
+  },
+  {
+   "name": "cap: adjust.note at 64 B (one over)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"slow\",\"do\":\"coarser\",\"note\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1.adjust[0].note"
+   }
+  },
+  {
+   "name": "count: flavour 6",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"flavour\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"]}",
+    "aboutRev": "759dc52f"
+   }
+  },
+  {
+   "name": "count: flavour 7",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\"]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.flavour"
+   }
+  },
+  {
+   "name": "count: grinders 3",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"G0\",\"setting\":\"1\"},{\"name\":\"G1\",\"setting\":\"1\"},{\"name\":\"G2\",\"setting\":\"1\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"grinders\":[{\"name\":\"G0\",\"setting\":\"1\"},{\"name\":\"G1\",\"setting\":\"1\"},{\"name\":\"G2\",\"setting\":\"1\"}]}",
+    "aboutRev": "f5702539"
+   }
+  },
+  {
+   "name": "count: grinders 4",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"G0\",\"setting\":\"1\"},{\"name\":\"G1\",\"setting\":\"1\"},{\"name\":\"G2\",\"setting\":\"1\"},{\"name\":\"G3\",\"setting\":\"1\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.grinders"
+   }
+  },
+  {
+   "name": "count: adjust 6",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"finer\"},{\"if\":\"weak\",\"do\":\"finer\"},{\"if\":\"strong\",\"do\":\"finer\"},{\"if\":\"fast\",\"do\":\"finer\"},{\"if\":\"slow\",\"do\":\"finer\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"finer\"},{\"if\":\"weak\",\"do\":\"finer\"},{\"if\":\"strong\",\"do\":\"finer\"},{\"if\":\"fast\",\"do\":\"finer\"},{\"if\":\"slow\",\"do\":\"finer\"}]}",
+    "aboutRev": "b8004a25"
+   }
+  },
+  {
+   "name": "count: adjust 7",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"bitter\",\"do\":\"finer\"},{\"if\":\"weak\",\"do\":\"finer\"},{\"if\":\"strong\",\"do\":\"finer\"},{\"if\":\"fast\",\"do\":\"finer\"},{\"if\":\"slow\",\"do\":\"finer\"},{\"if\":\"astringent\",\"do\":\"finer\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.adjust"
+   }
+  },
+  {
+   "name": "range: water.tds 0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":0}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"tds\":0}}",
+    "aboutRev": "ac25f273"
+   }
+  },
+  {
+   "name": "range: water.tds 1000",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":1000}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"tds\":1000}}",
+    "aboutRev": "a8d13110"
+   }
+  },
+  {
+   "name": "range: water.tds -1",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":-1}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.water.tds"
+   }
+  },
+  {
+   "name": "range: water.tds 1001",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":1001}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.water.tds"
+   }
+  },
+  {
+   "name": "range: water.gh 0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"gh\":0}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"gh\":0}}",
+    "aboutRev": "24a2b0f1"
+   }
+  },
+  {
+   "name": "range: water.gh 500",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"gh\":500}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"gh\":500}}",
+    "aboutRev": "f2a596fe"
+   }
+  },
+  {
+   "name": "range: water.gh -1",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"gh\":-1}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.water.gh"
+   }
+  },
+  {
+   "name": "range: water.gh 501",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"gh\":501}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.water.gh"
+   }
+  },
+  {
+   "name": "range: water.kh 0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"kh\":0}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"kh\":0}}",
+    "aboutRev": "71a5a30d"
+   }
+  },
+  {
+   "name": "range: water.kh 500",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"kh\":500}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"water\":{\"kh\":500}}",
+    "aboutRev": "91ea6012"
+   }
+  },
+  {
+   "name": "range: water.kh -1",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"kh\":-1}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.water.kh"
+   }
+  },
+  {
+   "name": "range: water.kh 501",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"kh\":501}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.water.kh"
+   }
+  },
+  {
+   "name": "range: targetTds [1,2500]",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[1,2500]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"targetTds\":[1,2500]}",
+    "aboutRev": "ecca2b25"
+   }
+  },
+  {
+   "name": "range: targetTds low 0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[0,2500]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.targetTds[0]"
+   }
+  },
+  {
+   "name": "range: targetTds high 2501",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[1,2501]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.targetTds[1]"
+   }
+  },
+  {
+   "name": "range: targetTds equal ends",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[2500,2500]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"targetTds\":[2500,2500]}",
+    "aboutRev": "81f00dd9"
+   }
+  },
+  {
+   "name": "order: targetTds low above high",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[2,1]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "order",
+    "field": "aboutV1.targetTds"
+   }
+  },
+  {
+   "name": "count: targetTds one number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[1]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.targetTds"
+   }
+  },
+  {
+   "name": "count: targetTds three numbers",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":[1,1,2500]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.targetTds"
+   }
+  },
+  {
+   "name": "range: targetEy [1,300]",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[1,300]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"targetEy\":[1,300]}",
+    "aboutRev": "683c34ec"
+   }
+  },
+  {
+   "name": "range: targetEy low 0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[0,300]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.targetEy[0]"
+   }
+  },
+  {
+   "name": "range: targetEy high 301",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[1,301]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.targetEy[1]"
+   }
+  },
+  {
+   "name": "range: targetEy equal ends",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[300,300]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"targetEy\":[300,300]}",
+    "aboutRev": "bf38db2e"
+   }
+  },
+  {
+   "name": "order: targetEy low above high",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[2,1]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "order",
+    "field": "aboutV1.targetEy"
+   }
+  },
+  {
+   "name": "count: targetEy one number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[1]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.targetEy"
+   }
+  },
+  {
+   "name": "count: targetEy three numbers",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[1,1,300]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.targetEy"
+   }
+  },
+  {
+   "name": "range: restDays [0,120]",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[0,120]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"restDays\":[0,120]}",
+    "aboutRev": "01d81259"
+   }
+  },
+  {
+   "name": "range: restDays low -1",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[-1,120]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.restDays[0]"
+   }
+  },
+  {
+   "name": "range: restDays high 121",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[0,121]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.restDays[1]"
+   }
+  },
+  {
+   "name": "range: restDays equal ends",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[120,120]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"restDays\":[120,120]}",
+    "aboutRev": "199168d4"
+   }
+  },
+  {
+   "name": "order: restDays low above high",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[1,0]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "order",
+    "field": "aboutV1.restDays"
+   }
+  },
+  {
+   "name": "count: restDays one number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[0]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.restDays"
+   }
+  },
+  {
+   "name": "count: restDays three numbers",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[0,0,120]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "count",
+    "field": "aboutV1.restDays"
+   }
+  },
+  {
+   "name": "range: difficulty 0",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":0}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.difficulty"
+   }
+  },
+  {
+   "name": "range: difficulty 4",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":4}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.difficulty"
+   }
+  },
+  {
+   "name": "range: 1e400 is out of range, not a fraction",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":1e400}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "range",
+    "field": "aboutV1.difficulty"
+   }
+  },
+  {
+   "name": "whole: water.tds 70.5",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":70.5}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "whole",
+    "field": "aboutV1.water.tds"
+   }
+  },
+  {
+   "name": "whole: restDays 7.25",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"restDays\":[7.25,20]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "whole",
+    "field": "aboutV1.restDays[0]"
+   }
+  },
+  {
+   "name": "total: canonical aboutV1 at 1,024 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"flavour\":[\"f0000000000000000000000\",\"f0000000000000000000001\",\"f0000000000000000000002\",\"f0000000000000000000003\",\"f0000000000000000000004\",\"f0000000000000000000005\"],\"water\":{\"name\":\"wwwwwwwwwwwwwwwwwwwwwww\",\"tds\":1000,\"gh\":500,\"kh\":500},\"grinders\":[{\"name\":\"g0000000000000000000000\",\"setting\":\"sssssssssssssss\"},{\"name\":\"g0000000000000000000001\",\"setting\":\"sssssssssssssss\"},{\"name\":\"g0000000000000000000002\",\"setting\":\"sssssssssssssss\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"bitter\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"weak\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"strong\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"fast\",\"do\":\"longerRatio\"},{\"if\":\"slow\",\"do\":\"longerRatio\"}]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"flavour\":[\"f0000000000000000000000\",\"f0000000000000000000001\",\"f0000000000000000000002\",\"f0000000000000000000003\",\"f0000000000000000000004\",\"f0000000000000000000005\"],\"water\":{\"name\":\"wwwwwwwwwwwwwwwwwwwwwww\",\"tds\":1000,\"gh\":500,\"kh\":500},\"grinders\":[{\"name\":\"g0000000000000000000000\",\"setting\":\"sssssssssssssss\"},{\"name\":\"g0000000000000000000001\",\"setting\":\"sssssssssssssss\"},{\"name\":\"g0000000000000000000002\",\"setting\":\"sssssssssssssss\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"bitter\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"weak\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"strong\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"fast\",\"do\":\"longerRatio\"},{\"if\":\"slow\",\"do\":\"longerRatio\"}]}",
+    "aboutRev": "9c39df51"
+   }
+  },
+  {
+   "name": "total: canonical aboutV1 at 1,025 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"flavour\":[\"f0000000000000000000000\",\"f0000000000000000000001\",\"f0000000000000000000002\",\"f0000000000000000000003\",\"f0000000000000000000004\",\"f0000000000000000000005\"],\"water\":{\"name\":\"wwwwwwwwwwwwwwwwwwwwwww\",\"tds\":1000,\"gh\":500,\"kh\":500},\"grinders\":[{\"name\":\"g0000000000000000000000\",\"setting\":\"sssssssssssssss\"},{\"name\":\"g0000000000000000000001\",\"setting\":\"sssssssssssssss\"},{\"name\":\"g0000000000000000000002\",\"setting\":\"sssssssssssssss\"}],\"adjust\":[{\"if\":\"sour\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"bitter\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"weak\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"strong\",\"do\":\"longerRatio\",\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"if\":\"fast\",\"do\":\"longerRatio\"},{\"if\":\"slow\",\"do\":\"longerRatio\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "aboutV1"
+   }
+  },
+  {
+   "name": "body: 1,536 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":2}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"difficulty\":2}",
+    "aboutRev": "38fdf1cc"
+   }
+  },
+  {
+   "name": "body: 1,537 B",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":2}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ",
+   "expect": {
+    "status": 413,
+    "reason": "too_large"
+   }
+  },
+  {
+   "name": "padding: leading space",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\" Sweet\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "padding",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "padding: trailing space",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"peach \"]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "padding",
+    "field": "aboutV1.flavour[0]"
+   }
+  },
+  {
+   "name": "padding: a space alone",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"filter\":\" \"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "padding",
+    "field": "aboutV1.filter"
+   }
+  },
+  {
+   "name": "empty: notes \"\"",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "at: @ in notes",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Thanks @someone\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "at",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "at: @ in grinder setting",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"EK43\",\"setting\":\"9@1\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "at",
+    "field": "aboutV1.grinders[0].setting"
+   }
+  },
+  {
+   "name": "link: http",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"See http://example\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "link",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "link: HTTPS any case",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"HTTPS is not text\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "link",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "link: www.",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"www.shop\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "link",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "link: bare domain",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"roaster\":\"beans.coffee\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "link",
+    "field": "aboutV1.coffee.roaster"
+   }
+  },
+  {
+   "name": "link: domain with dash",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"buy at my-roaster.co now\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "link",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "link: two words joined by a dot read as a domain",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Kenya.Washed\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "link",
+    "field": "aboutV1.notes"
+   },
+   "note": "Same rule as community text: letters, a dot, then 2-6 letters at a word end. Write a space after the dot."
+  },
+  {
+   "name": "link: mail address is refused for its @ first",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"me@example.com\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "at",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: emoji (4-byte UTF-8)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Sweet 😀\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: emoji as an escaped surrogate pair",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"Sweet \\ud83d\\ude00\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "utf8: lone escaped high surrogate",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\\ud800b\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   },
+   "note": "ArduinoJson would silently drop it, so the scan refuses it."
+  },
+  {
+   "name": "utf8: lone escaped low surrogate",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\\udc00b\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: high surrogate escape at the end of a string",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\\ud83d\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: escaped surrogates in the wrong order",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"\\ude00\\ud83d\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "valid: an escaped backslash before u is not an escape",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"C:\\\\ud800\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"C:\\\\ud800\"}",
+    "aboutRev": "a58ce1a2"
+   }
+  },
+  {
+   "name": "glyph: right-to-left override U+202E",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"abc‮def\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: zero-width joiner U+200D",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"pe‍ach\"]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.flavour[0]"
+   }
+  },
+  {
+   "name": "glyph: escaped line break",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"one\\ntwo\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: escaped tab",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"one\\ttwo\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: escaped NUL",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"one\\u0000two\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: Cyrillic",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"кофе\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: capital sharp s U+1E9E",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"ẞ\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: non-breaking space inside is allowed",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"20 g\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"20 g\"}",
+    "aboutRev": "7258fe4b"
+   }
+  },
+  {
+   "name": "glyph: the first bad character decides (@ before emoji)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"@ 😀\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "at",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "utf8: invalid continuation C3 28",
+   "kind": "pour",
+   "hex": "7b226964223a227231222c2261626f7574526576223a223030303030303030222c2261626f75745631223a7b226e6f746573223a22c328227d7d",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: overlong slash C0 AF",
+   "kind": "pour",
+   "hex": "7b226964223a227231222c2261626f7574526576223a223030303030303030222c2261626f75745631223a7b226e6f746573223a22c0af227d7d",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: raw surrogate ED A0 80",
+   "kind": "pour",
+   "hex": "7b226964223a227231222c2261626f7574526576223a223030303030303030222c2261626f75745631223a7b226e6f746573223a22eda080227d7d",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: byte FF",
+   "kind": "pour",
+   "hex": "7b226964223a227231222c2261626f7574526576223a223030303030303030222c2261626f75745631223a7b226e6f746573223a22ff227d7d",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: truncated 3-byte sequence",
+   "kind": "pour",
+   "hex": "7b226964223a227231222c2261626f7574526576223a223030303030303030222c2261626f75745631223a7b226e6f746573223a22e280227d7d",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "utf8: above U+10FFFF (F4 90 80 80)",
+   "kind": "pour",
+   "hex": "7b226964223a227231222c2261626f7574526576223a223030303030303030222c2261626f75745631223a7b226e6f746573223a22f4908080227d7d",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "utf8",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: trailing comma",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\",}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: single quotes",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{'notes':'a'}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: unquoted key",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{notes:\"a\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: comment",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{/*x*/\"notes\":\"a\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: NaN",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":NaN}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: leading zero",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":01}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: raw tab inside a string",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\tb\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: byte order mark",
+   "kind": "pour",
+   "text": "﻿{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":1}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: text after the object",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":1}}{}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "json: empty body",
+   "kind": "pour",
+   "text": "",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "json",
+    "field": ""
+   }
+  },
+  {
+   "name": "depth: seven levels",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":[[[[[\"a\"]]]]]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "depth",
+    "field": ""
+   }
+  },
+  {
+   "name": "depth: six levels is only a type error",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":[[[[\"a\"]]]]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "duplicate_key: notes twice",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\",\"notes\":\"b\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "duplicate_key",
+    "field": "notes"
+   }
+  },
+  {
+   "name": "duplicate_key: aboutV1 twice at the top",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":null,\"aboutV1\":{\"notes\":\"a\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "duplicate_key",
+    "field": "aboutV1"
+   }
+  },
+  {
+   "name": "duplicate_key: inside water",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":70,\"tds\":80}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "duplicate_key",
+    "field": "tds"
+   }
+  },
+  {
+   "name": "duplicate_key: same key in two objects is fine",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"name\":\"A\"},\"water\":{\"name\":\"B\"}}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"coffee\":{\"name\":\"A\"},\"water\":{\"name\":\"B\"}}",
+    "aboutRev": "f850ca57"
+   }
+  },
+  {
+   "name": "key_escape: escaped letter in a key",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\",\"\\u006eotes\":\"b\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "key_escape",
+    "field": "\\u006eotes"
+   }
+  },
+  {
+   "name": "unknown_key: top level of aboutV1",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a\",\"colour\":\"red\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "aboutV1.colour"
+   }
+  },
+  {
+   "name": "unknown_key: inside water",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":70,\"ph\":7}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "aboutV1.water.ph"
+   }
+  },
+  {
+   "name": "unknown_key: inside an adjust item",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\",\"amount\":2}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "aboutV1.adjust[0].amount"
+   }
+  },
+  {
+   "name": "unknown_key: unknown key wins over a bad value before it",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":5,\"zzz\":1}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "aboutV1.zzz"
+   }
+  },
+  {
+   "name": "unknown_key: in the request",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":null,\"rev\":\"00000000\"}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "rev"
+   }
+  },
+  {
+   "name": "empty: aboutV1 {}",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1"
+   }
+  },
+  {
+   "name": "empty: water {}",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1.water"
+   }
+  },
+  {
+   "name": "empty: coffee {}",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1.coffee"
+   }
+  },
+  {
+   "name": "empty: flavour []",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1.flavour"
+   }
+  },
+  {
+   "name": "empty: grinder item {}",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1.grinders[0]"
+   }
+  },
+  {
+   "name": "type: notes is a number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":5}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "type: notes is null",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":null}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "type: flavour is text",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":\"peach\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.flavour"
+   }
+  },
+  {
+   "name": "type: flavour item is a number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"peach\",3]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.flavour[1]"
+   }
+  },
+  {
+   "name": "type: water is a list",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":[70]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.water"
+   }
+  },
+  {
+   "name": "type: water.tds is text",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"water\":{\"tds\":\"70\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.water.tds"
+   }
+  },
+  {
+   "name": "type: difficulty is true",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":true}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.difficulty"
+   }
+  },
+  {
+   "name": "type: targetTds is a number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetTds\":130}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.targetTds"
+   }
+  },
+  {
+   "name": "type: targetEy item is text",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"targetEy\":[\"19\",21]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.targetEy[0]"
+   }
+  },
+  {
+   "name": "type: coffee.roast is a number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"roast\":1}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.coffee.roast"
+   }
+  },
+  {
+   "name": "type: adjust item is text",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[\"sour\"]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1.adjust[0]"
+   }
+  },
+  {
+   "name": "type: aboutV1 is text",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":\"notes\"}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1"
+   }
+  },
+  {
+   "name": "type: aboutV1 is a list",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":[]}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "aboutV1"
+   }
+  },
+  {
+   "name": "type: the body is a list",
+   "kind": "pour",
+   "text": "[{\"id\":\"r1\"}]",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": ""
+   }
+  },
+  {
+   "name": "required: grinder without setting",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"EK43\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "required",
+    "field": "aboutV1.grinders[0].setting"
+   }
+  },
+  {
+   "name": "required: adjust without do",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "required",
+    "field": "aboutV1.adjust[0].do"
+   }
+  },
+  {
+   "name": "required: adjust note alone",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"note\":\"Grind finer\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "required",
+    "field": "aboutV1.adjust[0].if"
+   }
+  },
+  {
+   "name": "enum: coffee.roast medium-light",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"coffee\":{\"roast\":\"medium-light\"}}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "enum",
+    "field": "aboutV1.coffee.roast"
+   }
+  },
+  {
+   "name": "enum: adjust if salty",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"salty\",\"do\":\"finer\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "enum",
+    "field": "aboutV1.adjust[0].if"
+   }
+  },
+  {
+   "name": "enum: adjust do is case-sensitive",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"Finer\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "enum",
+    "field": "aboutV1.adjust[0].do"
+   }
+  },
+  {
+   "name": "duplicate: flavour twice",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"peach\",\"lime\",\"peach\"]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "duplicate",
+    "field": "aboutV1.flavour[2]"
+   }
+  },
+  {
+   "name": "duplicate: flavour differs only in case is allowed",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"flavour\":[\"Peach\",\"peach\"]}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"flavour\":[\"Peach\",\"peach\"]}",
+    "aboutRev": "e1739618"
+   }
+  },
+  {
+   "name": "duplicate: grinder name twice",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"grinders\":[{\"name\":\"EK43\",\"setting\":\"9\"},{\"name\":\"EK43\",\"setting\":\"10\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "duplicate",
+    "field": "aboutV1.grinders[1]"
+   }
+  },
+  {
+   "name": "duplicate: adjust pair twice",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"adjust\":[{\"if\":\"sour\",\"do\":\"finer\"},{\"if\":\"sour\",\"do\":\"finer\",\"note\":\"Again\"}]}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "duplicate",
+    "field": "aboutV1.adjust[1]"
+   }
+  },
+  {
+   "name": "not_for_kind: filter on espresso",
+   "kind": "espresso",
+   "text": "{\"id\":\"e1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"filter\":\"Paper\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "not_for_kind",
+    "field": "aboutV1.filter"
+   }
+  },
+  {
+   "name": "not_for_kind: brewer on espresso",
+   "kind": "espresso",
+   "text": "{\"id\":\"e1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"brewer\":\"Lever\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "not_for_kind",
+    "field": "aboutV1.brewer"
+   }
+  },
+  {
+   "name": "request: id missing",
+   "kind": "pour",
+   "text": "{\"aboutRev\":\"00000000\",\"aboutV1\":null}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "required",
+    "field": "id"
+   }
+  },
+  {
+   "name": "request: id is a number",
+   "kind": "pour",
+   "text": "{\"id\":7,\"aboutRev\":\"00000000\",\"aboutV1\":null}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "type",
+    "field": "id"
+   }
+  },
+  {
+   "name": "request: id empty",
+   "kind": "pour",
+   "text": "{\"id\":\"\",\"aboutRev\":\"00000000\",\"aboutV1\":null}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "id"
+   }
+  },
+  {
+   "name": "request: espresso id at 14 bytes",
+   "kind": "espresso",
+   "text": "{\"id\":\"eeeeeeeeeeeeee\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":1}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "id"
+   }
+  },
+  {
+   "name": "request: pour id at 32 bytes",
+   "kind": "pour",
+   "text": "{\"id\":\"pppppppppppppppppppppppppppppppp\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":1}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "too_long",
+    "field": "id"
+   }
+  },
+  {
+   "name": "request: aboutRev missing",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutV1\":null}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "required",
+    "field": "aboutRev"
+   }
+  },
+  {
+   "name": "request: aboutRev upper case",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"ABCDEF12\",\"aboutV1\":{\"difficulty\":1}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "format",
+    "field": "aboutRev"
+   }
+  },
+  {
+   "name": "request: aboutRev 7 digits",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"0000000\",\"aboutV1\":{\"difficulty\":1}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "format",
+    "field": "aboutRev"
+   }
+  },
+  {
+   "name": "request: aboutRev a number",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":0,\"aboutV1\":null}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "format",
+    "field": "aboutRev"
+   }
+  },
+  {
+   "name": "request: aboutV1 missing",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\"}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "required",
+    "field": "aboutV1"
+   }
+  },
+  {
+   "name": "order: the first failing field in table order is reported",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"difficulty\":9,\"notes\":\"\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "empty",
+    "field": "aboutV1.notes"
+   }
+  }
+ ]
+}

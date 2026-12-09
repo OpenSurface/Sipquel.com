@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Write a pour-over recipe for the Sipquel panel in the browser, then open it on your panel.">
+<title>Recipe studio · Sipquel</title>
+<link rel="stylesheet" href="/studio/studio-page.css">
+<script type="module" src="/studio/studio-page.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">sipquel</a>
+  <nav aria-label="Site"><a href="/recipes/">Recipes</a><a href="/install">Install</a><a href="/guide/what-is-sipquel">Guide</a></nav>
+</header>
+<main>
+  <section id="sq-studio" data-mode="site" data-api="1"><p class="wait">Loading the recipe studio…</p></section>
+  <p id="sq-fail" class="fail" role="alert" hidden>The recipe studio could not load. Reload the page. On your panel's own page (sipquel.local), Recipes still has the basic editor.</p>
+  <noscript><p class="fail">The recipe studio needs JavaScript. On your panel's own page (sipquel.local), Recipes has the basic editor.</p></noscript>
+</main>
+<footer class="foot">Drafts stay in this browser. Nothing is sent anywhere until you open a draft on your panel and save it there.</footer>
+</body>
+</html>

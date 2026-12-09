@@ -1,0 +1,360 @@
+{
+ "schema": "sipquel-studio-handoff-vectors/1",
+ "contract": "docs/web/STUDIO.md section 6 (link handoff)",
+ "howToRun": "Open each case's d as #/studio/import?d=<d> with the clock at `now` and the nonce store `nonces`, in a Studio that edits pour recipes only (Release B). `expect.outcome` is refuse (with code), new or edit. The recipe itself is then checked by the port of the panel's validator; these cases hold valid recipes except where the code is local_ref or recipe.",
+ "dMax": 16384,
+ "nonceTtlSeconds": 604800,
+ "now": 1800000000,
+ "nonces": [
+  {
+   "n": "AAAAAAAAAAAAAAAAAAAAAA",
+   "kind": "pour",
+   "id": "my-v60",
+   "rev": "1a2b3c4d",
+   "aboutRev": "77074ba4",
+   "t": 1799996400
+  },
+  {
+   "n": "BBBBBBBBBBBBBBBBBBBBBB",
+   "kind": "pour",
+   "id": "old-one",
+   "rev": "1a2b3c4d",
+   "aboutRev": "77074ba4",
+   "t": 1799395199
+  },
+  {
+   "n": "CCCCCCCCCCCCCCCCCCCCCC",
+   "kind": "pour",
+   "id": "used-one",
+   "rev": "1a2b3c4d",
+   "aboutRev": "77074ba4",
+   "t": 1799999940,
+   "used": true
+  }
+ ],
+ "cases": [
+  {
+   "name": "new recipe, no target",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19fQ",
+   "expect": {
+    "outcome": "new"
+   }
+  },
+  {
+   "name": "new recipe with About",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"aboutV1\":{\"notes\":\"Clean and sweet\",\"flavour\":[\"jasmine\"]}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJhYm91dFYxIjp7Im5vdGVzIjoiQ2xlYW4gYW5kIHN3ZWV0IiwiZmxhdm91ciI6WyJqYXNtaW5lIl19fQ",
+   "expect": {
+    "outcome": "new",
+    "aboutV1": "{\"notes\":\"Clean and sweet\",\"flavour\":[\"jasmine\"]}"
+   }
+  },
+  {
+   "name": "edit with this panel's nonce",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"my-v60\",\"nonce\":\"AAAAAAAAAAAAAAAAAAAAAA\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJteS12NjAiLCJub25jZSI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifX0",
+   "expect": {
+    "outcome": "edit",
+    "id": "my-v60",
+    "rev": "1a2b3c4d",
+    "aboutRev": "77074ba4"
+   }
+  },
+  {
+   "name": "target without a known nonce opens as new",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"my-v60\",\"nonce\":\"ZZZZZZZZZZZZZZZZZZZZZZ\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJteS12NjAiLCJub25jZSI6IlpaWlpaWlpaWlpaWlpaWlpaWlpaWloifX0",
+   "expect": {
+    "outcome": "new",
+    "targetIgnored": true
+   }
+  },
+  {
+   "name": "nonce for another recipe opens as new",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"other\",\"nonce\":\"AAAAAAAAAAAAAAAAAAAAAA\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJvdGhlciIsIm5vbmNlIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSJ9fQ",
+   "expect": {
+    "outcome": "new",
+    "targetIgnored": true
+   }
+  },
+  {
+   "name": "expired nonce (over 7 days) opens as new",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"old-one\",\"nonce\":\"BBBBBBBBBBBBBBBBBBBBBB\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJvbGQtb25lIiwibm9uY2UiOiJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCIn19",
+   "expect": {
+    "outcome": "new",
+    "targetIgnored": true
+   }
+  },
+  {
+   "name": "used nonce opens as new",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"used-one\",\"nonce\":\"CCCCCCCCCCCCCCCCCCCCCC\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJ1c2VkLW9uZSIsIm5vbmNlIjoiQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQyJ9fQ",
+   "expect": {
+    "outcome": "new",
+    "targetIgnored": true
+   }
+  },
+  {
+   "name": "target without nonce is refused",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"my-v60\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJteS12NjAifX0",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "nonce of the wrong length is refused",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"target\":{\"id\":\"my-v60\",\"nonce\":\"short\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJ0YXJnZXQiOnsiaWQiOiJteS12NjAiLCJub25jZSI6InNob3J0In19",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "invalid About is left out, recipe still opens",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"aboutV1\":{\"notes\":\"see http://x\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJhYm91dFYxIjp7Im5vdGVzIjoic2VlIGh0dHA6Ly94In19",
+   "expect": {
+    "outcome": "new",
+    "aboutDropped": {
+     "rule": "link",
+     "field": "aboutV1.notes"
+    }
+   }
+  },
+  {
+   "name": "About null is left out",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"aboutV1\":null}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJhYm91dFYxIjpudWxsfQ",
+   "expect": {
+    "outcome": "new",
+    "aboutDropped": {
+     "rule": "type",
+     "field": "aboutV1"
+    }
+   }
+  },
+  {
+   "name": "espresso About rules apply to an espresso link (refused by a pour-only Studio)",
+   "json": "{\"v\":1,\"kind\":\"espresso\",\"recipe\":{\"name\":\"Shot\",\"dose\":18,\"stop\":36,\"seconds\":28}}",
+   "d": "eyJ2IjoxLCJraW5kIjoiZXNwcmVzc28iLCJyZWNpcGUiOnsibmFtZSI6IlNob3QiLCJkb3NlIjoxOCwic3RvcCI6MzYsInNlY29uZHMiOjI4fX0",
+   "expect": {
+    "outcome": "refuse",
+    "code": "kind"
+   }
+  },
+  {
+   "name": "host hint accepted",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"host\":\"sipquel.local\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJob3N0Ijoic2lwcXVlbC5sb2NhbCJ9",
+   "expect": {
+    "outcome": "new"
+   }
+  },
+  {
+   "name": "host hint private IPv4",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"host\":\"192.168.1.20\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJob3N0IjoiMTkyLjE2OC4xLjIwIn0",
+   "expect": {
+    "outcome": "new"
+   }
+  },
+  {
+   "name": "host hint public address refused",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"host\":\"example.com\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJob3N0IjoiZXhhbXBsZS5jb20ifQ",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "host hint with a port refused",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"host\":\"sipquel.local:8080\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJob3N0Ijoic2lwcXVlbC5sb2NhbDo4MDgwIn0",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "host hint public IPv4 refused",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"host\":\"8.8.8.8\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJob3N0IjoiOC44LjguOCJ9",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "host hint octet over 255 refused",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"host\":\"192.168.1.300\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJob3N0IjoiMTkyLjE2OC4xLjMwMCJ9",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "unknown envelope v",
+   "json": "{\"v\":2,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJ2IjoyLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19fQ",
+   "expect": {
+    "outcome": "refuse",
+    "code": "version"
+   }
+  },
+  {
+   "name": "v missing",
+   "json": "{\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19fQ",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "v as text",
+   "json": "{\"v\":\"1\",\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJ2IjoiMSIsImtpbmQiOiJwb3VyIiwicmVjaXBlIjp7Im5hbWUiOiJHdWppIGNsYXJpdHkiLCJhdXRob3IiOiJTdHVkaW8iLCJtZXRob2QiOjAsImRvc2UiOjE1LCJ3YXRlciI6MjUwLCJ0ZW1wZXJhdHVyZSI6OTQsImdyaW5kIjo2NTAsImVuZCI6eyJtb2RlIjowLCJ0YXJnZXQiOjE4MCwibWluIjoxNjUsIm1heCI6MjEwfSwiZ3JpbmRlciI6eyJycG0iOjEwMDAsImZlZWRlciI6bnVsbH0sInN0ZXBzIjpbeyJraW5kIjoxLCJhdCI6MCwiZHVyYXRpb24iOjEwLCJ0byI6NTAsImluc3RydWN0aW9uIjoiQmxvb20iLCJhZHZhbmNlIjowfSx7ImtpbmQiOjAsImF0Ijo0NSwiZHVyYXRpb24iOjMwLCJ0byI6MjUwLCJpbnN0cnVjdGlvbiI6IiIsImFkdmFuY2UiOjB9XX19",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "unknown envelope key",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]},\"extra\":1}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19LCJleHRyYSI6MX0",
+   "expect": {
+    "outcome": "refuse",
+    "code": "unknown_key"
+   }
+  },
+  {
+   "name": "unknown kind",
+   "json": "{\"v\":1,\"kind\":\"tea\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJ2IjoxLCJraW5kIjoidGVhIiwicmVjaXBlIjp7Im5hbWUiOiJHdWppIGNsYXJpdHkiLCJhdXRob3IiOiJTdHVkaW8iLCJtZXRob2QiOjAsImRvc2UiOjE1LCJ3YXRlciI6MjUwLCJ0ZW1wZXJhdHVyZSI6OTQsImdyaW5kIjo2NTAsImVuZCI6eyJtb2RlIjowLCJ0YXJnZXQiOjE4MCwibWluIjoxNjUsIm1heCI6MjEwfSwiZ3JpbmRlciI6eyJycG0iOjEwMDAsImZlZWRlciI6bnVsbH0sInN0ZXBzIjpbeyJraW5kIjoxLCJhdCI6MCwiZHVyYXRpb24iOjEwLCJ0byI6NTAsImluc3RydWN0aW9uIjoiQmxvb20iLCJhZHZhbmNlIjowfSx7ImtpbmQiOjAsImF0Ijo0NSwiZHVyYXRpb24iOjMwLCJ0byI6MjUwLCJpbnN0cnVjdGlvbiI6IiIsImFkdmFuY2UiOjB9XX19",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "recipe missing",
+   "json": "{\"v\":1,\"kind\":\"pour\"}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciJ9",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "coffee is local to a panel",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}],\"coffee\":\"c1a2b3\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV0sImNvZmZlZSI6ImMxYTJiMyJ9fQ",
+   "expect": {
+    "outcome": "refuse",
+    "code": "local_ref"
+   }
+  },
+  {
+   "name": "grinder preset is local to a panel",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"preset\":2},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJwcmVzZXQiOjJ9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19fQ",
+   "expect": {
+    "outcome": "refuse",
+    "code": "local_ref"
+   }
+  },
+  {
+   "name": "step source index is local to a panel",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0,\"src\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}]}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MCwic3JjIjowfSx7ImtpbmQiOjAsImF0Ijo0NSwiZHVyYXRpb24iOjMwLCJ0byI6MjUwLCJpbnN0cnVjdGlvbiI6IiIsImFkdmFuY2UiOjB9XX19",
+   "expect": {
+    "outcome": "refuse",
+    "code": "local_ref"
+   }
+  },
+  {
+   "name": "unknown recipe key",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"recipe\":{\"name\":\"Guji clarity\",\"author\":\"Studio\",\"method\":0,\"dose\":15,\"water\":250,\"temperature\":94,\"grind\":650,\"end\":{\"mode\":0,\"target\":180,\"min\":165,\"max\":210},\"grinder\":{\"rpm\":1000,\"feeder\":null},\"steps\":[{\"kind\":1,\"at\":0,\"duration\":10,\"to\":50,\"instruction\":\"Bloom\",\"advance\":0},{\"kind\":0,\"at\":45,\"duration\":30,\"to\":250,\"instruction\":\"\",\"advance\":0}],\"rev\":\"1a2b3c4d\"}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV0sInJldiI6IjFhMmIzYzRkIn19",
+   "expect": {
+    "outcome": "refuse",
+    "code": "recipe"
+   }
+  },
+  {
+   "name": "duplicate key",
+   "json": "{\"v\":1,\"kind\":\"pour\",\"kind\":\"pour\",\"recipe\":{}}",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsImtpbmQiOiJwb3VyIiwicmVjaXBlIjp7fX0",
+   "expect": {
+    "outcome": "refuse",
+    "code": "duplicate_key"
+   }
+  },
+  {
+   "name": "not JSON",
+   "json": "{\"v\":1,",
+   "d": "eyJ2IjoxLA",
+   "expect": {
+    "outcome": "refuse",
+    "code": "json"
+   }
+  },
+  {
+   "name": "not an object",
+   "json": "[1]",
+   "d": "WzFd",
+   "expect": {
+    "outcome": "refuse",
+    "code": "invalid"
+   }
+  },
+  {
+   "name": "bad base64url character",
+   "d": "eyJ2IjoxfQ==",
+   "expect": {
+    "outcome": "refuse",
+    "code": "encoding"
+   }
+  },
+  {
+   "name": "base64url of bad UTF-8",
+   "d": "eyJ2IjoxLCJ4Ijoi_yJ9",
+   "expect": {
+    "outcome": "refuse",
+    "code": "encoding"
+   }
+  },
+  {
+   "name": "empty d",
+   "d": "",
+   "expect": {
+    "outcome": "refuse",
+    "code": "encoding"
+   }
+  },
+  {
+   "name": "d at the 16,384-character cap opens (padded with JSON whitespace)",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19fSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg",
+   "expect": {
+    "outcome": "new"
+   }
+  },
+  {
+   "name": "d over 16,384 characters (padded with JSON whitespace)",
+   "d": "eyJ2IjoxLCJraW5kIjoicG91ciIsInJlY2lwZSI6eyJuYW1lIjoiR3VqaSBjbGFyaXR5IiwiYXV0aG9yIjoiU3R1ZGlvIiwibWV0aG9kIjowLCJkb3NlIjoxNSwid2F0ZXIiOjI1MCwidGVtcGVyYXR1cmUiOjk0LCJncmluZCI6NjUwLCJlbmQiOnsibW9kZSI6MCwidGFyZ2V0IjoxODAsIm1pbiI6MTY1LCJtYXgiOjIxMH0sImdyaW5kZXIiOnsicnBtIjoxMDAwLCJmZWVkZXIiOm51bGx9LCJzdGVwcyI6W3sia2luZCI6MSwiYXQiOjAsImR1cmF0aW9uIjoxMCwidG8iOjUwLCJpbnN0cnVjdGlvbiI6IkJsb29tIiwiYWR2YW5jZSI6MH0seyJraW5kIjowLCJhdCI6NDUsImR1cmF0aW9uIjozMCwidG8iOjI1MCwiaW5zdHJ1Y3Rpb24iOiIiLCJhZHZhbmNlIjowfV19fSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg",
+   "expect": {
+    "outcome": "refuse",
+    "code": "too_long"
+   }
+  }
+ ]
+}
