@@ -879,7 +879,10 @@ function planChart(E, width, phone) {
   if (e.target) kids.push(s('line', {class: 'tgt', x1: x(e.target), x2: x(e.target), y1: T, y2: H - B}));
   // brewer water and total water guides
   if (bp > 0) kids.push(s('line', {class: 'gl', x1: L, x2: W - geo.R, y1: y(coffeeWater), y2: y(coffeeWater)}), s('text', {class: 'ax gt', x: W - geo.R - 2, y: y(coffeeWater) + 14, 'text-anchor': 'end'}, `brewer ${g1(coffeeWater)} g`));
-  kids.push(s('line', {class: 'gl', x1: L, x2: W - geo.R, y1: y(r.water), y2: y(r.water)}), s('text', {class: 'ax gt', x: L + 6, y: y(r.water) - 5, 'text-anchor': 'start'}, `total ${g1(r.water)} g${bp > 0 ? `, ${g1(bp)} g bypass` : ''}`));
+  const tot = `total ${g1(r.water)} g${bp > 0 ? `, ${g1(bp)} g bypass` : ''}`, handles = st.filter(s0 => isWater(s0.kind)).map(s0 => [x(endOf(s0)), y(s0.to)]);
+  if (e.max) handles.push([x(e.min), T + 29], [x(e.max), T + 29]);
+  const [tx, ta] = totalLabelAt(tot, L, W - geo.R - 2, y(r.water) - 5, handles);
+  kids.push(s('line', {class: 'gl', x1: L, x2: W - geo.R, y1: y(r.water), y2: y(r.water)}), s('text', {class: 'ax gt', x: tx, y: y(r.water) - 5, 'text-anchor': ta}, tot));
   // the plan line: a water step rises from the water before it to its target over its duration
   let d = `M${x(0)},${y(0)}`, db = '', prev = 0;
   st.forEach((s0, i) => {
@@ -963,6 +966,13 @@ function winSet(r, which, t) {
 // where no step number needs the room. Character widths are generous estimates
 // for the lane's 12 px (labels) and 11 px (aims) tabular figures.
 const LANE = {H: 62, ROW: 52, CH: 7.4, ACH: 6.4, GAP: 3};
+// Where the total water line names itself (baseline y): beside the axis, or at the line's right end
+// when a handle (water step dot, finish window grip; about 10 units round) would sit on the words.
+function totalLabelAt(text, left, right, y, handles) {
+  const w = text.length * LANE.ACH + 4, at = [[left + 6, 'start'], [right, 'end']];
+  const hit = ([x0, a]) => { const l = a === 'start' ? x0 : x0 - w; return handles.some(([cx, cy]) => cx + 10 >= l && cx - 10 <= l + w && cy + 10 >= y - 12 && cy - 10 <= y + 3) };
+  return at.find(c => !hit(c)) || at[1];
+}
 function laneLayout(bars, left, right) {
   const {CH, ACH, GAP} = LANE, out = [];
   let prevEnd = -Infinity;
@@ -1060,7 +1070,7 @@ function planTable(r) {
     h('tbody', null, st.map((s0, i) => h('tr', null, h('td', null, String(i + 1)), h('td', null, KINDS[s0.kind]), h('td', null, mmss(s0.at)), h('td', null, mmss(endOf(s0))),
       h('td', null, `${g1(cum[i])} g`), h('td', null, aim(st, i) != null ? `${g1(aim(st, i))} g/s` : '–')))));
 }
-return {tLabel, readoutFor, planChart, LANE, laneLayout, stepLane, planTable};
+return {tLabel, readoutFor, planChart, LANE, totalLabelAt, laneLayout, stepLane, planTable};
 })();
 // ---- editor.js
 const __editor = (() => {
@@ -1613,7 +1623,7 @@ function createEditor(el, {mode, route, site}) {
   // How the recipe reads in the community library (the community card's fields).
   function previewCard() {
     const r = E.draft, a = aboutBlock(E.about), aboutBad = aboutNow().errors.length > 0, bp = bypassOf(r.steps), host = (() => { try { return localStorage.getItem(HOST_KEY) || 'sipquel.local' } catch (e) { return 'sipquel.local' } })();
-    const card = h('div', {class: 'cmc'}, h('div', {class: 't'}, r.name.trim() || 'Untitled recipe'), h('div', {class: 's'}, [METHODS[r.method], r.author.trim() && 'by ' + r.author.trim()].filter(Boolean).join(' · ')),
+    const card = h('div', {class: 'cmc'}, h('div', {class: 't'}, r.name.trim() || 'Untitled recipe'), h('div', {class: 's'}, [METHODS[r.method], r.author.trim() && (/^after /i.test(r.author.trim()) ? '' : 'by ') + r.author.trim()].filter(Boolean).join(' · ')),
       h('div', {class: 'nums'}, `${g1(r.dose)} g → ${g1(r.water - bp)} g${bp ? ` + ${g1(bp)} g bypass` : ''} · 1:${g1(r.dose > 0 ? r.water / r.dose : null)} · ${g1(r.temperature)} °C · ${r.steps.length} steps`),
       a?.notes ? h('p', {class: 'd'}, a.notes) : null, a?.flavour ? h('div', {class: 'chips'}, a.flavour.map(x => h('span', {class: 'chip'}, x))) : null,
       a?.adjust ? h('ul', {class: 'say'}, a.adjust.filter(x => x.if && x.do).map(x => h('li', null, adjustRule(x), x.note ? h('span', {class: 'by'}, ` From the author: ${x.note}`) : null))) : null);
@@ -1729,6 +1739,18 @@ const TEMPLATE = () => ({name: '', author: '', method: 0, dose: 15, water: 250, 
 // A community library recipe (format v1) as a panel recipe, as the panel's decode reads it.
 const BREWERS = ['v60', 'chemex', 'kalita', 'origami', 'april', 'stagg', 'melitta', 'aeropress', 'french', 'clever'];
 const KEYS = ['pour', 'bloom', 'wait', 'swirl', 'stir', 'steep', 'press', 'remove', 'bypass', 'plunger_in', 'cap', 'skim', 'settle', 'flip', 'cool'];
+// As the site's gallery (docs/.vitepress/theme/community/credit.mjs): the project's own recipes follow
+// named people's published methods and are credited "after" them, never "by".
+function credit(c) {
+  const a = (c && c.author || '').trim();
+  if (!a) return '';
+  if (a === 'Sipquel') return 'A Sipquel recipe';
+  if (/^after /i.test(a)) return a;
+  return c.submittedById === 0 ? 'after ' + a : 'by ' + a;
+}
+// A draft's Author: a community member's own name stays; a named person's method reads "after" them
+// (left empty when that does not fit the panel's 39 bytes).
+const draftAuthor = c => { const a = credit(c).replace(/^by /, '').replace(/^A Sipquel recipe$/, 'Sipquel'); return new TextEncoder().encode(a).length <= 39 ? a : '' };
 function fromCommunity(c) {
   const method = BREWERS.findIndex(b => c.brewer === b || (c.brewer || '').startsWith(b + '-'));
   const bypass = c.bypass || 0, water = c.water + bypass, e = c.end || {}, target = e.target || e.at || 0;
@@ -1745,7 +1767,7 @@ function fromCommunity(c) {
     return {kind, at, duration: dur, to, instruction: s.text || '', advance: Math.max(0, ['auto', 'on_time', 'on_event', 'manual'].indexOf(s.advance || 'auto'))};
   });
   const motto = c.grind?.grinder === 'motto80';
-  return {name: c.name, author: c.author, method: Math.max(0, method), dose: c.dose, water, temperature: c.temp, grind: c.grind?.um ?? 620,
+  return {name: c.name, author: draftAuthor(c), method: Math.max(0, method), dose: c.dose, water, temperature: c.temp, grind: c.grind?.um ?? 620,
     end: {mode: e.mode === 'after_last_step' ? 1 : 0, target, min, max}, grinder: {rpm: motto ? c.grind.rpm ?? null : null, feeder: motto ? c.grind.feedingRpm ?? null : null, preset: null}, coffee: null, steps};
 }
 
@@ -1867,7 +1889,7 @@ function siteMode(el) {
     const del = n => { if (confirm('Delete this draft?')) { put(list().filter(x => x.n !== n)); home() } };
     const draw = lib => swap(root, [
       h('div', {class: 'hdr'}, h('div', {class: 'ttl'}, h('h1', {class: 'h1', tabindex: -1}, 'Recipe studio'),
-        h('p', {class: 'sub'}, 'Write a pour-over recipe here, then open it on your panel. Drafts stay in this browser.')),
+        h('p', {class: 'sub'}, 'Write a pour-over or immersion recipe here, then open it on your panel. Drafts stay in this browser.')),
       h('div', {class: 'acts'}, h('a', {class: 'btn p', href: '#/new'}, 'New recipe'))),
       h('section', {class: 'card'}, h('div', {class: 'ch'}, h('h2', null, 'Your drafts'), h('span', {class: 'meta'}, `${drafts.length} of ${MAX}`)),
         drafts.length ? h('ul', {class: 'dl'}, drafts.map(x => h('li', null, h('a', {href: '#/d/' + x.n}, x.recipe.name || 'Untitled recipe'),
@@ -1876,7 +1898,7 @@ function siteMode(el) {
           : h('p', {class: 'meta'}, 'No drafts yet. Start a new recipe, or copy one from the community library.')),
       h('section', {class: 'card'}, h('div', {class: 'ch'}, h('h2', null, 'Start from a community recipe')),
         lib == null ? h('p', {class: 'meta', 'aria-busy': 'true'}, 'Reading the library…') : lib.length ? h('ul', {class: 'dl'}, lib.map(it => h('li', null,
-          h('a', {href: `#/new?c=${it.cat}/${it.recipe.id}`}, it.recipe.name), h('span', {class: 'meta'}, `${METHODS[fromCommunity(it.recipe).method]} · by ${it.recipe.author} · ${it.recipe.steps.length} steps · ${fromCommunity(it.recipe).steps.slice(0, 3).map(s => KINDS[Math.max(0, s.kind)]).join(', ')}`)))) : h('p', {class: 'meta'}, 'The community library could not be read.'))]);
+          h('a', {href: `#/new?c=${it.cat}/${it.recipe.id}`}, it.recipe.name), h('span', {class: 'meta'}, `${METHODS[fromCommunity(it.recipe).method]} · ${credit(it.recipe)} · ${it.recipe.steps.length} steps · ${fromCommunity(it.recipe).steps.slice(0, 3).map(s => KINDS[Math.max(0, s.kind)]).join(', ')}`)))) : h('p', {class: 'meta'}, 'The community library could not be read.'))]);
     el.replaceChildren(root);
     draw(community);
     if (!community) draw(await communityList());
@@ -1884,7 +1906,7 @@ function siteMode(el) {
   go();
   return {unmount() { if (ed) ed.unmount(); removeEventListener('hashchange', onHash) }};
 }
-return {fromCommunity, readCommunity, readCommunityOne, siteMode};
+return {credit, fromCommunity, readCommunity, readCommunityOne, siteMode};
 })();
 // ---- main.js
 {
