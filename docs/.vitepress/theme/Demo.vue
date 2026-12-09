@@ -3,6 +3,11 @@
 // firmware ships it, in a frame on sample data (docs/public/demo/app/, built
 // by the firmware repository's tools/make_web_demo.py at each release). The
 // frame only runs inside this page; opened on its own it comes back here.
+// The "Demo: sample data, no panel connected" strip heads the frame and stays
+// on screen (sticky) for as long as any of the frame is. There is no sandbox
+// attribute: the frame is this site's own page, so allow-scripts with
+// allow-same-origin would isolate nothing; its Content-Security-Policy
+// (connect-src 'self') and fetch stand-in keep it off the network.
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 declare const __SQ_DEMO__: { version: string, label: string } | null | undefined
@@ -36,16 +41,17 @@ function choose(id: string) {
 // On a wide screen the frame fills the rest of the first screen, so the
 // companion's own navigation (at the bottom of its page) is in view without
 // scrolling. On a phone the frame and its label are one screen high: scrolled
-// to, the companion fills the screen as it would at sipquel.local.
+// to, the companion fills the screen under the label, as it would at sipquel.local.
 function fit() {
   const el = stage.value
   if (!el) return
+  const tag = el.querySelector('.sq-demo-tag') as HTMLElement | null
+  const strip = tag ? tag.offsetHeight : 0
   if (window.innerWidth < 760) {
-    const tag = el.querySelector('.sq-demo-tag') as HTMLElement | null
-    height.value = Math.max(480, window.innerHeight - (tag ? tag.offsetHeight : 0))
+    height.value = Math.max(480, window.innerHeight - strip)
     return
   }
-  const top = el.getBoundingClientRect().top + window.scrollY
+  const top = el.getBoundingClientRect().top + window.scrollY + strip
   height.value = Math.max(480, Math.round(window.innerHeight - top - 16 - (phone.value ? 48 : 0)))
 }
 watch(phone, () => nextTick(fit))
@@ -66,7 +72,6 @@ onMounted(() => {
 
 <template>
   <div class="sq-demo-bar" role="group" aria-label="Demo controls">
-    <p class="sq-demo-label"><b>Demo:</b> sample data, no panel connected</p>
     <div class="sq-seg" role="group" aria-label="Starting point">
       <button v-for="s in SCENARIOS" :key="s.id" type="button" :aria-pressed="scenario === s.id" @click="choose(s.id)">{{ s.t }}</button>
     </div>
@@ -78,8 +83,8 @@ onMounted(() => {
   <div ref="stage" class="sq-demo-stage" :class="{ 'is-phone': phone }">
     <p class="sq-demo-tag"><b>Demo:</b> sample data, no panel connected</p>
     <iframe v-if="loads" :key="loads" class="sq-demo-frame" :style="height ? { height: height + 'px' } : undefined" :src="src" title="Sipquel web companion, demo with sample data"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" />
+      referrerpolicy="no-referrer" />
     <div v-else class="sq-demo-frame sq-demo-wait" />
   </div>
-  <p class="sq-demo-note">Not available in the demo: software updates, the hardware revision, Wi-Fi, pairing, and anything that commands the machine, grinder, scale or kettle. Changes stay in this tab and are gone when you reload it.<template v-if="DEMO"> Firmware {{ DEMO.label }}.</template></p>
+  <p class="sq-demo-note">Not available in the demo: software updates, the hardware revision, Wi-Fi, pairing, and anything that commands the machine, grinder, scale or kettle. Changes stay in this tab and are gone when you reload it. Where the companion shows the panel's address, it shows this website's.<template v-if="DEMO"> Firmware {{ DEMO.label }}.</template></p>
 </template>

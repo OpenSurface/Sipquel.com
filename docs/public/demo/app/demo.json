@@ -1,13 +1,13 @@
 {
- "version": "0.4.480",
- "label": "0.0.480",
- "revision": "66f3141ca719f8093419b2820d3a49722899897b",
+ "version": "0.4.481",
+ "label": "0.0.481",
+ "revision": "68b2ea40877f90b0fd8afddcc42fb9f4b345af35",
  "page": "/demo/",
  "generator": "tools/make_web_demo.py",
  "firmwareMembers": {
   "/apple-touch-icon.png": "f4a8660019e86b06a32cfe5e2782dcb8814700324fd63933331f73ffd54d7ae2",
   "/assets/app.css": "8502581b7de44ac1fc25518a5bc67ace903ff932e75cdcfe381244f28291cd48",
-  "/assets/app.js": "72ef193b002965c7ca43c0cd1cebfb9c6f5ab464cf7838821d188aa01b84049b",
+  "/assets/app.js": "b649081b49672b0c5f65e57766da2dc474928b0a2a89b152e848be4a838229e2",
   "/favicon.ico": "1e87e000567d21c8d4c23610d1a88b1b599258673ea7395a2f613c7939ce3a12",
   "/img/aeropress-inverted.webp": "f537af1795e6428bee94b17b0d9eda5e132e7ce75107e14fd03b5f616f114c33",
   "/img/aeropress.webp": "d593d09e2e38d8efd3e8d26b7c8207c6f0cdeb2f5c8f8ad58350c6460e263bfc",
@@ -65,12 +65,12 @@
    "sha256": "a42c7f1e0629722cd552280bfc9f7f50633d007da6799e48c6273c4d66ff6110"
   },
   "assets/app.js": {
-   "bytes": 221989,
-   "sha256": "94f78904340a4a180717795ef43389a7bdcae97ea2758524b5b7cd11694425db"
+   "bytes": 222023,
+   "sha256": "6edf5bb36333c283cfd427701d5bc02c5564c18a092a94bea6311b2ec073de8d"
   },
   "demo.js": {
-   "bytes": 58562,
-   "sha256": "7f13889888f4dbb52dd06fe3734fdcfd4425cc9272bc7c1352f058e80b49d87d"
+   "bytes": 60206,
+   "sha256": "54f90c168c393a1e5247ff2a9cb74e326b520213ad766efe04b489d7556df1af"
   },
   "favicon.ico": {
    "bytes": 1634,

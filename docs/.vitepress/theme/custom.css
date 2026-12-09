@@ -532,20 +532,24 @@ b, strong { font-weight: 600; }
 .sq-demo .VPDoc:not(.has-sidebar) :is(.container, .content, .content-container) { max-width: none !important; }
 .sq-demo .vp-doc h1, .sq-demo .vp-doc .lead { max-width: 840px; }
 .sq-demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 24px 0 12px; }
-.vp-doc .sq-demo-label { margin: 0 auto 0 0; padding: 8px 14px; border-radius: 999px; background: var(--sq-warn-soft); color: var(--sq-warn); font-size: 15px; line-height: 1.4; }
-.sq-demo-label b { font-weight: 600; }
 .sq-demo-stage { border-radius: var(--sq-r); background: var(--sq-surface-2); box-shadow: inset 0 0 0 1px var(--sq-line); }
-.sq-demo-frame { display: block; width: 100%; height: max(560px, calc(100svh - 150px)); border: 0; border-radius: var(--sq-r); background: #f0f4f0; }
-.sq-demo-stage.is-phone { padding: 24px 0; }
-.sq-demo-stage.is-phone .sq-demo-frame { width: 390px; max-width: 100%; margin: 0 auto; border-radius: 28px; box-shadow: 0 0 0 6px #17181c, 0 30px 60px -24px rgba(16, 24, 40, .45); }
+/* The label heads the frame and stays on screen while any of the frame is: under the site's fixed header on a wide screen, at the top on a phone. */
+.vp-doc .sq-demo-tag { position: sticky; top: 0; z-index: 3; margin: 0; padding: 8px 16px; border-radius: var(--sq-r) var(--sq-r) 0 0;
+  background: var(--sq-warn-soft); color: var(--sq-warn); font-size: 15px; line-height: 20px; }
+@media (min-width: 960px) { .vp-doc .sq-demo-tag { top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px)); } }
+.sq-demo-tag b { font-weight: 600; }
+.sq-demo-frame { display: block; width: 100%; height: max(560px, calc(100svh - 190px)); border: 0; border-radius: 0 0 var(--sq-r) var(--sq-r); background: #f0f4f0; }
+.sq-demo-stage.is-phone { padding-bottom: 24px; }
+.sq-demo-stage.is-phone .sq-demo-frame { width: 390px; max-width: 100%; margin: 24px auto 0; border-radius: 28px; box-shadow: 0 0 0 6px #17181c, 0 30px 60px -24px rgba(16, 24, 40, .45); }
 .vp-doc .sq-demo-note { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--sq-ink-3); }
-.vp-doc .sq-demo-tag { display: none; }
 @media (max-width: 759px) {
-  .sq-demo-width, .vp-doc .sq-demo-label { display: none; }
-  .vp-doc .sq-demo-tag { display: block; margin: 0; padding: 6px 20px; background: var(--sq-warn-soft); color: var(--sq-warn); font-size: 14px; line-height: 20px; }
-  .sq-demo-tag b { font-weight: 600; }
+  .sq-demo-width { display: none; }
+  /* Four starting points in two rows, so none is cut off at the edge. */
+  .sq-demo-bar .sq-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 24px; }
+  .sq-demo-bar .sq-seg button { height: 38px; padding: 0 10px; }
+  .vp-doc .sq-demo-tag { padding: 6px 20px; font-size: 14px; border-radius: 0; }
   .sq-demo-stage, .sq-demo-stage.is-phone { margin: 0 -20px; padding: 0; border-radius: 0; box-shadow: none; }
-  .sq-demo-stage .sq-demo-frame, .sq-demo-stage.is-phone .sq-demo-frame { width: 100%; border-radius: 0; box-shadow: none; }
+  .sq-demo-stage .sq-demo-frame, .sq-demo-stage.is-phone .sq-demo-frame { width: 100%; margin: 0; border-radius: 0; box-shadow: none; }
 }
 @media (max-width: 767px) { .sq-demo .VPDoc { padding-left: 20px !important; padding-right: 20px !important; } }
 /* No "Return to top" bar over the demo's label on a phone: the page has no outline. */
