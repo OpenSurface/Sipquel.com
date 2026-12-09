@@ -106,3 +106,23 @@ Sipquel has no backup, export or import function of its own. The card is an ordi
     <tr><th scope="row"><code>profiles/</code></th><td>Machine profiles cached by Sipquel</td></tr>
   </tbody>
 </table>
+
+## What the card makes possible
+
+The files above are what the Journal, Insights and Dial-in read. With the coffee data on a card, they have the card's room instead of a share of the panel's own storage.
+
+- **Every brew is kept.** Each saved brew is added to `brews.jsonl`, and Sipquel removes one only when you delete it, erase the journal or reset the panel. The Journal shows 48 brews at a time and pages back through all of them.
+- **Each brew keeps its curve.** An espresso curve holds up to 200 points of pressure, flow, temperature and weight, with the target pressure, flow and temperature. A pour-over or immersion trace holds up to 601 points of weight and flow. A Journal entry draws its curve, and **Compare** lays two brews over each other with a table of dose, yield, ratio, time, first drip, peak, grind and rating.
+- **Insights** reads the whole journal over 7 days, 30 days, 1 year or All: brews against the previous period, average rating, shot or brew time and how many landed in the recipe's window, the mix by coffee or method, and the best brews. **Activity**, next to it, shows brews a day, streaks, days brewed and brews by hour.
+- **Dial-in** fits shot time against grind for one coffee and its espresso recipe. Shots at another dose, ratio or basket are drawn hollow and left out of the fit. The plot shows the newest 48 shots; the fit uses every matching one. It suggests a finer or coarser grind only when at least three matching shots at different grinds show a clear trend, and it shows its confidence as Low, Fair or Good. **Use** saves the new grind to the recipe; the grinder's collar is still turned by hand.
+
+To try the Journal, Insights and Compare in a browser, open the [web companion demo](/demo/). It runs the page a panel serves at `sipquel.local` on sample data, with no panel connected.
+
+### Planned, not in 0.0.481
+
+These are in Sipquel's development plan but not in the current firmware:
+
+- Exporting the journal and coffee data as CSV or JSON, and a backup, from the panel.
+- A warning before the panel's storage or the card is full.
+- Importing shots stored on the espresso machine into the Journal.
+- Sending saved brews to a Roastbook server, with a queue that retries when the server does not answer.
