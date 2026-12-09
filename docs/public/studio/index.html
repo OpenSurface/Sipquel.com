@@ -7,19 +7,66 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Write a pour-over recipe for the Sipquel panel in the browser, then open it on your panel.">
 <title>Recipe studio · Sipquel</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f6f6f7">
 <link rel="stylesheet" href="/studio/studio-page.css">
 <script type="module" src="/studio/studio-page.js"></script>
 </head>
 <body>
+<a class="skip" href="#sq-studio">Skip to the recipe studio</a>
 <header class="top">
-  <a class="brand" href="/">sipquel</a>
-  <nav aria-label="Site"><a href="/recipes/">Recipes</a><a href="/install">Install</a><a href="/guide/what-is-sipquel">Guide</a></nav>
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="Sipquel home"><img src="/brand/sipquel-mark.svg" width="30" height="30" alt=""><span>sipquel</span></a>
+    <nav class="nav" aria-label="Site">
+      <a href="/#features">Features</a>
+      <a href="/guide/devices">Devices</a>
+      <a href="/recipes/">Recipes</a>
+      <a href="/studio/" aria-current="page">Studio</a>
+      <a href="/guide/what-is-sipquel">Guide</a>
+      <a href="/install">Install</a>
+      <a class="beta" href="https://discord.gg/UugAvUumBP" target="_blank" rel="noopener">Join the beta<span class="sr"> (opens in a new tab)</span></a>
+    </nav>
+  </div>
 </header>
 <main>
-  <section id="sq-studio" data-mode="site" data-api="1"><p class="wait">Loading the recipe studio…</p></section>
+  <section id="sq-studio" data-mode="site" data-api="1" tabindex="-1"><p class="wait">Loading the recipe studio…</p></section>
   <p id="sq-fail" class="fail" role="alert" hidden>The recipe studio could not load. Reload the page. On your panel's own page (sipquel.local), Recipes still has the basic editor.</p>
   <noscript><p class="fail">The recipe studio needs JavaScript. On your panel's own page (sipquel.local), Recipes has the basic editor.</p></noscript>
+  <p class="note">Drafts stay in this browser. Nothing is sent anywhere until you open a draft on your panel and save it there.</p>
 </main>
-<footer class="foot">Drafts stay in this browser. Nothing is sent anywhere until you open a draft on your panel and save it there.</footer>
+<footer class="foot">
+  <div class="foot-in">
+    <a class="foot-brand" href="/" aria-label="Sipquel home"><img src="/brand/sipquel-mark.svg" width="34" height="34" alt=""><b>sipquel</b></a>
+    <nav class="foot-cols" aria-label="Footer">
+      <div>
+        <p class="foot-h">Product</p>
+        <a href="/#features">Features</a>
+        <a href="/guide/how-it-works">How it works</a>
+        <a href="/guide/devices">Devices</a>
+        <a href="/guide/hardware">Hardware</a>
+      </div>
+      <div>
+        <p class="foot-h">Get started</p>
+        <a href="/install">Install</a>
+        <a href="/guide/beta">Join the beta</a>
+        <a href="/recipes/">Community recipes</a>
+        <a href="/studio/">Recipe studio</a>
+        <a href="/guide/faq">FAQ</a>
+      </div>
+      <div>
+        <p class="foot-h">Community</p>
+        <a href="https://discord.gg/UugAvUumBP" target="_blank" rel="noopener">Discord<span class="sr"> (opens in a new tab)</span></a>
+        <a href="https://github.com/OpenSurface" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a>
+        <a class="kofi" href="https://ko-fi.com/pizzapasta" target="_blank" rel="noopener">Ko-fi<span class="sr"> (opens in a new tab)</span></a>
+      </div>
+    </nav>
+  </div>
+  <div class="foot-in foot-low">
+    <p>© <span id="sq-year">2026</span> Sipquel</p>
+    <p>Screens on this site are the panel’s own captures, rendered by the firmware’s code with sample data.</p>
+  </div>
+</footer>
 </body>
 </html>

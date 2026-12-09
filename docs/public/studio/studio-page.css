@@ -14,13 +14,43 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f);-webkit-font-smoothing:antialiased}
 a{color:var(--acci)}
-.top{display:flex;align-items:center;gap:16px;max-width:1360px;margin:0 auto;padding:14px 24px}
-.brand{font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-.top nav{display:flex;gap:4px;margin-left:auto}
-.top nav a{padding:10px 12px;border-radius:var(--r-s);color:var(--ink2);text-decoration:none;font-weight:600;font-size:14px}
-.top nav a:hover{background:var(--s2)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:10;padding:10px 14px;border-radius:var(--r-s);background:var(--s1);box-shadow:var(--shadow);font-weight:600}
+.skip:focus{top:12px}
+/* The site's navigation bar and footer (sipquel.com's theme: the same links, the
+   S-steam mark, the Discord invite), in the site's neutral greys. */
+.top{position:relative;z-index:2;background:rgba(246,246,247,.92);border-bottom:1px solid #e7e7ea}
+.top-in{display:flex;align-items:center;gap:16px;max-width:1360px;margin:0 auto;padding:0 24px;min-height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;flex:none;color:#171a20;text-decoration:none;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.brand img{border-radius:9px}
+.nav{position:relative;display:flex;align-items:center;gap:2px;margin-left:auto;min-width:0}
+.nav a{padding:10px 11px;border-radius:var(--r-s);color:#393c41;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.nav a:hover{background:#ececef;color:#171a20}
+.nav a[aria-current=page]{color:#2a50b8;font-weight:600}
+.nav a.beta{margin-left:6px;border:1px solid #d6d6dc;border-radius:999px;padding:8px 14px}
 main{max-width:1360px;margin:0 auto;padding:8px 24px 32px}
 .wait{color:var(--ink3)}
 .fail{background:var(--crits);border-radius:var(--r-m);padding:12px 16px}
-.foot{max-width:1360px;margin:0 auto;padding:0 24px 32px;color:var(--ink3);font-size:13px}
-@media (max-width:760px){.top,main,.foot{padding-left:14px;padding-right:14px}.top nav a{padding:10px 8px}}
+.note{margin:24px 0 0;color:var(--ink3);font-size:13px}
+.foot{margin-top:48px;padding:56px 0 36px;border-top:1px solid #e7e7ea;background:#fff}
+.foot-in{--fp:clamp(20px,5vw,56px);max-width:1200px;margin:0 auto;padding:0 var(--fp);display:flex;align-items:flex-start;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.foot-brand{display:inline-flex;gap:12px;align-items:center;text-decoration:none;color:#171a20}
+.foot-brand img{border-radius:10px}
+.foot-brand b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.foot-cols{display:flex;gap:clamp(32px,7vw,96px);flex-wrap:wrap}
+.foot-cols .foot-h{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5c5e62}
+.foot-cols a{display:block;padding:5px 0;font-size:15px;color:#393c41;text-decoration:none}
+.foot-cols a:hover{color:#171a20}
+.kofi::before{content:"\2665";content:"\2665" / "";margin-right:7px;color:#e8534f}
+.foot-low{margin-top:44px;padding-top:22px;background:linear-gradient(#e7e7ea,#e7e7ea) center top/calc(100% - 2 * var(--fp)) 1px no-repeat;font-size:13.5px;color:#6e7076;gap:8px 32px}
+.foot-low p{margin:0}
+/* A phone: the mark and name on one line, the links on a row of their own that
+   scrolls sideways rather than wrapping under one another. */
+@media (max-width:900px){
+  .top-in{flex-wrap:wrap;gap:0;padding:0 14px}
+  .brand{min-height:56px}
+  .nav{order:3;flex:1 0 100%;margin:0 -14px;padding:0 8px 8px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{padding:10px 9px}
+  main{padding-left:14px;padding-right:14px}
+}
