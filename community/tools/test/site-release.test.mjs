@@ -107,3 +107,20 @@ test('the setup Panel step is a capture that names Rev 2 by its own id', async (
   assert.notEqual(createHash('sha256').update(image).digest('hex'),
     'c87f772f0c8380f195ae969eb72a8c4f3562b30b767ed475d1fec8c91f0effc9', 'still the 0.0.480 capture')
 })
+
+// The recipe studio page is static HTML that VitePress copies untouched, and
+// check-assets.mjs refuses a built icon or brand reference without ?v=: the
+// build versions every static page it lists (assets.mjs STATIC_PAGES).
+test('every static page under docs/public gets versioned references at build', async () => {
+  const { readdirSync } = await import('node:fs')
+  const { ASSET_REF, STATIC_PAGES, assetHashes, versionedStatic, PUBLIC_DIR } = await import('../../../docs/.vitepress/assets.mjs')
+  const pages = readdirSync(PUBLIC_DIR, { recursive: true }).map((p) => String(p).split(String.fromCharCode(92)).join('/'))
+    .filter((p) => p.endsWith('.html') && !/^(firmware|community|companion)\//.test(p))
+  assert.deepEqual(pages.sort(), [...STATIC_PAGES].sort())
+  const map = assetHashes()
+  for (const rel of STATIC_PAGES) {
+    const refs = [...versionedStatic(PUBLIC_DIR, rel, map).matchAll(ASSET_REF)]
+    assert.ok(refs.length, `${rel} names no icon or brand file`)
+    for (const [ref, key, , ver] of refs) assert.equal(ver, map[key], `${rel}: ${ref}`)
+  }
+})

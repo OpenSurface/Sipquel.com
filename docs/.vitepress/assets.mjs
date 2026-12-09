@@ -64,6 +64,17 @@ export function versionedManifest(root, map) {
   return versionRefs(readFileSync(join(root, MANIFEST), 'utf8'), map)
 }
 
+// Static pages under docs/public that VitePress copies as written (no Vite
+// transform): the build writes them with their references versioned, as it
+// does the manifest. Every .html under docs/public must be listed here
+// (community/tools/test/site-release.test.mjs), or check-assets.mjs fails.
+export const STATIC_PAGES = ['studio/index.html']
+
+/** A static page's text with every reference carrying its ?v= (written by the build). */
+export function versionedStatic(root, rel, map) {
+  return versionRefs(readFileSync(join(root, ...rel.split('/')), 'utf8'), map)
+}
+
 /** "/screens/home.webp" -> "/screens/home.webp?v=1a2b3c4d"; other paths unchanged. */
 export function versioned(path, map = assetHashes()) {
   const h = map[String(path).replace(/^\//, '')]

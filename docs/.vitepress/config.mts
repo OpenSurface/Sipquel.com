@@ -6,7 +6,7 @@ import { defineConfig } from 'vitepress'
 import { betaLink } from './theme/site.ts'
 import { readRelease } from './release.mjs'
 import { REVISIONS } from './theme/screens.mjs'
-import { PUBLIC_DIR, assetHashes, versionAssets, versioned, versionedManifest } from './assets.mjs'
+import { PUBLIC_DIR, STATIC_PAGES, assetHashes, versionAssets, versioned, versionedManifest, versionedStatic } from './assets.mjs'
 
 const SITE = 'https://sipquel.com'
 // The browser installer exists once the release step has written the files
@@ -48,10 +48,12 @@ export default defineConfig({
     define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE), __SQ_ASSETS__: JSON.stringify(ASSETS) },
     plugins: [versionAssets(ASSETS)],
   },
-  // The manifest is copied from docs/public as written; its icon srcs get
-  // their versions here, matching the hash the head links it by.
+  // The manifest and the static pages (the recipe studio) are copied from
+  // docs/public as written; their icon and image references get their
+  // versions here, matching the hashes the rest of the site uses.
   buildEnd(site) {
     writeFileSync(join(site.outDir, 'site.webmanifest'), versionedManifest(PUBLIC_DIR, ASSETS))
+    for (const rel of STATIC_PAGES) writeFileSync(join(site.outDir, ...rel.split('/')), versionedStatic(PUBLIC_DIR, rel, ASSETS))
   },
 
   head: [
