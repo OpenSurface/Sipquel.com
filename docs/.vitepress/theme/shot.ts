@@ -37,8 +37,8 @@ const LIVE: Pt[] = []
 for (let k = 0; k < N; k++) { const t = k * TICK; LIVE.push(pt(t, weightAt(t), barAt(t), pumpAt(t), tempAt(t), targetBarAt(t))) }
 
 // The best rated earlier shot of this coffee (five stars, 29.8 s, 36.2 g),
-// saved as a curve with a point every 0.5 s: its weight is "Best here" and its
-// pressure is the dotted Best pressure line.
+// saved as a curve with a point every 0.5 s: its weight is "Best here". The
+// live plot draws no line for it while brewing (0.0.484).
 const BEST: Pt[] = (() => {
   const s = 29.8, y = 36.2, fd = 6.5, out: Pt[] = []
   for (let t = 0; t <= s + 0.01; t += 0.5) {
@@ -131,18 +131,18 @@ const NS = 'http://www.w3.org/2000/svg'
 // bar; live marks what is happening now.
 type Palette = {
   ink: string; ink2: string; ink3: string; label: string; accent: string; live: string; track: string; best: string
-  pressure: string; pump: string; weight: string; temp: string; stop: string; grid: string; line2: string; band: string; bestLine: string
+  pressure: string; pump: string; weight: string; temp: string; stop: string; grid: string; line2: string; band: string
   card: string; canvas: string; glyphFill: string; glyphInk: string; tone: Record<string, [string, string]>
 }
 const DAY: Palette = {
   ink: '#171a20', ink2: '#393c41', ink3: '#5c5e62', label: '#52555a', accent: '#2a59cd', live: '#2a59cd', track: '#d6d6d6', best: '#a7a6ab',
-  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', temp: '#bd3429', stop: '#c57183', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff', bestLine: '#a4a5ac',
+  pressure: '#186dc5', pump: '#ac6900', weight: '#bd405a', temp: '#bd3429', stop: '#c57183', grid: '#eeeeee', line2: '#cdcecd', band: '#eef2ff',
   card: '#ffffff', canvas: '#f6f6f6', glyphFill: '#dedac5', glyphInk: '#836100',
   tone: { live: ['#eef2ff', '#2959cd'], done: ['#d5eade', '#208941'], warn: ['#e6e6d5', '#836100'], quiet: ['#efeff1', '#5c5e62'] },
 }
 const NIGHT: Palette = {
   ink: '#f6f6ff', ink2: '#c5c6cd', ink3: '#acaeb4', label: '#acaeb4', accent: '#4169de', live: '#7ba1ff', track: '#292c31', best: '#6a6d73',
-  pressure: '#4a9dee', pump: '#f6b241', weight: '#e67994', temp: '#ee594a', stop: '#ac6173', grid: '#202429', line2: '#393c41', band: '#182031', bestLine: '#6a6d73',
+  pressure: '#4a9dee', pump: '#f6b241', weight: '#e67994', temp: '#ee594a', stop: '#ac6173', grid: '#202429', line2: '#393c41', band: '#182031',
   card: '#181c20', canvas: '#101418', glyphFill: '#181c18', glyphInk: '#f6d273',
   tone: { live: ['#182031', '#7ba1ff'], done: ['#203431', '#7bd29c'], warn: ['#393429', '#f6d273'], quiet: ['#292c31', '#acaeb4'] },
 }
@@ -200,22 +200,23 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 
   el(g, 'rect', { x: X0, y: 208, width: 1, height: 197, fill: C.line2 })
   tx({ x: X0 + 4, y: 202, size: 15, fill: C.label, text: 'Phase 1' })
   const stopY = Math.round(Y0 - (SHOT.target / 60) * 196)
-  // No dashed line across the plot since 0.0.484: a short solid tick at the
-  // right edge marks the stop weight, and its name stays where it was.
-  el(g, 'rect', { x: Math.round(px(40)) - 11, y: stopY - 1, width: 12, height: 2, fill: C.stop })
-  // The stop name sits where no line crosses it: the firmware's fifth slot,
-  // column 2 under the line (src/ui/ui_chart.cpp stop_label_choose).
-  tx({ x: X0 + 80, y: stopY + 17, size: 15, fill: C.label, halo: C.card, text: `Stop ${f1(SHOT.target)} g` })
+  // No dashed line across the plot since 0.0.484: a 10 px solid tick at the
+  // right edge marks the stop weight. Its name sits just left of the tick,
+  // above it, the firmware's first free slot (src/ui/ui_chart.cpp
+  // stop_label_area): nothing in this shot crosses it there.
+  const tickX = Math.round(px(40)) - 9
+  el(g, 'rect', { x: tickX, y: stopY - 1, width: 10, height: 2, fill: C.stop })
+  tx({ x: tickX - 4, y: stopY - 6, size: 15, anchor: 'end', fill: C.label, halo: C.card, text: `Stop ${f1(SHOT.target)} g` })
   tx({ x: px(SHOT.plan), y: 225, size: 15, anchor: 'middle', text: 'Aim', fill: C.label })
   const p2 = el(g, 'rect', { x: Math.round(px(7)), y: 208, width: 1, height: 197, fill: C.line2 })
   const p2Label = tx({ x: Math.round(px(7)) + 4, y: 202, size: 15, fill: C.label })
 
   const line = (stroke: string, w = 2, extra: Record<string, string | number> = {}) =>
     el(g, 'path', { fill: 'none', stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra })
-  // Drawn in the firmware's order: best, boiler, targets, pump, pressure,
-  // then the cup weight last and widest. Targets are dots (no profile plan is
-  // known for this shot, so the machine's reported targets stand in).
-  const best = line(C.bestLine, 2, { 'stroke-dasharray': '2 5', 'stroke-linecap': 'butt' })
+  // Drawn in the firmware's order: boiler, targets, pump, pressure, then the
+  // cup weight last and widest. Targets are dots (no profile plan is known for
+  // this shot, so the machine's reported targets stand in). No best-shot line
+  // while brewing: the panel keeps it for the finished shot.
   const temp = line(C.temp, 2)
   const pTarget = line(C.pressure, 2, { 'stroke-dasharray': '2 4.5', 'stroke-linecap': 'butt' })
   const pump = line(C.pump, 2)
@@ -282,8 +283,6 @@ export function mountShot(svg: SVGSVGElement, canvas: HTMLCanvasElement, theme: 
       let td = ''
       for (let i = 0; i <= kk; i++) td += `${i && LIVE[i].tp === LIVE[i - 1].tp ? 'L' : 'M'}${px(LIVE[i].tds / 10).toFixed(1)} ${py(LIVE[i].tp / 100).toFixed(1)}`
       pTarget.setAttribute('d', td)
-      const bi = BEST.findIndex((p) => p.tds / 10 >= s.s)
-      best.setAttribute('d', bi < 0 ? '' : `M${px(s.s)} ${py(sampleAt(BEST, s.s, 'p'))}` + trace(BEST, bi, BEST.length - 1, (p) => p.p / 100).replace(/^M/, 'L'))
       temp.setAttribute('d', trace(LIVE, 0, kk, (p) => (p.c / 10 / 100) * 12))
       pump.setAttribute('d', trace(LIVE, 0, kk, (p) => p.f / 100))
       pres.setAttribute('d', trace(LIVE, 0, kk, (p) => p.p / 100))
