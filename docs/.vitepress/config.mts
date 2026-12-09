@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
@@ -20,15 +20,6 @@ const HAS_INSTALLER = REVISIONS.some((s: { board: string }) =>
 // The published release against the firmware the screens show (release.mjs):
 // the pages drop their "next release" notes once it is out.
 const RELEASE = readRelease(FIRMWARE)
-// The web companion demo the /demo/ page frames: the firmware release it was
-// built from (docs/public/demo/app/demo.json, written by the firmware
-// repository's tools/make_web_demo.py when a release is staged).
-const DEMO = (() => {
-  try {
-    const d = JSON.parse(readFileSync(new URL('../public/demo/app/demo.json', import.meta.url), 'utf8'))
-    return { version: d.version, label: d.label }
-  } catch { return null }
-})()
 // Each image's content hash (assets.mjs): every reference to a capture, a
 // brand mark, the share card or an icon carries ?v=<hash>, so a changed file
 // loads fresh despite the host's four-hour cache.
@@ -54,7 +45,7 @@ export default defineConfig({
   // ESP Web Tools renders <esp-web-install-button>, a custom element.
   vue: { template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('esp-') } } },
   vite: {
-    define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE), __SQ_ASSETS__: JSON.stringify(ASSETS), __SQ_DEMO__: JSON.stringify(DEMO) },
+    define: { __SQ_INSTALLER__: JSON.stringify(HAS_INSTALLER), __SQ_RELEASE__: JSON.stringify(RELEASE), __SQ_ASSETS__: JSON.stringify(ASSETS) },
     plugins: [versionAssets(ASSETS)],
   },
   // The manifest is copied from docs/public as written; its icon srcs get
@@ -117,7 +108,6 @@ export default defineConfig({
       { text: 'Features', link: '/#features' },
       { text: 'Devices', link: '/guide/devices' },
       { text: 'Recipes', link: '/recipes/', activeMatch: '^/recipes/' },
-      { text: 'Demo', link: '/demo/', activeMatch: '^/demo/' },
       { text: 'Guide', link: '/guide/what-is-sipquel', activeMatch: '^/guide/(what-is|how-it|hardware|sd-card|beta|faq)' },
       { text: 'Install', link: '/install' },
       { text: 'Join the beta<span class="sq-sr"> (opens in a new tab)</span>', link: betaLink(), target: '_blank', rel: 'noopener' },

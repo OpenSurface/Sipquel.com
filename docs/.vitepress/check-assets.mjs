@@ -9,15 +9,11 @@ import { ASSET_REF, assetHashes } from './assets.mjs'
 const DIST = process.argv[2] || fileURLToPath(new URL('./dist/', import.meta.url))
 const built = assetHashes(DIST)
 
-// Pages, scripts, styles and the manifest; the recipe library and firmware are
-// data, and demo/app/ is the firmware's own web page (tools/make_web_demo.py).
+// Pages, scripts, styles and the manifest; the recipe library and firmware are data.
 function* files(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
-    if (e.isDirectory()) {
-      const rel = relative(DIST, p).replace(/\\/g, '/')
-      if (!['community', 'firmware'].includes(e.name) && rel !== 'demo/app') yield* files(p)
-    }
+    if (e.isDirectory()) { if (!['community', 'firmware'].includes(e.name)) yield* files(p) }
     else if (/\.(html|js|css|webmanifest)$/.test(e.name)) yield p
   }
 }

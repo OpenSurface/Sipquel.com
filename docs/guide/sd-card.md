@@ -116,8 +116,6 @@ The files above are what the Journal, Insights and Dial-in read. With the coffee
 - **Insights** reads the whole journal over 7 days, 30 days, 1 year or All: brews against the previous period, average rating, shot or brew time and how many landed in the recipe's window, the mix by coffee or method, and the best brews. **Activity**, next to it, shows brews a day, streaks, days brewed and brews by hour.
 - **Dial-in** fits shot time against grind for one coffee and its espresso recipe. Shots at another dose, ratio or basket are drawn hollow and left out of the fit. The plot shows the newest 48 shots; the fit uses every matching one. It suggests a finer or coarser grind only when at least three matching shots at different grinds show a clear trend, and it shows its confidence as Low, Fair or Good. **Use** saves the new grind to the recipe; the grinder's collar is still turned by hand.
 
-To try the Journal, Insights and Compare in a browser, open the [web companion demo](/demo/). It runs the page a panel serves at `sipquel.local` on sample data, with no panel connected.
-
 ### Planned, not in 0.0.481
 
 These are in Sipquel's development plan but not in the current firmware:
