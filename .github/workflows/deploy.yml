@@ -76,7 +76,8 @@ jobs:
                    firmware/p4_7inch_rev2/manifest.json firmware/p4_7inch/manifest.json \
                    recipes/index.html recipes/v60-rao.html recipes/submit.html \
                    community/v1/index.json community/v1/ratings.json community/v1/pour-over/1.json \
-                   community/v1/espresso/1.json community/v1/r/v60-rao.json \n                   studio/index.html studio/studio-page.js studio/studio-page.css; do
+                   community/v1/espresso/1.json community/v1/r/v60-rao.json \
+                   studio/index.html studio/studio-page.js studio/studio-page.css; do
             if [ -s "$DIST/$f" ]; then echo "ok  $f"; else echo "::error::$f missing from the build"; exit 1; fi
           done
           grep -qx 'sipquel.com' "$DIST/CNAME" || { echo "::error::CNAME is not sipquel.com"; exit 1; }

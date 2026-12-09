@@ -95,7 +95,8 @@ const DOMAIN_RE = /\b[a-z0-9][a-z0-9-]*\.(?:com|net|org|io|co|app|shop|info|biz|
 export function utf8Bytes(s) { return new TextEncoder().encode(s).length }
 
 export function glyphAllowed(cp) {
-  return (cp >= 0x20 && cp <= 0x7e) || (cp >= 0xa0 && cp <= 0x17f) || EXTRA_GLYPHS.has(cp)
+  // U+00AD (soft hyphen) and U+017F (long s) have no glyph in any panel font.
+  return (cp >= 0x20 && cp <= 0x7e) || (cp >= 0xa0 && cp <= 0x17e && cp !== 0xad) || EXTRA_GLYPHS.has(cp)
 }
 
 const hex = cp => 'U+' + cp.toString(16).toUpperCase().padStart(4, '0')

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  ADVANCE, BREWERS, END_MODES, STEP_KINDS, BUILTIN_IDS, checkFile, checkRecipe, firmwareDecodeBrew, parseStrictJson, pretty, textProblem,
+  ADVANCE, BREWERS, END_MODES, STEP_KINDS, BUILTIN_IDS, checkFile, checkRecipe, firmwareDecodeBrew, glyphAllowed, parseStrictJson, pretty, textProblem,
 } from '../validate.mjs'
 import { loadRecipes } from '../catalog.mjs'
 
@@ -131,4 +131,15 @@ test('the JSON Schema agrees with the validator', () => {
   assert.deepEqual(brew.end.properties.mode.enum, END_MODES)
   for (const b of BREWERS) assert.ok(brew.brewer.pattern.includes(b), b)
   assert.equal(schema.$defs.espresso.additionalProperties, false)
+})
+
+// The panel's fonts (and its text rule, include/net/sipquel_text_rule.h)
+// stop at U+017E and leave out the soft hyphen: a recipe carrying either
+// would be accepted here and drawn as a box on the panel.
+test('the glyph range is the panel fonts\' range', () => {
+  assert.equal(glyphAllowed(0x17e), true)
+  assert.equal(glyphAllowed(0xac), true)
+  assert.equal(glyphAllowed(0xae), true)
+  assert.equal(glyphAllowed(0x17f), false)
+  assert.equal(glyphAllowed(0xad), false)
 })

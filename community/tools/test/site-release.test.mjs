@@ -77,6 +77,20 @@ test('every deploy requires Rev 2 and the legacy manifest, for ever', () => {
   assert.match(deploy, /if \[ "\$board" != p4_7inch_rev2 \]/)
 })
 
+// The verify step's list is one shell `for` over continued lines. A stray
+// literal "\n" in place of a continuation turns into a word ("n...") that is
+// never a file, and the step fails on every deploy.
+test('the built-site check lists only real paths, the studio among them', () => {
+  const deploy = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  const step = deploy.slice(deploy.indexOf('- name: Verify the built site'))
+  const list = step.slice(step.indexOf('for f in ') + 'for f in '.length, step.indexOf('; do'))
+  const words = list.replace(/\\\n/g, ' ').trim().split(/\s+/)
+  for (const w of words) assert.match(w, /^[a-z0-9][a-z0-9_./-]*\.[a-z]+$|^CNAME$/, `"${w}" is not a path`)
+  for (const f of ['studio/index.html', 'studio/studio-page.js', 'studio/studio-page.css', 'community/v1/r/v60-rao.json'])
+    assert.ok(words.includes(f), f)
+  assert.doesNotMatch(list, /\\n/)
+})
+
 // The setup Panel step shows a real capture of the release: 0.0.481 names
 // Rev 2's board p4_7inch_rev2 there. The 0.0.480 capture (and its alt text,
 // "board p4_7inch") must be replaced with the 0.0.481 one in the commit that

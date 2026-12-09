@@ -23,7 +23,11 @@
    ],
    [
     160,
-    383
+    172
+   ],
+   [
+    174,
+    382
    ]
   ],
   "singles": [
@@ -37,7 +41,7 @@
    8722,
    916
   ],
-  "note": "Code points the panel fonts draw (tools/gen_fonts.py TEXT range), as sipquel_community.cpp glyph(). U+0040 @ is outside the set and has its own rule, at."
+  "note": "Code points the panel fonts draw (tools/gen_fonts.py TEXT range), as sipquel_community.cpp glyph(). U+0040 @ is outside the set and has its own rule, at. U+00AD (a soft hyphen, which the fonts draw as a visible hyphen) and U+017F (long s, which the fonts do not have) are outside the set."
  },
  "enums": {
   "if": [
@@ -2352,6 +2356,60 @@
     "reason": "invalid",
     "rule": "empty",
     "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: long s U+017F (not in the panel fonts)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"ſ\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: soft hyphen U+00AD (drawn as a visible hyphen)",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"a­b\"}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "glyph",
+    "field": "aboutV1.notes"
+   }
+  },
+  {
+   "name": "glyph: U+017E, the last Latin Extended-A letter the fonts draw",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"notes\":\"ž\"}}",
+   "expect": {
+    "status": 200,
+    "canonical": "{\"notes\":\"ž\"}",
+    "aboutRev": "123064f7"
+   }
+  },
+  {
+   "name": "unknown_key: a digit key after another, in written order",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":{\"zz\":1,\"5\":2}}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "aboutV1.zz"
+   }
+  },
+  {
+   "name": "unknown_key: a digit key in the request, in written order",
+   "kind": "pour",
+   "text": "{\"id\":\"r1\",\"aboutRev\":\"00000000\",\"aboutV1\":null,\"zz\":1,\"5\":2}",
+   "expect": {
+    "status": 400,
+    "reason": "invalid",
+    "rule": "unknown_key",
+    "field": "zz"
    }
   }
  ]
