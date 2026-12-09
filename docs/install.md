@@ -15,7 +15,7 @@ next: false
 import { INSTALLER } from './.vitepress/theme/site'
 </script>
 
-<p class="lead" v-if="INSTALLER">Put Sipquel on a new 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
+<p class="lead" v-if="INSTALLER">Put Sipquel on a 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
 <p class="lead" v-else>The browser installer is not published yet. Until it is, new panels are set up through the beta on Discord. After that, a panel updates over the air from <strong>Settings → Updates</strong>.</p>
 
 <div v-if="!INSTALLER" class="sq-inst-alt">
@@ -27,13 +27,13 @@ import { INSTALLER } from './.vitepress/theme/site'
 
 <div class="sq-notes">
   <p class="is-info"><b>Already brewing with Sipquel?</b> Update from <strong>Settings → Updates</strong> on the panel instead. An update replaces only the app, keeps your journal, coffees, recipes and settings, and keeps the previous version for rollback.</p>
-  <p class="is-bad"><b>Installing erases the panel.</b> The installer erases the whole chip, then writes a complete new image: Wi-Fi, settings, the journal, coffees and recipes on that panel are gone. Coffee data on a microSD card stays on the card; choose it again in <strong>Settings → Storage</strong>.</p>
+  <p class="is-bad"><b>A fresh install erases the panel.</b> It erases the whole chip, then writes a complete new image: Wi-Fi, settings, the journal, coffees and recipes on that panel are gone. <b>Keep my data</b> writes the firmware only and leaves them. Coffee data on a microSD card stays on the card either way; after a fresh install choose it again in <strong>Settings → Storage</strong>.</p>
 </div>
 
 ## What you need
 
 - **The panel:** a GUITION **JC1060P470C**, the 7-inch ESP32-P4 touch panel with 1024 × 600 pixels and 16 MB of flash. Other boards are not supported.
-- **Which screen it has.** GUITION fitted two different screens under that one name, and each needs its own Sipquel. GUITION's instructions say that **V2** after the material number on the label on the back of the case means the newer screen. They name no mark for the older one. Without V2, or if you cannot tell, start with the newer screen. The installer asks which one.
+- **Which revision it is.** GUITION sell three revisions under that one name, and each needs its own Sipquel. **Rev 3** has a newer ESP32-P4 chip (v3.x); the installer's **Check my board** reads it. **Rev 1** and **Rev 2** share the older chip and differ in the LCD: GUITION's instructions say that **V2** after the material number on the label on the back of the case means the newer LCD, Rev 2 here. Without V2, or if you cannot tell, start with Rev 2. Rev 1 and Rev 3 builds have not yet been tested by anyone using Sipquel.
 - **A computer with Chrome or Edge** on Windows, macOS, Linux or ChromeOS. The installer talks to the panel over Web Serial, which Safari and iPhone or iPad browsers do not offer.
 - **A USB-C cable that carries data.** Many charging cables carry power only.
 - **Direct power from the computer.** For installing, plug the panel straight into the computer, not a hub.
@@ -46,12 +46,12 @@ The panel has more than one USB-C port. If the browser lists no device, try the 
 
 <ol class="sq-timeline">
   <li><b>Connect</b> the panel to the computer with the data cable. The screen may stay dark; that is fine.</li>
-  <li v-if="INSTALLER"><b>Choose the screen</b> your panel has above, <b>tick the box</b> to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
-  <li v-else><b>Choose the screen</b> your panel has, <b>tick the box</b> on this page to confirm the panel is new, then press <strong>Connect and install</strong>.</li>
+  <li><b>Check my board</b> reads the chip and suggests the revision; answer the label question if it asks. You can also choose the revision yourself.</li>
+  <li><b>Choose how to install:</b> <em>Keep my data</em> for a panel that already runs Sipquel, or <em>Fresh install</em> for a new panel, which erases it (tick the box to confirm). Then press <strong>Connect and install</strong>.</li>
   <li><b>Choose the panel</b> in the browser's list. It appears as <em>USB JTAG/serial debug unit</em>, <em>USB Single Serial</em> or similar.</li>
-  <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. It does not ask about erasing: it always erases the whole panel first.</li>
-  <li><b>Wait</b> while it erases the panel, then writes and checks Sipquel (about 6 MB) and an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>
-  <li><b>Done.</b> The panel restarts into Sipquel on its own. If the screen stays dark, shows stripes, or flashes a picture and goes blank, install again and choose the other screen. If the installer shows that screen as not published yet, ask on <a href="https://discord.gg/UugAvUumBP">Discord</a> with a photo of the back label. A wrong choice does no harm.</li>
+  <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. A fresh install does not ask about erasing: it always erases the whole panel first. With Keep my data the dialog offers <em>Erase device</em>: leave it unticked.</li>
+  <li><b>Wait</b> while it writes and checks Sipquel (about 6 MB); a fresh install also erases the panel first and writes an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>
+  <li><b>Done.</b> The panel restarts into Sipquel on its own. If the screen stays dark, shows white lines or stripes, or flashes a picture and goes blank, install again and choose another revision. If the installer shows it as not published yet, ask on <a href="https://discord.gg/UugAvUumBP">Discord</a> with a photo of the back label. A wrong choice does no harm.</li>
 </ol>
 
 If the installer cannot connect, hold the panel's **BOOT** button, press and release **RESET**, then release BOOT and try again. This starts the chip in download mode.
@@ -60,7 +60,7 @@ If the installer cannot connect, hold the panel's **BOOT** button, press and rel
 
 The panel shows the Sipquel logo and checks its parts. Because storage is empty, it starts first-run setup in seven steps: **Panel, Wi-Fi, Time zone, Scale, Grinder, Machine and How you brew**. Wi-Fi and the time zone set the clock, roast dates and journal days. Each device can be skipped and added later in **Devices**, and **Skip setup** on the first screen leaves every step for **Settings**. How you brew sets the brew Home opens with: espresso, pour-over, immersion, or a choice on Home each time.
 
-If the screen check on the Panel step looks wrong (stripes, a shifted picture or wrong colours), install again and choose the other screen. Each Sipquel firmware drives one screen; the panel cannot switch between them. Wi-Fi is 2.4 GHz only; **Use sipquel offline** skips it. The time zone is a city, picked by region or by search.
+After a fresh install, storage is empty and setup starts. If the screen check on the Panel step looks wrong (stripes, white lines, a shifted picture or wrong colours), install again and choose another revision. Each Sipquel firmware drives one revision; the panel cannot switch between them. Wi-Fi is 2.4 GHz only; **Use sipquel offline** skips it. The time zone is a city, picked by region or by search.
 
 <SetupSteps />
 

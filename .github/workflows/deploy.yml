@@ -79,10 +79,10 @@ jobs:
           for p in "$DIST"/community/v1/*/[0-9]*.json "$DIST"/community/v1/*/new-*.json; do
             [ "$(wc -c < "$p")" -le 32768 ] || { echo "::error::$p is over 32 KB"; exit 1; }
           done
-          # One self-contained folder per screen (docs/.vitepress/theme/screens.mjs).
-          # p4_7inch is required: every panel installed before 0.0.480 polls it.
-          # p4_7inch_oldlcd is checked whenever it is published.
-          for board in p4_7inch p4_7inch_oldlcd; do
+          # One self-contained folder per panel revision (docs/.vitepress/theme/screens.mjs).
+          # p4_7inch (Rev 2) is required: every panel installed before 0.0.480 polls it.
+          # p4_7inch_rev1 and p4_7inch_rev3 are checked whenever they are published.
+          for board in p4_7inch_rev1 p4_7inch p4_7inch_rev3; do
             DIR="$DIST/firmware/$board"
             if [ "$board" != p4_7inch ] && [ ! -e "$DIR/manifest.json" ]; then
               echo "note: firmware/$board is not published"; continue
@@ -93,7 +93,9 @@ jobs:
             BIN="$DIR/$(jq -r '.url | split("/") | last' "$OTA")"
             [ -s "$BIN" ] || { echo "::error::$board: the OTA manifest names a missing image: $BIN"; exit 1; }
             # The web installer folder is written by the release step. When it
-            # is present it must be the blank-panel layout the page expects.
+            # is present it must be the layouts the page expects: manifest.json
+            # a fresh install (always erases, writes LittleFS), manifest-keep.json
+            # keep data (erase prompt, never NVS or LittleFS) when published.
             WEB="$DIR/web/manifest.json"
             if [ -e "$WEB" ]; then
               LAYOUT='.new_install_prompt_erase == false and (.builds | length) == 1 and .builds[0].chipFamily == "ESP32-P4" and ([.builds[0].parts[].offset] == [8192, 32768, 57344, 65536, 13172736])'
@@ -101,6 +103,16 @@ jobs:
               for p in $(jq -r '.builds[0].parts[].path' "$WEB"); do
                 [ -s "$DIR/web/$p" ] || { echo "::error::$board: installer part $p is missing"; exit 1; }
               done
+              KEEP="$DIR/web/manifest-keep.json"
+              if [ -e "$KEEP" ]; then
+                KLAYOUT='.new_install_prompt_erase == true and (.builds | length) == 1 and .builds[0].chipFamily == "ESP32-P4" and ([.builds[0].parts[].offset] == [8192, 32768, 57344, 65536])'
+                jq -e "$KLAYOUT" "$KEEP" > /dev/null || { echo "::error::$board: web/manifest-keep.json is not the keep-data layout"; exit 1; }
+                for p in $(jq -r '.builds[0].parts[].path' "$KEEP"); do
+                  [ -s "$DIR/web/$p" ] || { echo "::error::$board: keep-data part $p is missing"; exit 1; }
+                done
+                [ "$(jq -r .version "$KEEP")" = "$(jq -r .version "$WEB")" ] || { echo "::error::$board: the two installer manifests name different versions"; exit 1; }
+                echo "ok  firmware/$board/web/manifest-keep.json"
+              fi
               jq -e --arg b "$board" '.board == $b' "$DIR/web/parts.json" > /dev/null || { echo "::error::$board: web/parts.json names another board"; exit 1; }
               echo "ok  firmware/$board/web/manifest.json"
             else

@@ -5,17 +5,17 @@ import { defineConfig } from 'vitepress'
 // The beta link lives in theme/site.ts, shared with the pages.
 import { betaLink } from './theme/site.ts'
 import { readRelease } from './release.mjs'
-import { SCREENS } from './theme/screens.mjs'
+import { REVISIONS } from './theme/screens.mjs'
 import { PUBLIC_DIR, assetHashes, versionAssets, versioned, versionedManifest } from './assets.mjs'
 
 const SITE = 'https://sipquel.com'
 // The browser installer exists once the release step has written the files
-// of at least one screen's firmware (theme/screens.mjs); the landing and FAQ
-// read this flag (theme/site.ts INSTALLER). The release notes follow the
-// newer screen's folder, which every panel installed before 0.0.480 updates
-// from; both screens are always published at one version.
+// of at least one revision's firmware (theme/screens.mjs); the landing and FAQ
+// read this flag (theme/site.ts INSTALLER). The release notes follow Rev 2's
+// folder, which every panel installed before 0.0.480 updates from; all
+// revisions are always published at one version.
 const FIRMWARE = new URL('../public/firmware/p4_7inch/', import.meta.url)
-const HAS_INSTALLER = SCREENS.some((s: { board: string }) =>
+const HAS_INSTALLER = REVISIONS.some((s: { board: string }) =>
   existsSync(fileURLToPath(new URL(`../public/firmware/${s.board}/web/manifest.json`, import.meta.url))))
 // The published release against the firmware the screens show (release.mjs):
 // the pages drop their "next release" notes once it is out.
