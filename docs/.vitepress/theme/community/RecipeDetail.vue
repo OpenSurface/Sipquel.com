@@ -113,6 +113,7 @@ const cells = computed(() => {
 
     <div class="rc-actions">
       <a v-if="likesLive" class="rc-button is-primary" :href="issueUrl(item.issue)" rel="noopener">Like on GitHub · {{ item.likes }}</a>
+      <a v-if="item.category === 'pour-over' || item.category === 'immersion'" class="rc-button" :href="`/studio/#/new?c=${item.category}/${r.id}`" target="_self">Open in Studio</a>
       <a class="rc-button" :href="`/community/v1/r/${r.id}.json`" download>Download JSON</a>
       <a class="rc-button" :href="editUrl" rel="noopener">Suggest an edit</a>
       <a class="rc-button" :href="reportUrl(r)" rel="noopener">Report a problem</a>

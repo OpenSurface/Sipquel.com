@@ -20,6 +20,11 @@ const query = ref('')
 // block, and VitePress's lean-chunk step then cut into the v-else branch and
 // left a syntax error.
 const SUBMIT = '/recipes/submit'
+// The recipe studio (sipquel.com/studio, a static page outside the VitePress
+// router, hence target="_self") opens pour-over and immersion recipes as a
+// draft copy; it does not edit espresso recipes.
+const STUDIO_CATS = ['pour-over', 'immersion']
+const studioUrl = item => (STUDIO_CATS.includes(item.category) ? `/studio/#/new?c=${item.category}/${item.id}` : '')
 const SHARE = { k: 'Your recipe', h: 'Share a recipe', p: 'Fill in a form on GitHub. A bot checks it and opens a pull request; once it is merged, the recipe appears here.', go: 'Open the form' }
 
 // Ratio, temperature and time side by side, at the same size. A value
@@ -66,13 +71,13 @@ const shown = computed(() => {
     </div>
 
     <div v-if="shown.length" class="rc-grid">
-      <a v-for="item in shown" :key="item.id" class="rc-card" :href="`/recipes/${item.id}`">
+      <article v-for="item in shown" :key="item.id" class="rc-card">
         <span class="rc-card-top">
           <span v-if="glyph(item.recipe)" class="rc-glyph" :data-kind="item.recipe.type" :style="glyph(item.recipe)" aria-hidden="true" />
           <span class="rc-method">{{ summary(item.recipe).method }}</span>
           <span v-if="likesLive && item.issue" class="rc-likes" :aria-label="`${item.likes} likes`">♥ {{ item.likes }}</span>
         </span>
-        <strong class="rc-name">{{ item.recipe.name }}</strong>
+        <a class="rc-name rc-open" :href="`/recipes/${item.id}`">{{ item.recipe.name }}</a>
         <span class="rc-author">{{ credit(item.recipe) }}</span>
         <span class="rc-amounts">{{ summary(item.recipe).amounts }}</span>
         <span v-if="item.recipe.steps && item.recipe.steps.length" class="rc-visual" aria-hidden="true">
@@ -81,7 +86,8 @@ const shown = computed(() => {
         <span class="rc-facts">
           <span v-for="f in facts(item.recipe)" :key="f.k" class="rc-fact" :class="{ long: f.long }"><small>{{ f.k }}</small><b>{{ f.v }}</b></span>
         </span>
-      </a>
+        <a v-if="studioUrl(item)" class="rc-studio" :href="studioUrl(item)" target="_self" :aria-label="`Open ${item.recipe.name} in the recipe studio`">Open in Studio <span aria-hidden="true">→</span></a>
+      </article>
       <a class="rc-card rc-share" :href="SUBMIT">
         <span class="rc-card-top"><span class="rc-method">{{ SHARE.k }}</span></span>
         <strong class="rc-name">{{ SHARE.h }}</strong>
@@ -116,6 +122,16 @@ const shown = computed(() => {
 .rc-card { display: flex; flex-direction: column; gap: 2px; padding: 20px 22px 18px; border-radius: 20px; background: var(--sq-surface); box-shadow: var(--sq-shadow);
   color: var(--sq-ink); text-decoration: none !important; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
 .rc-card:hover { transform: translateY(-3px); box-shadow: var(--sq-shadow-lift); }
+.rc-card:not(.rc-share) { position: relative; }
+/* The name is the card's link; its ::after covers the whole card, so the card
+   still opens the recipe anywhere it is pressed. The studio link sits above it. */
+.rc-open { color: inherit; text-decoration: none !important; }
+.rc-open::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
+.rc-open:focus-visible { outline: none; }
+.rc-card:has(.rc-open:focus-visible) { outline: 2px solid var(--sq-accent); outline-offset: 2px; }
+.rc-studio { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 10px 0 -8px -10px; padding: 0 10px;
+  border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--sq-accent-ink); text-decoration: none !important; }
+.rc-studio:hover { background: var(--sq-accent-soft); }
 .rc-card-top { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sq-ink-4); }
 .rc-share .rc-card-top { min-height: 0; }
 .rc-method { flex: 1 1 auto; min-width: 0; }
@@ -127,7 +143,7 @@ const shown = computed(() => {
   background-position: calc(var(--g-x) * var(--s) * -1px) calc(var(--g-y) * var(--s) * -1px); mix-blend-mode: multiply; }
 .rc-glyph[data-kind="espresso"]::before { top: 0; width: 100%; height: 48px; --s: calc(48 / var(--g-h)); }
 .rc-likes { letter-spacing: 0; color: #e8534f; }
-.rc-name { margin-top: 14px; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
+.rc-name { display: block; margin-top: 14px; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
 .rc-author { font-size: 14px; color: var(--sq-ink-3); }
 .rc-amounts { margin-top: 2px; font-size: 14px; color: var(--sq-ink-3); font-variant-numeric: tabular-nums; }
 .rc-visual { display: block; height: 64px; margin: 16px 0 4px; }

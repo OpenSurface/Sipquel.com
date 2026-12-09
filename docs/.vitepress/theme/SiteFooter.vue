@@ -25,6 +25,7 @@ const year = new Date().getFullYear()
           <a href="/install">Install</a>
           <a href="/guide/beta">Join the beta</a>
           <a href="/recipes/">Community recipes</a>
+          <a href="/studio/" target="_self">Recipe studio</a>
           <a href="/guide/faq">FAQ</a>
         </div>
         <div>

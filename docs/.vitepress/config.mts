@@ -108,6 +108,9 @@ export default defineConfig({
       { text: 'Features', link: '/#features' },
       { text: 'Devices', link: '/guide/devices' },
       { text: 'Recipes', link: '/recipes/', activeMatch: '^/recipes/' },
+      // The recipe studio is a static page (docs/public/studio/), not a VitePress
+      // route: target _self makes the router load it instead of looking for a page.
+      { text: 'Studio', link: '/studio/', target: '_self' },
       { text: 'Guide', link: '/guide/what-is-sipquel', activeMatch: '^/guide/(what-is|how-it|hardware|sd-card|beta|faq)' },
       { text: 'Install', link: '/install' },
       { text: 'Join the beta<span class="sq-sr"> (opens in a new tab)</span>', link: betaLink(), target: '_blank', rel: 'noopener' },
