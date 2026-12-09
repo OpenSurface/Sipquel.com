@@ -105,3 +105,14 @@ test('the CLI refuses a symbolic link in place of a recipe', (t) => {
   assert.match(out, /not a regular file/)
   assert.ok(!out.includes('TOKEN'))
 })
+
+test('the intake bot opens pull requests without the CC0 box, as the workflow or as the publisher App', () => {
+  // A submitter's recipe: credited to them, opened by the bot (recipe-intake.yml).
+  for (const login of ['github-actions[bot]', 'sipquel-publisher[bot]']) {
+    const r = run({ pr: { [P('v60-ana')]: mine }, changed: [P('v60-ana')], as: { login, userId: 41898282, association: 'NONE', body: 'Submitted in #12.' } })
+    assert.equal(r.ok, true, `${login}: ${errs(r)}`)
+  }
+  // Any other App or person is not the intake bot.
+  const r = run({ pr: { [P('v60-ana')]: mine }, changed: [P('v60-ana')], as: { login: 'other-app[bot]', userId: 5, association: 'NONE', body: '' } })
+  assert.equal(r.ok, false)
+})

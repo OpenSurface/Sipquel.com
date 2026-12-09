@@ -187,11 +187,26 @@ panels belong to their owners and are never changed or deleted remotely.
 The workflows rely on these repository settings. Without them, submissions
 silently do nothing or fail half-way.
 
-1. **Settings > Actions > General > Workflow permissions:** tick *Allow GitHub
-   Actions to create and approve pull requests*. Without it the intake pushes
-   the branch, then gets 403 when it opens the pull request; it then comments
-   on the issue that the recipe passed but the pull request could not be
-   opened, and the run fails.
+1. **Who opens the intake's pull requests.** One of these two:
+   - *The Sipquel publisher App (preferred).* Install the App on this
+     repository with Contents and Pull requests read and write, then add two
+     repository secrets (Settings > Secrets and variables > Actions):
+     `SIPQUEL_PUBLISHER_APP_ID` (the App's numeric ID) and
+     `SIPQUEL_PUBLISHER_KEY` (one of its private keys, the whole `.pem`).
+     `recipe-intake.yml` then pushes the branch and opens the pull request as
+     `sipquel-publisher[bot]`, so the pull request's own checks run; comments,
+     labels and the `recipe-gate` status still come from `github-actions[bot]`.
+     The validator treats both accounts as the intake bot.
+   - *The workflow's own token.* Settings > Actions > General > Workflow
+     permissions: tick *Allow GitHub Actions to create and approve pull
+     requests*. A pull request opened this way starts no workflows, so its
+     `recipe-gate` status is the one the intake posts itself.
+
+   With neither, the intake pushes the branch, gets 403 when it opens the pull
+   request, comments on the issue that the recipe passed but the pull request
+   could not be opened, and fails with a message that names both fixes. A run
+   without the two secrets also shows a warning saying it fell back to the
+   workflow token.
 2. **Labels** (Issues > Labels), with these exact names:
    `recipe-submission` (the submit form adds it; `recipe-intake.yml` runs only
    on issues that carry it, and an issue form silently skips a label that

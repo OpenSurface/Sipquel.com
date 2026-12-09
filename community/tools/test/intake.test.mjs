@@ -7,7 +7,7 @@ import {
   CONSENTS, FIELDS, BREWER_OPTIONS, FINISH_OPTIONS, GRINDER_OPTIONS, TYPE_OPTIONS,
   consentProblems, decide, fieldsToRecipe, parseIssueBody, parseSteps, slugify,
 } from '../issue-to-recipe.mjs'
-import { planFromEvent, previewTable, readIssueEvent, trustResult } from '../intake.mjs'
+import { planFromEvent, prFailedMessage, prToken, previewTable, readIssueEvent, trustResult } from '../intake.mjs'
 import { loadRecipes } from '../catalog.mjs'
 import { code } from '../github.mjs'
 
@@ -261,4 +261,18 @@ test('bot-written Markdown puts contributor text in inert code spans', () => {
   assert.equal(code('@everyone `break` | out\n## heading'), '`@everyone  break  / out ## heading`'.replace('/', ' ').replace(/ +/g, ' '))
   const table = previewTable({ name: 'A|B', author: 'x', type: 'espresso', id: 'a-b', version: 1, dose: 18, yield: 36, seconds: 0 })
   assert.ok(!table.includes('A|B'))
+})
+
+test('the pull request token: the publisher App when the workflow minted one, and a failure that names both fixes', () => {
+  assert.equal(prToken({}), null)
+  assert.equal(prToken({ GH_PR_TOKEN: '  ' }), null)
+  assert.equal(prToken({ GH_PR_TOKEN: 'ghs_x' }), 'ghs_x')
+  const err = new Error('GitHub POST /repos/x/y/pulls answered 403')
+  const without = prFailedMessage(err, {})
+  assert.match(without, /SIPQUEL_PUBLISHER_APP_ID and SIPQUEL_PUBLISHER_KEY are not set/)
+  assert.match(without, /Allow GitHub Actions to create and approve pull requests/)
+  assert.match(without, /answered 403/)
+  const withApp = prFailedMessage(err, { GH_PR_TOKEN: 'ghs_x' })
+  assert.match(withApp, /sipquel-publisher App token/)
+  assert.doesNotMatch(withApp, /ghs_x/, 'the token itself is never printed')
 })

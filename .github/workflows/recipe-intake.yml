@@ -7,6 +7,17 @@ name: Recipe intake
 #
 # The issue body is read from the event file by the tools. It is never put
 # into a run step with ${{ }}, and only main's tools run here.
+#
+# The pull request is opened as the Sipquel publisher GitHub App
+# (sipquel-publisher[bot]) with a token minted from the repository secrets
+# SIPQUEL_PUBLISHER_APP_ID and SIPQUEL_PUBLISHER_KEY: a pull request opened
+# with the workflow's own token starts no checks, and GitHub refuses it unless
+# the repository allows Actions to create pull requests. Comments, labels and
+# the recipe-gate status stay with the workflow's token (github-actions[bot]).
+# Without the two secrets the run warns and falls back to the workflow token,
+# which works only with Settings > Actions > General > "Allow GitHub Actions to
+# create and approve pull requests" ticked (CONTRIBUTING-RECIPES.md, For
+# maintainers); otherwise it fails after pushing the branch, naming both fixes.
 on:
   issues:
     types: [opened, edited, reopened, labeled]
@@ -60,9 +71,35 @@ jobs:
       issues: write
       statuses: write
     steps:
+      - name: Publisher App secrets
+        id: app-secrets
+        env:
+          APP_ID: ${{ secrets.SIPQUEL_PUBLISHER_APP_ID }}
+          APP_KEY: ${{ secrets.SIPQUEL_PUBLISHER_KEY }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Recipe intake without the publisher App token::The repository secrets SIPQUEL_PUBLISHER_APP_ID and SIPQUEL_PUBLISHER_KEY are not both set, so the pull request is opened with the workflow token. That works only if Settings > Actions > General allows GitHub Actions to create and approve pull requests; otherwise this run fails after pushing the branch. See CONTRIBUTING-RECIPES.md, For maintainers."
+          fi
+
+      - name: Publisher App token
+        id: app
+        if: steps.app-secrets.outputs.app == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.SIPQUEL_PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.SIPQUEL_PUBLISHER_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # The branch is pushed with the App's token when there is one, so the
+      # pull request's checks run again when a refresh updates it.
       - uses: actions/checkout@v7
         with:
           ref: main
+          token: ${{ steps.app.outputs.token || github.token }}
 
       - uses: actions/setup-node@v7
         with:
@@ -71,4 +108,5 @@ jobs:
       - run: node community/tools/intake.mjs apply --event "$GITHUB_EVENT_PATH"
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_PR_TOKEN: ${{ steps.app.outputs.token }}
           INTAKE_RESULT: ${{ needs.parse.outputs.result }}

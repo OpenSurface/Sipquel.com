@@ -627,7 +627,10 @@ export function checkFile(relPath, bytes) {
 // ------------------------------------------------------------------ repository mode
 
 const MAINTAINER = new Set(['OWNER', 'MEMBER', 'COLLABORATOR'])
-const INTAKE_BOT = 'github-actions[bot]'
+// The intake bot: the workflow's own account, or the Sipquel publisher App when
+// recipe-intake.yml opens the pull request with the App's token. A login ending
+// in [bot] belongs to a GitHub App; no person can register one.
+export const INTAKE_BOTS = new Set(['github-actions[bot]', 'sipquel-publisher[bot]'])
 export const CONSENT_RE = /^\s*[-*]\s+\[[xX]\]\s+I release the recipes in this pull request under CC0 1\.0/m
 
 /**
@@ -643,7 +646,7 @@ export const CONSENT_RE = /^\s*[-*]\s+\[[xX]\]\s+I release the recipes in this p
 export function checkChange({ readPr, readBase, changed, prRecipePaths, pr }) {
   const general = [], files = []
   const maintainer = !!pr && MAINTAINER.has(pr.association)
-  const bot = !!pr && pr.login === INTAKE_BOT
+  const bot = !!pr && INTAKE_BOTS.has(pr.login)
   const recipeRe = /^community\/recipes\/(espresso|pour-over|immersion)\/[^/]+\.json$/
   const recipePaths = [], other = []
   for (const p of changed) (recipeRe.test(p) ? recipePaths : other).push(p)

@@ -74,3 +74,19 @@ test('recipe-validate re-runs when a pull request description is edited (the CC0
   const yml = files.find(([f]) => f === 'recipe-validate.yml')[1]
   assert.match(yml, /pull_request:\n\s+types: \[opened, synchronize, reopened, edited\]/)
 })
+
+test('the intake opens its pull request with the publisher App token, and says so when the secrets are missing', () => {
+  const yml = files.find(([f]) => f === 'recipe-intake.yml')[1]
+  const write = yml.slice(yml.indexOf('  write:'))
+  const mint = write.indexOf('uses: actions/create-github-app-token@'), checkout = write.indexOf('uses: actions/checkout@')
+  assert.ok(mint > 0 && mint < checkout, 'the App token is minted before the checkout that pushes the branch')
+  assert.match(write, /uses: actions\/create-github-app-token@[0-9a-f]{40} /, 'the token action is pinned to a commit')
+  assert.match(write, /client-id: \$\{\{ secrets\.SIPQUEL_PUBLISHER_APP_ID \}\}/)
+  assert.match(write, /private-key: \$\{\{ secrets\.SIPQUEL_PUBLISHER_KEY \}\}/)
+  assert.match(write, /permission-pull-requests: write/)
+  assert.match(write, /token: \$\{\{ steps\.app\.outputs\.token \|\| github\.token \}\}/)
+  assert.match(write, /GH_PR_TOKEN: \$\{\{ steps\.app\.outputs\.token \}\}/)
+  assert.match(write, /::warning title=[^:]*::The repository secrets SIPQUEL_PUBLISHER_APP_ID and SIPQUEL_PUBLISHER_KEY are not both set/)
+  // The secrets reach the shell only through env, never interpolated into a run step.
+  for (const block of runBlocks(write)) assert.ok(!/secrets\./.test(block), block)
+})
