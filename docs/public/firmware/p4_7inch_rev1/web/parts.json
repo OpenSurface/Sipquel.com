@@ -9,8 +9,8 @@
   199
  ],
  "tested": false,
- "version": "0.4.480",
- "displayVersion": "0.0.480",
+ "version": "0.4.481",
+ "displayVersion": "0.0.481",
  "chipFamily": "ESP32-P4",
  "modes": {
   "keep": {
@@ -20,7 +20,7 @@
     "bootloader.bin",
     "partitions.bin",
     "otadata.bin",
-    "../sipquel-0.4.480.bin"
+    "../sipquel-0.4.481.bin"
    ],
    "note": "Writes bootloader, partition table, otadata and app. NVS and LittleFS stay."
   },
@@ -31,14 +31,14 @@
     "bootloader.bin",
     "partitions.bin",
     "otadata.bin",
-    "../sipquel-0.4.480.bin",
+    "../sipquel-0.4.481.bin",
     "littlefs.bin"
    ],
    "note": "Erases the whole chip, then writes every part."
   }
  },
- "factorySha256": "c82a83c8a7669a710174b409dcfa11d6456dc2e93f58cbf9f221cd2f172ddf5e",
- "factorySize": 6550800,
+ "factorySha256": "d7310ade1d5f26ab896e292a0be78216a414148638c02dd83baa1167645d54dd",
+ "factorySize": 6551104,
  "factoryManifest": "factory-manifest.json",
  "parts": [
   {
@@ -60,16 +60,16 @@
    "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
   },
   {
-   "path": "../sipquel-0.4.480.bin",
+   "path": "../sipquel-0.4.481.bin",
    "offset": 65536,
-   "size": 6485264,
-   "sha256": "05a1c058b92880be364d83a48d296b90c1f96883eb6773ce1aa5806ec43a120d"
+   "size": 6485568,
+   "sha256": "3696c8e4c7e11f9c7dd5dfea3bd2b1093792e7eb6f288b4b7bfb8597fd93d794"
   },
   {
    "path": "littlefs.bin",
    "offset": 13172736,
    "size": 3538944,
-   "sha256": "b1ac658c2c98c45197a5d1c92f3a52b6c1473d600101c35c1840d364103cb3c3"
+   "sha256": "2cdf0421eaf69514bf4bd296aae0ac739cc3dbabddd771f50609d9982c564ef3"
   }
  ]
 }

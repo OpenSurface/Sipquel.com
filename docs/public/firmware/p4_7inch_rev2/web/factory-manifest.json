@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "p4_7inch_rev2",
+  "version": "0.4.481",
+  "appSha256": "e5200d85e20c55efbda48253b84ae073bb9d23178198e159f695c7df9ac77ad4",
+  "files": {
+    "factory.bin": {
+      "offset": 0,
+      "size": 6550032,
+      "sha256": "083e82bcb3998ad651eb7d1a13f54dae9d077dd443db94b445479afe8bdcb133"
+    },
+    "littlefs.bin": {
+      "offset": 13172736,
+      "size": 3538944,
+      "sha256": "2cdf0421eaf69514bf4bd296aae0ac739cc3dbabddd771f50609d9982c564ef3"
+    }
+  },
+  "signature": "MEUCIEAVlTPxSdgHMFNvtH3y+z+bMHXw/+wGKm6FDLY5uwwwAiEAxWgsVMbq4/0YWooTLz3YQuaulRpzsmhG/pDsGUkkjH4="
+}

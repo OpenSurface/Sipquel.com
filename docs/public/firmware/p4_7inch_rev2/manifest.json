@@ -1,0 +1,10 @@
+{
+ "schema": 1,
+ "board": "p4_7inch_rev2",
+ "version": "0.4.481",
+ "size": 6484496,
+ "sha256": "e5200d85e20c55efbda48253b84ae073bb9d23178198e159f695c7df9ac77ad4",
+ "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch_rev2/sipquel-0.4.481.bin",
+ "notes": "Rev 2 board id is now p4_7inch_rev2; setup Panel step shows the revision only",
+ "signature": "MEUCIBR2SWVpEsz1TcPDGraGknUYvdZog03iT85Kd8AO8InwAiEAyDk/U0H4T1mF8stPGPKP2nWXkvgbumrPXcUlAaDwYvk="
+}

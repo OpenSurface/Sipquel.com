@@ -1,6 +1,6 @@
 {
- "name": "Sipquel 0.0.480 for GUITION Rev 2 - fresh install, erases everything",
- "version": "0.0.480",
+ "name": "Sipquel 0.0.481 for GUITION Rev 2 - fresh install, erases everything",
+ "version": "0.0.481",
  "new_install_prompt_erase": false,
  "new_install_improv_wait_time": 0,
  "builds": [
@@ -20,7 +20,7 @@
      "offset": 57344
     },
     {
-     "path": "../sipquel-0.4.480.bin",
+     "path": "../sipquel-0.4.481.bin",
      "offset": 65536
     },
     {
