@@ -59,7 +59,7 @@ Every brew is in the journal with its numbers, rating and curve. Open one to com
 
 ## On your phone
 
-On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your beans and recipes, Bluetooth pairing and updates, on a second screen.
+On the same Wi-Fi, open `sipquel.local` in your phone's browser for the live shot, the journal, your beans and recipes, Bluetooth pairing and updates, on a second screen. The [web companion demo](/demo/) runs the same page in this browser on sample data.
 
 <figure class="sq-phone-fig">
   <div class="sq-phone"><img src="/screens/web-journal.webp" width="390" height="844" loading="lazy" decoding="async" alt="The companion's journal on a phone: 16 brews; today the 07:42 Kenya Gatomboya AA shot, 18.0 g to 36.2 g in 29.5 s, rated four stars, and the 06:42 shot, 36.2 g in 29.8 s, rated five; yesterday the 09:42 and 06:42 shots under it."></div>

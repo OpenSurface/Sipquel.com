@@ -1,2 +1,4 @@
 # Recipe files are byte-counted and compared to the tools' layout: keep LF everywhere.
 community/** text eol=lf
+# The web companion demo is the firmware's own files (tools/make_web_demo.py): never convert them.
+docs/public/demo/app/** -text

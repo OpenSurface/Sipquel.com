@@ -213,6 +213,7 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
           <li>The journal: rate, add notes and taste scores</li>
           <li>Your beans, recipes, Bluetooth pairing and updates</li>
         </ul>
+        <p class="sqh-phone-demo"><a href="/demo/">Try the web companion on sample data <span aria-hidden="true">→</span></a></p>
       </div>
       <figure class="sqh-duo" data-reveal>
         <div class="sqh-duo-panel">
@@ -370,6 +371,9 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
 .sqh-phone ul { list-style: none; margin: 22px 0 0; padding: 0; }
 .sqh-phone li { position: relative; margin: 0; padding: 6px 0 6px 22px; font-size: 16px; line-height: 1.45; color: var(--sq-ink-2); }
 .sqh-phone li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--sq-accent); }
+.sqh-phone-copy > p.sqh-phone-demo { margin-top: 20px !important; font-size: 16px; }
+.sqh-phone-demo a { color: var(--sq-accent-ink); font-weight: 600; }
+.sqh-phone-demo a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* The figure is as tall as the phone that hangs off the panel. */
 .sqh .sqh-duo { position: relative; aspect-ratio: 1 / .9; }
 .sqh-duo-panel { width: 78%; margin-left: auto; padding: clamp(5px, .75%, 8px); border-radius: clamp(12px, 1.4vw, 16px); background: linear-gradient(155deg, #34363c 0%, #16171b 22%, #0b0c0e 60%, #141518 100%);

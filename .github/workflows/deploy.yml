@@ -66,10 +66,14 @@ jobs:
                    firmware/p4_7inch_rev2/manifest.json firmware/p4_7inch/manifest.json \
                    recipes/index.html recipes/v60-rao.html recipes/submit.html \
                    community/v1/index.json community/v1/ratings.json community/v1/pour-over/1.json \
-                   community/v1/espresso/1.json community/v1/r/v60-rao.json; do
+                   community/v1/espresso/1.json community/v1/r/v60-rao.json \
+                   demo/index.html demo/app/index.html demo/app/demo.js demo/app/demo.json demo/app/assets/app.js; do
             if [ -s "$DIST/$f" ]; then echo "ok  $f"; else echo "::error::$f missing from the build"; exit 1; fi
           done
           grep -qx 'sipquel.com' "$DIST/CNAME" || { echo "::error::CNAME is not sipquel.com"; exit 1; }
+          # The web companion demo is the published release's own web page.
+          [ "$(jq -r .version "$DIST/demo/app/demo.json")" = "$(jq -r .version "$DIST/firmware/p4_7inch_rev2/manifest.json")" ] \
+            || { echo "::error::demo/app is not the published firmware's web page: run tools/make_web_demo.py"; exit 1; }
           # Pages caches each file for four hours under its name: every built
           # reference to /screens, /brand, the share card, the icons and the
           # manifest (and the manifest's own icons) must carry ?v=<the built
