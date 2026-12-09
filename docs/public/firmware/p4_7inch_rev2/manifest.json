@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "board": "p4_7inch_rev2",
- "version": "0.4.482",
- "size": 6207808,
- "sha256": "c51304ad0ba29d33bf14e9b91774da0600930b10e8244aec1324aec892ec3734",
- "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch_rev2/sipquel-0.4.482.bin",
- "notes": "Pour recipes can name a coffee; editable bypass water; web recipe charts; safer web server",
- "signature": "MEYCIQDHt+NwZ3Ed9WyYUbGq+4QD8PVp+eB+eNeJ3dQ+j7lw+wIhAJ6/GHG7F3Rjn8T4dVkjaLIedmSKFi5TP3R40Hf4MdLK"
+ "version": "0.4.484",
+ "size": 6273328,
+ "sha256": "f8a85570c3ad20ed255bc341e4bd4a2c53add1d3c592d989a5f38801c29bb403",
+ "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch_rev2/sipquel-0.4.484.bin",
+ "notes": "Updates check at low memory; Recipe Studio; recipe notes; whole espresso plan; news photos",
+ "signature": "MEQCIEdQflnNjjVOsHLcKGauexd73i7ZYVDdsm3ALRMIleL5AiB02FLzy2A+4UOe8nKkGZPTq6J4BGBanb/e6Nlj2ZEvNw=="
 }
