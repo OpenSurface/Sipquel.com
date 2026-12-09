@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { INSTALLER } from './site'
 // @ts-ignore: a plain ES module shared with node --test (community/tools/test/installer.test.mjs)
 import { REVISIONS, MODES, DEFAULT_MODE, manifestPath, revisionFromQuery, modeParts, chipCheck, chipText, fitsChip, otherRevisions, chipMismatch, canInstall } from './screens.mjs'
@@ -37,6 +37,9 @@ const supported = ref(true)
 const screen = ref<string | null>(null)
 const mode = ref<Mode>(DEFAULT_MODE)
 const confirmed = ref(false)
+// The erase box confirms one revision in one mode: choosing another revision,
+// or leaving Fresh install, unticks it, so it is ticked for the panel being installed.
+watch([screen, mode], () => { confirmed.value = false })
 const board = reactive<{ state: 'idle' | 'busy' | 'done' | 'failed'; result: Check | null; message: string }>(
   { state: 'idle', result: null, message: '' })
 const showAll = ref(true)

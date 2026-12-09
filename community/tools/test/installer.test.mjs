@@ -99,6 +99,8 @@ test('two modes: keep data by default, fresh install erases and needs the box', 
   const box = page.indexOf('<input v-model="confirmed" type="checkbox">')
   assert.ok(fresh > 0 && box > fresh && box < page.indexOf('</template>', fresh))
   assert.equal(page.split('type="checkbox"').length, 2, 'one checkbox only')
+  // A tick for one revision or mode never carries over to another.
+  assert.match(page, /watch\(\[screen, mode\], \(\) => \{ confirmed\.value = false \}\)/)
 })
 
 test('each mode accepts only its own part layout', () => {
