@@ -1,0 +1,10 @@
+{
+ "schema": 1,
+ "board": "p4_7inch_rev1",
+ "version": "0.4.480",
+ "size": 6485264,
+ "sha256": "05a1c058b92880be364d83a48d296b90c1f96883eb6773ce1aa5806ec43a120d",
+ "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch_rev1/sipquel-0.4.480.bin",
+ "notes": "Builds for screen Rev 1, Rev 2 and Rev 3; private test feed; update check waits for memory",
+ "signature": "MEUCIQD2L3h9B1bC2EOuQwDItG5TlnPbr0uOzxqHLhj7gHDlPQIgau/RlIzFC5KZb1lhMYkiZgOWFF9wj0sdhBGhPIm2CCY="
+}

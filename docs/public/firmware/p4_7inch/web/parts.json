@@ -1,20 +1,51 @@
 {
  "schema": 1,
  "board": "p4_7inch",
- "version": "0.4.479",
- "displayVersion": "0.0.479",
+ "panel": "jd9165_new",
+ "screen": "Rev 2",
+ "chip": "v1",
+ "chipWindow": [
+  1,
+  199
+ ],
+ "tested": true,
+ "version": "0.4.480",
+ "displayVersion": "0.0.480",
  "chipFamily": "ESP32-P4",
- "use": "blank-panel-only",
- "warning": "Erases the whole chip. Existing panels update from Settings > Updates.",
- "factorySha256": "44b3abe469e7d358185d3e202ec38c82de3f6b8072fbfc4af3b0e9d514e1b2a8",
- "factorySize": 6558480,
+ "modes": {
+  "keep": {
+   "manifest": "manifest-keep.json",
+   "erase": false,
+   "parts": [
+    "bootloader.bin",
+    "partitions.bin",
+    "otadata.bin",
+    "../sipquel-0.4.480.bin"
+   ],
+   "note": "Writes bootloader, partition table, otadata and app. NVS and LittleFS stay."
+  },
+  "fresh": {
+   "manifest": "manifest.json",
+   "erase": true,
+   "parts": [
+    "bootloader.bin",
+    "partitions.bin",
+    "otadata.bin",
+    "../sipquel-0.4.480.bin",
+    "littlefs.bin"
+   ],
+   "note": "Erases the whole chip, then writes every part."
+  }
+ },
+ "factorySha256": "56d18d1bcb0ae1716971059d1e626dc305ebd238665bda855424941871735ee1",
+ "factorySize": 6549360,
  "factoryManifest": "factory-manifest.json",
  "parts": [
   {
    "path": "bootloader.bin",
    "offset": 8192,
    "size": 21392,
-   "sha256": "d67cc325965a562494c6d769af9634d5f53b767704cf43ec33fbf00b8acf6b3b"
+   "sha256": "9ff09de97863c2b100bfb78233582ac5cd87c7f975064744a1a876dbbc54c3d0"
   },
   {
    "path": "partitions.bin",
@@ -29,16 +60,16 @@
    "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
   },
   {
-   "path": "../sipquel-0.4.479.bin",
+   "path": "../sipquel-0.4.480.bin",
    "offset": 65536,
-   "size": 6492944,
-   "sha256": "9b1c441f5a94cb392dd8b520e29bc04347d97202fdc739b7dbad89f603bfcf55"
+   "size": 6483824,
+   "sha256": "b5763c8a87f11490a2d215c6a65f28d852491d4bbc4abc8e9a668790e7ab1bc1"
   },
   {
    "path": "littlefs.bin",
    "offset": 13172736,
    "size": 3538944,
-   "sha256": "01057d8e305d42e0954c4059fa5cc51b9592cb83ddb1e037d492d631ebe4a111"
+   "sha256": "a3e069c7246b79562d5a0904a5f803045b8032eb54f0f91c3bc6a6022325e2af"
   }
  ]
 }

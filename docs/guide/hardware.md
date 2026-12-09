@@ -21,8 +21,8 @@ import { INSTALLER } from '../.vitepress/theme/site'
 
 ## Installing
 
-<p v-if="INSTALLER">A new panel is installed from the browser: see <a href="/install">Install</a>. After that, the panel updates over the air from <strong>Settings → Updates</strong>.</p>
-<p v-else>The browser installer is not published yet; new panels are set up through the beta (see <a href="/install">Install</a>). After that, the panel updates over the air from <strong>Settings → Updates</strong>.</p>
+<p v-if="INSTALLER">A panel straight from the box is installed from the browser: see <a href="/install">Install</a>. After that, the panel updates over the air from <strong>Settings → Updates</strong>.</p>
+<p v-else>The browser installer is not published yet; panels are set up through the beta (see <a href="/install">Install</a>). After that, the panel updates over the air from <strong>Settings → Updates</strong>.</p>
 
 ## Where to buy
 

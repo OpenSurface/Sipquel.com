@@ -31,7 +31,7 @@ const steps = [
     alt: 'First-run setup, welcome: Let’s set up your bench. Seven short steps, about five minutes; any step can wait. The seven steps are listed with what each sets, with Skip setup and Start.',
     caption: 'Seven short steps, about five minutes, and any of them can wait. Coffees, recipes and the journal stay on the panel.' },
   { mark: '1', label: 'Panel', src: '/screens/setup-panel.webp', crop: LEFT,
-    alt: 'Step 1 of 7, the panel: Does the panel look right? Look set to Night, brightness 100 %, and a screen check with nine grey steps, four colour swatches, a round ring and a 1 px grid. Variant 1 of 2, with Try the other one.',
+    alt: 'Step 1 of 7, the panel: Does the panel look right? Look set to Night, brightness 100 %, and a screen check with nine grey steps, four colour swatches, a round ring and a 1 px grid, headed Rev 2. A note says this firmware is built for GUITION 7 inch Rev 2 (board p4_7inch) and that other revisions have their own builds at sipquel.com/install.',
     caption: 'Night, Day or Automatic and the brightness, then a check of the screen itself: nine grey steps, true colours and a round ring.' },
   { mark: '2', label: 'Wi-Fi', src: '/screens/setup-wifi.webp', crop: LEFT,
     alt: 'Step 2 of 7, Wi-Fi: Join your Wi-Fi. Connected and saved to the network Kitchen at 192.168.1.42; 2.4 GHz only, with Scan again, Use sipquel offline and Next.',

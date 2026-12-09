@@ -206,7 +206,7 @@ onMounted(async () => {
       <p v-if="mismatch" class="sq-inst-found is-bad">{{ chosen?.title }} firmware does not run on {{ board.result?.chip }}: the panel refuses to start it.</p>
       <details class="sq-inst-help">
         <summary>How to tell them apart</summary>
-        <p>GUITION changed the board twice without changing the product code (JC1060P470C). Rev 3 has a newer ESP32-P4 chip, v3.x, and needs its own firmware; <b>Check my board</b> reads it. Rev 1 and Rev 2 both have a v1.x chip and differ only in the LCD, which cannot be read over USB. The burning instructions in GUITION's download package for this panel say: "For those with "V2" after the material number on the label on the back of the shell, please program a new panel". That is Rev 2 here. Without V2, or if you cannot read the label, start with Rev 2.</p>
+        <p>GUITION changed the board twice without changing the product code (JC1060P470C). Rev 3 has an ESP32-P4 chip v3.x and needs its own firmware; <b>Check my board</b> reads it. Rev 1 and Rev 2 both have a v1.x chip and differ only in the LCD, which cannot be read over USB. The burning instructions in GUITION's download package for this panel give panels with "V2" after the material number on the label on the back of the shell their own firmware. That is Rev 2 here. Without V2, or if you cannot read the label, start with Rev 2.</p>
       </details>
     </fieldset>
 
@@ -230,7 +230,7 @@ onMounted(async () => {
         <p class="sq-inst-warn"><b>Everything on the panel is erased.</b> Wi-Fi, settings, the journal, coffees and recipes on it are gone afterwards.</p>
         <label class="sq-inst-check">
           <input v-model="confirmed" type="checkbox">
-          <span>This is a <b>new panel</b>, or one I am happy to wipe. I understand that everything on it is erased.</span>
+          <span>This panel is <b>straight from the box</b>, or one I am happy to wipe. I understand that everything on it is erased.</span>
         </label>
       </template>
       <p v-else class="sq-inst-note">The installer's own dialog offers <b>Erase device</b>: leave it unticked to keep your data. If this panel already ran Sipquel for another revision and someone confirmed its screen, it goes back to that revision over Wi-Fi about five minutes after starting; choose <b>Fresh install</b> to change revision for good.</p>
@@ -255,7 +255,7 @@ onMounted(async () => {
 
     <template v-else-if="state === 'unavailable'">
       <button type="button" class="sq-btn sq-inst-btn" disabled>Connect and install</button>
-      <p class="sq-inst-msg">The browser install files are published with a firmware release and appear here. Until then, ask in the beta on Discord for help with a new panel.</p>
+      <p class="sq-inst-msg">The browser install files are published with a firmware release and appear here. Until then, ask in the beta on Discord for help installing.</p>
     </template>
 
     <template v-else>

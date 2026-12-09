@@ -29,7 +29,7 @@ test('three revisions, one firmware folder each, with their chip windows', () =>
   assert.match(revisionById('rev2').text, /"V2" after the material number/)
   assert.match(revisionById('rev3').text, /v3\.x/)
   for (const r of REVISIONS) {
-    assert.doesNotMatch(r.text, /\d{6,}-V2|Most panels|\bolder\b|\bnewer\b/i, r.id)
+    assert.doesNotMatch(r.text, /\d{6,}-V2|Most panels|\b(old|new|older|newer)\b/i, r.id)
     assert.equal(manifestPath(r.board, 'fresh'), `/firmware/${r.board}/web/manifest.json`)
     assert.equal(manifestPath(r.board, 'keep'), `/firmware/${r.board}/web/manifest-keep.json`)
   }

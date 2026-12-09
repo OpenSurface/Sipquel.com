@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "board": "p4_7inch",
- "version": "0.4.479",
- "size": 6492944,
- "sha256": "9b1c441f5a94cb392dd8b520e29bc04347d97202fdc739b7dbad89f603bfcf55",
- "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch/sipquel-0.4.479.bin",
- "notes": "More stack margin for web requests; update screens and alerts show one version label (0.0.x)",
- "signature": "MEUCIQDIxTd5S88GS9qWh72SQdOlOsVSV8d1bjmDLCscrNbIugIgd8wcUC8E6nCPiI1mmReNTsoidMz4bnGTwWtXLe1F5AY="
+ "version": "0.4.480",
+ "size": 6483824,
+ "sha256": "b5763c8a87f11490a2d215c6a65f28d852491d4bbc4abc8e9a668790e7ab1bc1",
+ "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch/sipquel-0.4.480.bin",
+ "notes": "Builds for screen Rev 1, Rev 2 and Rev 3; private test feed; update check waits for memory",
+ "signature": "MEUCIQDUD7l1U4pvdZ6UOm6mvGyTifOcCH782FBnzM/Si4V3RgIgMJtsRKfJyvOUIzIwkJfWVm/lrol45DIgEE8/gjg9Mgs="
 }

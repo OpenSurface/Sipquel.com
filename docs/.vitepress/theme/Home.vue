@@ -272,8 +272,8 @@ onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true })
         <div id="install" class="sqh-final" data-reveal>
           <div class="sqh-final-copy">
             <h2 class="sqh-h">Put Sipquel on a panel</h2>
-            <p v-if="INSTALLER">Install it on a new panel from Chrome or Edge with a USB-C data cable. After that, updates arrive over the air.</p>
-            <p v-else>The browser installer is not published yet. Join the beta on Discord to get it first and for help with a new panel. After that, updates arrive over the air.</p>
+            <p v-if="INSTALLER">Install it on the panel from Chrome or Edge with a USB-C data cable. After that, updates arrive over the air.</p>
+            <p v-else>The browser installer is not published yet. Join the beta on Discord to get it first and for help installing. After that, updates arrive over the air.</p>
             <div class="sqh-cta">
               <template v-if="INSTALLER">
                 <a class="sq-btn sqh-btn-light" href="/install"><span>Open the web installer</span><span v-html="arrow" /></a>

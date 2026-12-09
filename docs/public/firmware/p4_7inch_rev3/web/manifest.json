@@ -1,0 +1,33 @@
+{
+ "name": "Sipquel 0.0.480 for GUITION Rev 3 - fresh install, erases everything",
+ "version": "0.0.480",
+ "new_install_prompt_erase": false,
+ "new_install_improv_wait_time": 0,
+ "builds": [
+  {
+   "chipFamily": "ESP32-P4",
+   "parts": [
+    {
+     "path": "bootloader.bin",
+     "offset": 8192
+    },
+    {
+     "path": "partitions.bin",
+     "offset": 32768
+    },
+    {
+     "path": "otadata.bin",
+     "offset": 57344
+    },
+    {
+     "path": "../sipquel-0.4.480.bin",
+     "offset": 65536
+    },
+    {
+     "path": "littlefs.bin",
+     "offset": 13172736
+    }
+   ]
+  }
+ ]
+}

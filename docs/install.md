@@ -1,7 +1,7 @@
 ---
 pageClass: sq-wfig
 title: Install Sipquel
-description: Install Sipquel on a new 7-inch ESP32-P4 panel from your browser.
+description: Install Sipquel on a 7-inch ESP32-P4 panel from your browser.
 sidebar: false
 aside: false
 outline: false
@@ -16,10 +16,10 @@ import { INSTALLER } from './.vitepress/theme/site'
 </script>
 
 <p class="lead" v-if="INSTALLER">Put Sipquel on a 7-inch panel from Chrome or Edge with a USB-C data cable. Nothing else needs installing.</p>
-<p class="lead" v-else>The browser installer is not published yet. Until it is, new panels are set up through the beta on Discord. After that, a panel updates over the air from <strong>Settings → Updates</strong>.</p>
+<p class="lead" v-else>The browser installer is not published yet. Until it is, panels are set up through the beta on Discord. After that, a panel updates over the air from <strong>Settings → Updates</strong>.</p>
 
 <div v-if="!INSTALLER" class="sq-inst-alt">
-  <BetaButton primary label="Join the beta for a new panel" />
+  <BetaButton primary label="Join the beta for help installing" />
   <a class="sq-btn sq-btn-ghost" href="/guide/hardware#where-to-buy">What to buy</a>
 </div>
 
@@ -33,7 +33,7 @@ import { INSTALLER } from './.vitepress/theme/site'
 ## What you need
 
 - **The panel:** a GUITION **JC1060P470C**, the 7-inch ESP32-P4 touch panel with 1024 × 600 pixels and 16 MB of flash. Other boards are not supported.
-- **Which revision it is.** GUITION sell three revisions under that one name, and each needs its own Sipquel. **Rev 3** has a newer ESP32-P4 chip (v3.x); the installer's **Check my board** reads it. **Rev 1** and **Rev 2** share the older chip and differ in the LCD: GUITION's instructions say that **V2** after the material number on the label on the back of the case means the newer LCD, Rev 2 here. Without V2, or if you cannot tell, start with Rev 2. Rev 1 and Rev 3 builds have not yet been tested by anyone using Sipquel.
+- **Which revision it is.** GUITION sell three revisions under that one name, and each needs its own Sipquel. **Rev 3** has an ESP32-P4 chip v3.x; the installer's **Check my board** reads it. **Rev 1** and **Rev 2** share the v1.x chip and differ in the LCD: GUITION's instructions give panels with **V2** after the material number on the label on the back of the case their own firmware, Rev 2 here. Without V2, or if you cannot tell, start with Rev 2. Rev 1 and Rev 3 builds have not yet been tested by anyone using Sipquel.
 - **A computer with Chrome or Edge** on Windows, macOS, Linux or ChromeOS. The installer talks to the panel over Web Serial, which Safari and iPhone or iPad browsers do not offer.
 - **A USB-C cable that carries data.** Many charging cables carry power only.
 - **Direct power from the computer.** For installing, plug the panel straight into the computer, not a hub.
@@ -47,7 +47,7 @@ The panel has more than one USB-C port. If the browser lists no device, try the 
 <ol class="sq-timeline">
   <li><b>Connect</b> the panel to the computer with the data cable. The screen may stay dark; that is fine.</li>
   <li><b>Check my board</b> reads the chip and suggests the revision; answer the label question if it asks. You can also choose the revision yourself.</li>
-  <li><b>Choose how to install:</b> <em>Keep my data</em> for a panel that already runs Sipquel, or <em>Fresh install</em> for a new panel, which erases it (tick the box to confirm). Then press <strong>Connect and install</strong>.</li>
+  <li><b>Choose how to install:</b> <em>Keep my data</em> for a panel that already runs Sipquel, or <em>Fresh install</em> for a panel straight from the box, which erases it (tick the box to confirm). Then press <strong>Connect and install</strong>.</li>
   <li><b>Choose the panel</b> in the browser's list. It appears as <em>USB JTAG/serial debug unit</em>, <em>USB Single Serial</em> or similar.</li>
   <li><b>Install Sipquel.</b> Confirm in the installer's own dialog. A fresh install does not ask about erasing: it always erases the whole panel first. With Keep my data the dialog offers <em>Erase device</em>: leave it unticked.</li>
   <li><b>Wait</b> while it writes and checks Sipquel (about 6 MB); a fresh install also erases the panel first and writes an empty 3.4 MiB storage area. Keep the cable plugged in and the tab open.</li>
@@ -78,7 +78,7 @@ From 0.0.479 on, the offer, the cover and Alerts name a release by its label, 0.
 ## If something goes wrong
 
 - **No device in the list:** use another data cable or the other USB-C port, and close any other program that uses the port, such as a serial monitor or the Arduino IDE.
-- **It stops part-way:** nothing on a new panel is lost. Start again from step 1.
+- **It stops part-way:** nothing on a panel straight from the box is lost. Start again from step 1.
 - **The panel stays dark after the install:** press **RESET** once. If it is still dark, ask in the [beta on Discord](https://discord.gg/UugAvUumBP) with a photo of the board.
 
 <p v-if="INSTALLER">The browser installer is new. Report how it went in the beta, even when it worked.</p>

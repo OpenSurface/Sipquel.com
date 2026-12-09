@@ -27,7 +27,7 @@ export const REVISIONS = [
     board: 'p4_7inch_rev1',
     title: 'Rev 1',
     window: [1, 199],
-    text: 'The first LCD, which GUITION call the old panel. No "V2" or "V3" after the material number on the back label. Try it if Rev 2 leaves the screen dark or striped.',
+    text: 'The first LCD. No "V2" or "V3" after the material number on the back label. Try it if Rev 2 leaves the screen dark or striped.',
     untested: UNTESTED,
   },
   {
@@ -89,7 +89,7 @@ export function chipCheck({ chipName, revision }) {
 // coffees and recipes (LittleFS, 0xC90000) stay. Fresh erases everything first.
 export const MODES = [
   { id: 'keep', title: 'Keep my data', text: 'Installs the firmware only. Wi-Fi, settings, the journal, coffees and recipes stay. For a panel that already runs Sipquel.' },
-  { id: 'fresh', title: 'Fresh install', text: 'Erases the whole panel, then installs the firmware and empty storage. For a new panel, or one that ran other firmware.' },
+  { id: 'fresh', title: 'Fresh install', text: 'Erases the whole panel, then installs the firmware and empty storage. For a panel straight from the box, or one that ran other firmware.' },
 ]
 export const DEFAULT_MODE = 'keep'
 
