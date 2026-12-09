@@ -62,7 +62,8 @@ jobs:
       - name: Verify the built site
         run: |
           DIST=docs/.vitepress/dist
-          for f in index.html install.html CNAME og-card.png favicon.svg guide/beta.html screens/home.webp firmware/p4_7inch/manifest.json \
+          for f in index.html install.html CNAME og-card.png favicon.svg guide/beta.html screens/home.webp \
+                   firmware/p4_7inch_rev2/manifest.json firmware/p4_7inch/manifest.json \
                    recipes/index.html recipes/v60-rao.html recipes/submit.html \
                    community/v1/index.json community/v1/ratings.json community/v1/pour-over/1.json \
                    community/v1/espresso/1.json community/v1/r/v60-rao.json; do
@@ -79,12 +80,28 @@ jobs:
           for p in "$DIST"/community/v1/*/[0-9]*.json "$DIST"/community/v1/*/new-*.json; do
             [ "$(wc -c < "$p")" -le 32768 ] || { echo "::error::$p is over 32 KB"; exit 1; }
           done
+          # The legacy OTA manifest, required FOR EVER: Rev 2 was p4_7inch up to
+          # 0.0.480, and every Rev 2 panel installed before 0.0.481 polls
+          # firmware/p4_7inch/manifest.json (0.0.478 and 0.0.479 by a hard-wired
+          # address). It must be Rev 2's release: board p4_7inch (the signature
+          # covers it), the same version, size, sha256 and image as
+          # firmware/p4_7inch_rev2/. Never let a deploy drop it.
+          LEGACY="$DIST/firmware/p4_7inch/manifest.json"
+          REV2="$DIST/firmware/p4_7inch_rev2/manifest.json"
+          jq -e '.board == "p4_7inch" and .version and .url and .sha256 and .size and .signature' "$LEGACY" > /dev/null \
+            || { echo "::error::firmware/p4_7inch/manifest.json is not the legacy Rev 2 manifest (board p4_7inch)"; exit 1; }
+          for key in version size sha256 url; do
+            [ "$(jq -c ".$key" "$LEGACY")" = "$(jq -c ".$key" "$REV2")" ] \
+              || { echo "::error::the legacy manifest's $key differs from p4_7inch_rev2's"; exit 1; }
+          done
+          [ ! -e "$DIST/firmware/p4_7inch/web" ] || { echo "::error::firmware/p4_7inch/ keeps an installer; it holds only the legacy manifest"; exit 1; }
+          echo "ok  firmware/p4_7inch/manifest.json (legacy, $(jq -r .version "$LEGACY"))"
           # One self-contained folder per panel revision (docs/.vitepress/theme/screens.mjs).
-          # p4_7inch (Rev 2) is required: every panel installed before 0.0.480 polls it.
-          # p4_7inch_rev1 and p4_7inch_rev3 are checked whenever they are published.
-          for board in p4_7inch_rev1 p4_7inch p4_7inch_rev3; do
+          # p4_7inch_rev2 (Rev 2) is required; p4_7inch_rev1 and p4_7inch_rev3
+          # are checked whenever they are published.
+          for board in p4_7inch_rev1 p4_7inch_rev2 p4_7inch_rev3; do
             DIR="$DIST/firmware/$board"
-            if [ "$board" != p4_7inch ] && [ ! -e "$DIR/manifest.json" ]; then
+            if [ "$board" != p4_7inch_rev2 ] && [ ! -e "$DIR/manifest.json" ]; then
               echo "note: firmware/$board is not published"; continue
             fi
             OTA="$DIR/manifest.json"

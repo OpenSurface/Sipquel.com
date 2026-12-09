@@ -12,9 +12,9 @@ const SITE = 'https://sipquel.com'
 // The browser installer exists once the release step has written the files
 // of at least one revision's firmware (theme/screens.mjs); the landing and FAQ
 // read this flag (theme/site.ts INSTALLER). The release notes follow Rev 2's
-// folder, which every panel installed before 0.0.480 updates from; all
-// revisions are always published at one version.
-const FIRMWARE = new URL('../public/firmware/p4_7inch/', import.meta.url)
+// folder (p4_7inch_rev2 from 0.0.481); all revisions are always published at
+// one version, and the legacy OTA manifest (folder p4_7inch) repeats Rev 2's.
+const FIRMWARE = new URL('../public/firmware/p4_7inch_rev2/', import.meta.url)
 const HAS_INSTALLER = REVISIONS.some((s: { board: string }) =>
   existsSync(fileURLToPath(new URL(`../public/firmware/${s.board}/web/manifest.json`, import.meta.url))))
 // The published release against the firmware the screens show (release.mjs):
@@ -36,7 +36,7 @@ export default defineConfig({
   // Served from the custom domain root (docs/public/CNAME = sipquel.com).
   base: '/',
   cleanUrls: true,
-  // Notes beside static files (e.g. firmware/p4_7inch/web/README.md) are not pages.
+  // Notes beside static files (e.g. firmware/p4_7inch_rev2/web/README.md) are not pages.
   srcExclude: ['public/**'],
   lastUpdated: false,
   // The light dashboard look is the only theme; there is no dark toggle.

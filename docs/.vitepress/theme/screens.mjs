@@ -5,9 +5,11 @@
 // GUITION changed the board twice without changing the product code. Sipquel
 // builds one firmware per revision; each has its own self-contained folder
 // under /firmware/<board>/ (written by the release step in the private
-// repository: tools/boards.py, tools/publish_site.py). Board ids never change:
-// every panel installed before 0.0.480 is Rev 2 and updates from
-// firmware/p4_7inch/.
+// repository: tools/boards.py, tools/publish_site.py). Rev 2's id is
+// p4_7inch_rev2 from 0.0.481 (p4_7inch before). firmware/p4_7inch/ is not a
+// revision's folder: it holds only the legacy OTA manifest that Rev 2 panels
+// installed before 0.0.481 update from, never an installer, so the page never
+// offers it.
 //
 // The label rule is GUITION's own, from the burning instructions in their
 // JC1060P470C_I_W_Y download package (8-Burn operation, line 3): 'For those
@@ -32,7 +34,7 @@ export const REVISIONS = [
   },
   {
     id: 'rev2',
-    board: 'p4_7inch',
+    board: 'p4_7inch_rev2',
     title: 'Rev 2',
     window: [1, 199],
     text: '"V2" after the material number on the back label. Every panel that ran Sipquel before 0.0.480 is Rev 2. If your chip is v1.x and you are not sure, start here.',

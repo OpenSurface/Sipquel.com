@@ -24,7 +24,8 @@ npm run recipes:test  # community tool tests
 | `docs/.vitepress/theme/site.ts` | **`BETA_URL`**: the Discord invite every beta button opens |
 | `docs/.vitepress/theme/custom.css` | The Sipquel dashboard look: light canvas, white cards, one blue accent (shared with the panel and sipquel.local) |
 | `docs/install.md`, `theme/Installer.vue` | The browser installer for a new panel (ESP Web Tools, pinned) |
-| `docs/public/firmware/p4_7inch/` | Signed over-the-air images and `manifest.json`; `web/` holds the installer manifest, regenerated per release (see `web/README.md`) |
+| `docs/public/firmware/p4_7inch_rev1/`, `p4_7inch_rev2/`, `p4_7inch_rev3/` | One folder per panel revision (Rev 1, Rev 2, Rev 3): the signed over-the-air image and its `manifest.json`; `web/` holds that revision's installer, regenerated per release (see `web/README.md`) |
+| `docs/public/firmware/p4_7inch/` | **Legacy OTA manifest only**, kept for ever: Rev 2's release (board `p4_7inch`, Rev 2's id before 0.0.481) for panels installed before 0.0.481. Same version and SHA-256 as `p4_7inch_rev2/manifest.json`, naming the image there. No installer; the deploy refuses a build without it |
 | `docs/public/screens/` | Captures of development firmware planned for the next release, rendered by the firmware's own code with sample data (1024 × 600, WebP and AVIF) |
 | `docs/public/` | Images, logo, favicon, share card, CNAME |
 | `docs/.vitepress/assets.mjs`, `theme/asset.ts` | Content-hash versions: every reference to `/screens/*`, `/brand/*`, the share card, the icons and the manifest (including the app icons inside `site.webmanifest`, which the build writes) is built as `?v=<first 8 hex of the file's SHA-256>`, so a recaptured image under the same name loads fresh past the host's four-hour cache. Build a path in script with `screenUrl('home')`; `check-assets.mjs` (`npm run docs:check-assets`, run by the deploy) fails on any built reference without the right hash |

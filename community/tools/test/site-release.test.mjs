@@ -2,6 +2,7 @@
 // version label they name (docs/.vitepress/release.mjs).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { compareVersions, labelOf, readRelease, releaseInfo, SITE_SHOWS } from '../../../docs/.vitepress/release.mjs'
 
 test('versions compare by number, not as text', () => {
@@ -40,9 +41,23 @@ test('no manifest, or a broken one, keeps the notes', () => {
 })
 
 test('the published manifest in this repository is read', () => {
-  const r = readRelease(new URL('../../../docs/public/firmware/p4_7inch/', import.meta.url))
+  const r = readRelease(new URL('../../../docs/public/firmware/p4_7inch_rev2/', import.meta.url))
   assert.ok(r.version, 'the OTA manifest has a version')
   assert.ok(r.label)
+})
+
+test('the site reads Rev 2 by its own id, never the legacy folder', () => {
+  const config = readFileSync(new URL('../../../docs/.vitepress/config.mts', import.meta.url), 'utf8')
+  assert.match(config, /const FIRMWARE = new URL\('\.\.\/public\/firmware\/p4_7inch_rev2\/'/)
+  assert.doesNotMatch(config, /firmware\/p4_7inch\//)
+})
+
+test('the legacy manifest repeats Rev 2\'s release for panels installed before 0.0.481', () => {
+  const legacy = JSON.parse(readFileSync(new URL('../../../docs/public/firmware/p4_7inch/manifest.json', import.meta.url), 'utf8'))
+  const rev2 = JSON.parse(readFileSync(new URL('../../../docs/public/firmware/p4_7inch_rev2/manifest.json', import.meta.url), 'utf8'))
+  assert.equal(legacy.board, 'p4_7inch')
+  assert.equal(rev2.board, 'p4_7inch_rev2')
+  for (const key of ['version', 'size', 'sha256', 'url']) assert.equal(legacy[key], rev2[key], key)
 })
 
 test('a manifest that writes the label still counts as the release it names', () => {
@@ -51,4 +66,13 @@ test('a manifest that writes the label still counts as the release it names', ()
   assert.equal(r.label, '0.0.478')
   assert.equal(releaseInfo({ ota: { version: '0.0.477' } }).current, false)
   assert.equal(releaseInfo({ ota: { version: '0.0.477' } }).label, '0.0.477')
+})
+
+test('every deploy requires Rev 2 and the legacy manifest, for ever', () => {
+  const deploy = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
+  assert.match(deploy, /firmware\/p4_7inch_rev2\/manifest\.json firmware\/p4_7inch\/manifest\.json/)
+  assert.match(deploy, /\.board == "p4_7inch" and/)
+  assert.match(deploy, /for key in version size sha256 url; do/)
+  assert.match(deploy, /for board in p4_7inch_rev1 p4_7inch_rev2 p4_7inch_rev3; do/)
+  assert.match(deploy, /if \[ "\$board" != p4_7inch_rev2 \]/)
 })

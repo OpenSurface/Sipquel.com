@@ -21,7 +21,7 @@ const cardsWith = (modes) => Object.fromEntries(REVISIONS.map((r) => [r.id, { st
 test('three revisions, one firmware folder each, with their chip windows', () => {
   assert.deepEqual(REVISIONS.map((r) => [r.id, r.board, r.title, r.window]), [
     ['rev1', 'p4_7inch_rev1', 'Rev 1', [1, 199]],
-    ['rev2', 'p4_7inch', 'Rev 2', [1, 199]],
+    ['rev2', 'p4_7inch_rev2', 'Rev 2', [1, 199]],
     ['rev3', 'p4_7inch_rev3', 'Rev 3', [301, 399]],
   ])
   // GUITION's rule says only that V2 means the new panel (their burning
@@ -136,13 +136,26 @@ test('a dark screen or white lines: try another revision that can be chosen', ()
 test('?screen= preselects a revision; anything else preselects nothing', () => {
   assert.equal(revisionFromQuery('?screen=rev2'), 'rev2')
   assert.equal(revisionFromQuery('?x=1&screen=rev3'), 'rev3')
-  for (const q of ['', '?', '?screen=', '?screen=Rev1', '?screen=p4_7inch', '?screen=older', '?screen=newer', undefined]) {
+  for (const q of ['', '?', '?screen=', '?screen=Rev1', '?screen=p4_7inch', '?screen=p4_7inch_rev2', '?screen=older', '?screen=newer', undefined]) {
     assert.equal(revisionFromQuery(q), null, String(q))
   }
 })
 
-test('Rev 2, which every installed panel updates from, is published', () => {
-  assert.ok(published.some((r) => r.board === 'p4_7inch'))
+test('Rev 2 is published under its own id', () => {
+  assert.ok(published.some((r) => r.board === 'p4_7inch_rev2'))
+})
+
+test('the page never offers the legacy folder or its web/', () => {
+  // firmware/p4_7inch/ holds only the OTA manifest for Rev 2 panels installed
+  // before 0.0.481 (the release step removes its web/); no revision installs from it.
+  assert.ok(REVISIONS.every((r) => r.board !== 'p4_7inch'))
+  for (const r of REVISIONS) for (const m of MODES) {
+    const path = manifestPath(r.board, m.id ?? m)
+    assert.ok(path.startsWith(`/firmware/${r.board}/web/`), path)
+    assert.ok(!path.startsWith('/firmware/p4_7inch/'), path)
+  }
+  assert.doesNotMatch(vue(), /firmware\/p4_7inch\//)
+  assert.ok(!existsSync(new URL('web/', folder('p4_7inch'))), 'firmware/p4_7inch/web/ is still published')
 })
 
 for (const r of published) {

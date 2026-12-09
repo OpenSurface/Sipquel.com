@@ -2,7 +2,7 @@
 //
 // The screens on this site are captures of one firmware build, SITE_SHOWS
 // (its signed identifier). At build time the config reads the published OTA
-// manifest (docs/public/firmware/p4_7inch/manifest.json) and, when the release
+// manifest of Rev 2 (docs/public/firmware/p4_7inch_rev2/manifest.json) and, when the release
 // step has written it, the browser installer (web/manifest.json and
 // web/parts.json). Once the published version reaches SITE_SHOWS, every
 // "next release" note on the site drops out; until then the notes name the
