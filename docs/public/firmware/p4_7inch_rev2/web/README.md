@@ -1,6 +1,6 @@
-# Sipquel 0.0.481 browser installer for GUITION 7 inch Rev 2 (p4_7inch_rev2)
+# Sipquel 0.0.482 browser installer for GUITION 7 inch Rev 2 (p4_7inch_rev2)
 
-Written by tools/make_web_installer.py for firmware 0.4.481 (shown as 0.0.481).
+Written by tools/make_web_installer.py for firmware 0.4.482 (shown as 0.0.482).
 The release step replaces this folder on every release; do not edit it by hand.
 
 Two ESP Web Tools manifests (10.5.0 or later; chipFamily ESP32-P4):
@@ -17,7 +17,7 @@ Two ESP Web Tools manifests (10.5.0 or later; chipFamily ESP32-P4):
 | `bootloader.bin` | 0x002000 (8192) | 21392 |
 | `partitions.bin` | 0x008000 (32768) | 3072 |
 | `otadata.bin` | 0x00e000 (57344) | 8192 |
-| `../sipquel-0.4.481.bin` | 0x010000 (65536) | 6484496 |
+| `../sipquel-0.4.482.bin` | 0x010000 (65536) | 6207808 |
 | `littlefs.bin` | 0xc90000 (13172736) | 3538944 |
 
 Laid on erased flash, these parts are exactly the signed factory image described

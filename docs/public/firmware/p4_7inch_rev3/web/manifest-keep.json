@@ -1,6 +1,6 @@
 {
- "name": "Sipquel 0.0.481 for GUITION Rev 3 - keeps your data",
- "version": "0.0.481",
+ "name": "Sipquel 0.0.482 for GUITION Rev 3 - keeps your data",
+ "version": "0.0.482",
  "new_install_prompt_erase": true,
  "new_install_improv_wait_time": 0,
  "builds": [
@@ -20,7 +20,7 @@
      "offset": 57344
     },
     {
-     "path": "../sipquel-0.4.481.bin",
+     "path": "../sipquel-0.4.482.bin",
      "offset": 65536
     }
    ]

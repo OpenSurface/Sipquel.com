@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "board": "p4_7inch",
- "version": "0.4.481",
- "size": 6484496,
- "sha256": "e5200d85e20c55efbda48253b84ae073bb9d23178198e159f695c7df9ac77ad4",
- "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch_rev2/sipquel-0.4.481.bin",
- "notes": "Rev 2 board id is now p4_7inch_rev2; setup Panel step shows the revision only",
- "signature": "MEUCIQD5DUYUhayJRqSpJBBOrjbXQvW09FQ6a7PUbAljP+krGQIgJoN6A6m9AoJzpJMtYKK1w7LvFAZa2sBQJmX/6t5z9x4="
+ "version": "0.4.482",
+ "size": 6207808,
+ "sha256": "c51304ad0ba29d33bf14e9b91774da0600930b10e8244aec1324aec892ec3734",
+ "url": "https://raw.githubusercontent.com/OpenSurface/Sipquel.com/main/docs/public/firmware/p4_7inch_rev2/sipquel-0.4.482.bin",
+ "notes": "Pour recipes can name a coffee; editable bypass water; web recipe charts; safer web server",
+ "signature": "MEQCIDOSegTNBW/paSpLqLCAlwmWugp40NqQaXLHArqj8XuZAiBO4Dacw+fOPRUc/JzXX/90iDy90NahzMvlRd5ClcI6WQ=="
 }

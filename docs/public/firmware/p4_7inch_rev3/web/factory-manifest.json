@@ -1,19 +1,19 @@
 {
   "schema": 1,
   "board": "p4_7inch_rev3",
-  "version": "0.4.481",
-  "appSha256": "e89d34f2f07dbc672d3a788dd40e8393bcaea72f4b2bcdc85535ad1bf9b63633",
+  "version": "0.4.482",
+  "appSha256": "0180f98d9f7e6e46813300afc98a6d42a75780c3d1884661642c1f26a376a61e",
   "files": {
     "factory.bin": {
       "offset": 0,
-      "size": 6551168,
-      "sha256": "c96b2749d67582e183532deb9c96a192782ab69800c517c2b908f59b4398fa26"
+      "size": 6274528,
+      "sha256": "9f898e54cf23b6bd47000bf3a36a46585c05650a753a7aca70ff2afb0bfffe70"
     },
     "littlefs.bin": {
       "offset": 13172736,
       "size": 3538944,
-      "sha256": "eeced104109a185a13cefa3d8649de601d18676e313586693ec8789295378451"
+      "sha256": "0ad95fcedd17a4340c539b4f01caa26901efa978364ba3dfee6116aa21acb6b3"
     }
   },
-  "signature": "MEUCIGvhIrpAAEMBraGnvizJOcNiasq16t0q7TWNjKtaKCU/AiEA6dZS7EVPUPzPYva23WwuQZJlP5/3Or8CkCLU4ltViUA="
+  "signature": "MEUCIQD3gsr+RBI7bGO01FqgCa0rXgpapR28pFAmhwE5RdsMVwIgVVlJ/YzcFkrlraK9LwrWRoDwNkOJVj9f0qfYTy4OkOs="
 }
