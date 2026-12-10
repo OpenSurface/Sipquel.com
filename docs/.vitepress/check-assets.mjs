@@ -1,5 +1,6 @@
 // Fails when a built page, script or the web app manifest refers to a
-// capture, brand mark, the share card or a site icon without the content
+// capture, brand mark, the share card, a site icon or the studio page's own
+// stylesheet or script without the content
 // hash of the file that was built with it (assets.mjs). Run after docs:build:  node docs/.vitepress/check-assets.mjs [dist]
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -40,6 +41,12 @@ if (!seen.has('og-card.png') || !seen.has('screens/home.webp') || total < 40) {
 // Every page links the icons and the manifest; the manifest names the app icons.
 for (const key of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'icon-192.png', 'icon-512.png']) {
   if (!seen.has(key)) errors.push(`no built reference to /${key}; the icon links or the manifest were not scanned`)
+}
+// The static studio page loads its own stylesheet and script by these
+// names; GitHub Pages caches them for minutes, so each must carry the hash of
+// the file it was built with or a returning visitor mixes old and new.
+for (const key of ['studio/studio-page.css', 'studio/studio-page.js']) {
+  if (!seen.has(key)) errors.push(`no built reference to /${key}; studio/index.html was not scanned or no longer loads it`)
 }
 // Paths built at run time come from the table the build defines for the
 // browser; it must hold the built files' own hashes.

@@ -124,3 +124,18 @@ test('every static page under docs/public gets versioned references at build', a
     for (const [ref, key, , ver] of refs) assert.equal(ver, map[key], `${rel}: ${ref}`)
   }
 })
+
+// The studio page names its stylesheet and script by fixed paths that GitHub
+// Pages caches: a returning visitor once got the old stylesheet and script
+// with a new page. The build versions both by content hash, like the icons.
+test('the studio page loads its stylesheet and script by content hash', async () => {
+  const { STATIC_PAGES, assetHashes, versionedStatic, PUBLIC_DIR } = await import('../../../docs/.vitepress/assets.mjs')
+  assert.ok(STATIC_PAGES.includes('studio/index.html'))
+  const map = assetHashes()
+  const page = versionedStatic(PUBLIC_DIR, 'studio/index.html', map)
+  for (const key of ['studio/studio-page.css', 'studio/studio-page.js']) {
+    assert.match(map[key] || '', /^[0-9a-f]{8}$/, `${key} has no content hash`)
+    assert.ok(page.includes(`/${key}?v=${map[key]}`), `studio/index.html does not load /${key}?v=${map[key]}`)
+    assert.doesNotMatch(page, new RegExp(`/${key.replace(/[.]/g, '[.]')}(?![?]v=)`), `an unversioned /${key} is left in studio/index.html`)
+  }
+})

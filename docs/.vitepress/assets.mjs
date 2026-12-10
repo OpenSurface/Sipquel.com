@@ -27,11 +27,15 @@ export const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url))
 // The versioned files: the captures, the brand marks, the share card and the
 // site icons, each named by its path under docs/public (no leading slash).
 const FOLDERS = ['screens', 'brand']
-const FILES = ['og-card.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'icon-192.png', 'icon-512.png']
+// The recipe studio page's own stylesheet and script are versioned too: the page
+// is static HTML, so without ?v= a returning visitor could get a cached old
+// stylesheet or script beside a new page.
+const FILES = ['og-card.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'icon-192.png', 'icon-512.png', 'studio/studio-page.css', 'studio/studio-page.js']
 
 // A reference in built code: "/screens/<name>", "/brand/<name>", the share
-// card or a site icon, with the version it carries, if any.
-export const ASSET_REF = /\/((?:screens|brand)\/[\w.-]+\.(?:webp|avif|png|jpe?g|svg)|og-card\.png|favicon\.ico|favicon\.svg|apple-touch-icon\.png|site\.webmanifest|icon-(?:192|512)\.png)(\?v=([0-9a-f]*))?/g
+// card, a site icon or the studio page's stylesheet or script, with the
+// version it carries, if any.
+export const ASSET_REF = /\/((?:screens|brand)\/[\w.-]+\.(?:webp|avif|png|jpe?g|svg)|studio\/studio-page\.(?:css|js)|og-card\.png|favicon\.ico|favicon\.svg|apple-touch-icon\.png|site\.webmanifest|icon-(?:192|512)\.png)(\?v=([0-9a-f]*))?/g
 const HAS_REF = new RegExp(ASSET_REF.source)
 
 const hashText = (data) => createHash('sha256').update(data).digest('hex').slice(0, 8)

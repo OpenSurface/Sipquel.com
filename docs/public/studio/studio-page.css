@@ -50,8 +50,9 @@ main{min-height:60vh}
 .steps li b{display:block;color:var(--ink);font-weight:600;font-size:15.5px}
 .note{margin:22px 0 0;color:var(--ink3);font-size:13px}
 .foot{margin-top:80px;padding:56px 0 36px;border-top:1px solid rgba(255,255,255,.07);background:#0b0c0f}
-/* the footer's edges line up with the studio's own (the library: 1280 wide, 32 in; a phone: 14 in) */
-.foot-in{--fp:32px;max-width:1280px;margin:0 auto;padding:0 var(--fp);display:flex;align-items:flex-start;justify-content:space-between;gap:40px;flex-wrap:wrap}
+/* the footer's edges line up with the studio's own (the library: 1216 wide inside a 32-64 margin;
+   the editor: the window's width, 12 in; a phone: 14 in) */
+.foot-in{--fp:clamp(32px,4.5vw,64px);max-width:calc(1216px + 2 * var(--fp));margin:0 auto;padding:0 var(--fp);display:flex;align-items:flex-start;justify-content:space-between;gap:40px;flex-wrap:wrap}
 .foot-brand{display:inline-flex;gap:12px;align-items:center;text-decoration:none;color:#f2f3f5}
 .foot-brand img{border-radius:10px}
 .foot-brand b{font-size:20px;font-weight:600;letter-spacing:-.02em}
@@ -80,4 +81,5 @@ main{min-height:60vh}
   .bezel img{border-width:6px;border-radius:10px}
   .steps h2{font-size:22px}
 }
+body:has(#sq-studio[data-view=editor]) .foot-in{--fp:12px;max-width:none}
 @media (max-width:760px){.foot-in{--fp:14px}}
