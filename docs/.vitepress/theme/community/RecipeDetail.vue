@@ -34,7 +34,7 @@ const more = computed(() => {
   const ts = rows.map(i => (i.m.espresso ? i.m.s + i.m.tol + 6 : i.m.end)).sort((a, b) => b - a)
   const top = ts.length > 1 && ts[0] > ts[1] * 2 ? ts[1] * 1.15 : ts[0]
   const step = it.m.espresso ? 10 : top > 600 ? 120 : top > 240 ? 60 : 30
-  const tMax = Math.ceil(top / step) * step
+  const tMax = top * 1.04
   const ticks = []
   for (let t = 0; t <= tMax; t += step) ticks.push({ t, f: t / tMax, label: it.m.espresso ? `${t} s` : clock(t) })
   const over = rows.filter(i => !i.m.espresso && i.m.end > tMax).map(i => i.r.name)
@@ -50,7 +50,7 @@ const more = computed(() => {
       <section v-if="more" class="morerec" aria-labelledby="more-h">
         <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="`/recipes/#/${item.category}`">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
         <div class="cmpl">
-          <div class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
+          <div class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
           <a v-for="(r, i) in more.rows" :key="r.id" class="cmpl-row" :class="{ me: i === 0 }" :href="pageUrl(r)" :aria-current="i === 0 ? 'page' : undefined">
             <BrewerPhoto :item="r" class="sm" />
             <span class="rw-t"><b class="rw-n">{{ r.r.name }}</b><span class="rw-c">{{ i === 0 ? 'This recipe' : credit(r.r) }}</span><span class="rw-f"><span>{{ r.s.amounts }}</span><span>{{ r.s.ratio }}</span><span>{{ r.s.time }}</span></span></span>

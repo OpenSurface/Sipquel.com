@@ -1,9 +1,19 @@
 ---
 title: Share a recipe
 description: How to add your recipe to the Sipquel community library.
-aside: false
-outline: false
+layout: page
+pageClass: rx-page
 ---
+
+<script setup>
+import { useNightPage } from '../.vitepress/theme/community/dark.mjs'
+import '../.vitepress/theme/community/recipes.css'
+useNightPage()
+</script>
+
+<div class="rx rx-doc">
+
+<nav class="crumb" aria-label="Breadcrumb"><a href="/recipes/">Community recipes</a><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span aria-current="page">Share a recipe</span></nav>
 
 # Share a recipe
 
@@ -31,3 +41,5 @@ Add `community/recipes/<espresso|pour-over|immersion>/<id>.json` and tick the li
 3. The recipe appears on [the recipe page](/recipes/) and<Release>, from the next firmware release,</Release> on panels under **Recipes → Community**. It gets its own issue, where people can like it with a thumbs-up.
 
 Found a problem with a recipe? Use **Report a problem** on its page.
+
+</div>

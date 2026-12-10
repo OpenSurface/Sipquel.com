@@ -26,31 +26,45 @@ const sample = computed(() => {
   <section id="how" class="how" aria-labelledby="how-h">
     <div class="sec-h"><h2 id="how-h">How sharing works</h2><span class="meta">Every recipe is a small JSON file in the public <a href="https://github.com/OpenSurface/Sipquel.com/tree/main/community/recipes" rel="noopener">Sipquel.com repository</a>. <a href="/recipes/submit">The rules and the review</a>.</span></div>
     <div class="how-g">
-      <article class="hw">
-        <figure class="bez"><img :src="COMMUNITY" width="508" height="528" loading="lazy" decoding="async" alt="The panel’s Community recipes screen on the Pour-over tab: a recipe open with its figures, its plan, Rate and Save to my recipes."></figure>
+      <article class="hw hw-p">
+        <div class="hw-t">
         <h3><i>1</i>Save one on your panel</h3>
         <p><template v-if="!RELEASED">From the next firmware release, </template><b>Recipes → Community</b> reads this library, one tab per method, most liked first. <b>Save to my recipes</b> adds a copy as a new recipe; it changes nothing else.</p>
         <p class="hw-2">Or start from a copy: <b>Open in Studio</b> makes a draft of a pour-over or immersion recipe in the <a href="/studio/" target="_self">recipe studio</a>. It runs in your browser, keeps drafts there, and opens a finished draft on your panel.</p>
+        </div>
+        <div class="hw-f">
+        <figure class="bez tall"><img :src="COMMUNITY" width="508" height="528" loading="lazy" decoding="async" alt="The panel’s Community recipes screen on the Pour-over tab: a recipe open with its figures, its plan, Rate and Save to my recipes."></figure>
+        <p class="fine-c">The panel’s Community screen. Firmware render; the recipe open in it is a sample.</p>
+        </div>
       </article>
-      <article class="hw">
-        <figure class="bez"><img :src="RATE" width="1024" height="600" loading="lazy" decoding="async" alt="The panel’s Rate on GitHub screen: a QR code to the recipe’s GitHub issue, and Done."></figure>
+      <article class="hw hw-p">
+        <div class="hw-t">
         <h3><i>2</i>Like the ones you brew</h3>
         <p>Each recipe has its own GitHub issue; a thumbs-up on it is a like, and the library is sorted by them. On the panel, <b>Rate</b> shows a QR code to the issue. The panel never posts anything itself.</p>
-        <p class="hw-2 fine-c">Panel screens: firmware renders with sample data.</p>
+        <p class="hw-2">On this page, <b>Like</b> on a recipe opens the same issue.</p>
+        </div>
+        <div class="hw-f">
+        <figure class="bez"><img :src="RATE" width="752" height="396" loading="lazy" decoding="async" alt="The panel’s Rate on GitHub screen: a QR code to the recipe’s GitHub issue, Scan with your phone and give the recipe a thumbs-up, and Done."></figure>
+        <p class="fine-c">The panel’s Rate on GitHub screen. Firmware render; its QR code opens a sample issue.</p>
+        </div>
       </article>
       <article class="hw hw-s">
-        <h3><i>3</i>Share yours</h3>
-        <ol class="flow">
-          <li><b>Fill in the form</b><span>On GitHub, or paste a recipe’s JSON. No git needed.</span></li>
-          <li><b>A bot checks it</b><span>Format, the panel’s own limits and the community limits. It says what to change in plain words.</span></li>
-          <li><b>A maintainer reviews it</b><span>Nothing is merged automatically.</span></li>
-          <li><b>It appears here and on panels</b><span>Under CC0 1.0: anyone may use, change and share it.</span></li>
-        </ol>
-        <figure v-if="sample" class="json"><figcaption>{{ sample.path }}</figcaption><pre><code>{{ sample.text }}</code></pre></figure>
-        <div class="hw-a">
-          <a class="btn p" :href="SUBMIT_FORM" rel="noopener">Open the form</a>
-          <a class="btn s" href="/studio/" target="_self">Write it in the studio</a>
-          <a class="btn g" :href="BETA_URL" target="_blank" rel="noopener">Ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a>
+        <div class="hw-l">
+          <h3><i>3</i>Share yours</h3>
+          <ol class="flow">
+            <li><b>Fill in the form</b><span>On GitHub, or paste a recipe’s JSON. No git needed.</span></li>
+            <li><b>A bot checks it</b><span>Format, the panel’s own limits and the community limits. It says what to change in plain words.</span></li>
+            <li><b>A maintainer reviews it</b><span>Nothing is merged automatically.</span></li>
+            <li><b>It appears here and on panels</b><span>Under CC0 1.0: anyone may use, change and share it.</span></li>
+          </ol>
+        </div>
+        <div class="hw-r">
+          <figure v-if="sample" class="json"><figcaption>{{ sample.path }}</figcaption><pre><code>{{ sample.text }}</code></pre></figure>
+          <div class="hw-a">
+            <a class="btn p" :href="SUBMIT_FORM" rel="noopener">Open the form</a>
+            <a class="btn s" href="/studio/" target="_self">Write it in the studio</a>
+            <a class="btn g" :href="BETA_URL" target="_blank" rel="noopener">Ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a>
+          </div>
         </div>
       </article>
     </div>

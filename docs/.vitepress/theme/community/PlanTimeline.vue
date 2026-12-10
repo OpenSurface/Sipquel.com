@@ -37,9 +37,12 @@ const playedW = computed(() => (tc.value > 0 ? px.value : L.value.pw))
 const readout = computed(() => {
   const s = cur.value
   if (!s) return null
-  const right = px.value > L.value.pw - 150
-  const above = g.value / m.value.total < 0.45
-  return { g: Math.round(g.value), s: `${s.n} · ${STEP_LABELS[s.k] || s.k}${isWater(s.k) ? ` to ${trim(s.to)} g` : ''}`, cls: [above ? 'au' : 'bl', right ? 'lf' : ''] }
+  // Up and to the left of the playhead, over what has already played (a
+  // rising curve leaves that corner empty); near the top of the plot, below
+  // and to the right, under the level line. Never over the curve ahead.
+  const y = L.value.yv(g.value), high = y < L.value.TOP + 52
+  const left = high ? px.value > L.value.pw - 190 : px.value > 190
+  return { g: Math.round(g.value), s: `${s.n} · ${STEP_LABELS[s.k] || s.k}${isWater(s.k) ? ` to ${trim(s.to)} g` : ''}`, cls: [high ? 'bl' : 'au', left ? 'lf' : ''] }
 })
 // The playhead's time pill covers the ruler label under it: that one hides.
 // A label at the plot's right edge ends there instead of running past it.
@@ -118,8 +121,8 @@ const onAt = s => cur.value && cur.value.at === s.at
         <span v-for="(gp, i) in L.gaps" :key="'g' + i" class="gap" :style="{ left: gp.x + 'px', width: gp.w + 'px' }"><span>{{ gp.text }}</span></span>
         <span v-if="L.drawdown" class="gap dd" :style="{ left: L.drawdown.x + 'px', width: L.drawdown.w + 'px' }"><span>{{ L.drawdown.text }}</span></span>
         <div v-for="c in L.pours" :key="c.n" class="clip" :class="[c.f, { mark: c.mark, tiny: c.tiny, cramped: c.cramped, on: on(c) }]" :style="{ '--c': `var(--k-${c.f})`, left: c.x + 'px', width: c.w + 'px' }" :title="c.title">
-          <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg>
-          <div class="cx"><div class="cl">{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div><span class="cn">{{ c.n }}</span>
+          <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg><span class="cn">{{ c.n }}</span>
+          <div class="cx"><div class="cl"><span class="cn">{{ c.n }}</span>{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div>
         </div>
         <span v-for="(sd, i) in L.poursSide" :key="'s' + i" class="side" :style="{ left: sd.x + 'px', maxWidth: sd.max + 'px' }"><template v-for="(p, j) in sd.parts" :key="j"><template v-if="j"> · </template>{{ p.t }}<template v-if="p.g">{{ ' ' }}<b>{{ p.g }}</b></template></template></span>
       </div>
@@ -128,8 +131,8 @@ const onAt = s => cur.value && cur.value.at === s.at
       <div class="lab">Moves</div>
       <div class="body" data-scrub>
         <div v-for="c in L.moves" :key="c.n" class="clip" :class="[c.f, { mark: c.mark, tiny: c.tiny, cramped: c.cramped, on: on(c) }]" :style="{ '--c': `var(--k-${c.f})`, left: c.x + 'px', width: c.w + 'px' }" :title="c.title">
-          <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg>
-          <div class="cx"><div class="cl">{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div><span class="cn">{{ c.n }}</span>
+          <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg><span class="cn">{{ c.n }}</span>
+          <div class="cx"><div class="cl"><span class="cn">{{ c.n }}</span>{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div>
         </div>
         <span v-for="(sd, i) in L.movesSide" :key="'s' + i" class="side" :style="{ left: sd.x + 'px', maxWidth: sd.max + 'px' }"><template v-for="(p, j) in sd.parts" :key="j"><template v-if="j"> · </template>{{ p.t }}</template></span>
       </div>

@@ -13,6 +13,8 @@ export { BREWER_LABELS, CATEGORY_LABELS, STEP_LABELS, clock, brewerLabel }
 // Today's tab order: pour-over first (it has the most recipes), then espresso, then immersion.
 export const CAT_ORDER = ['pour-over', 'espresso', 'immersion']
 export const trim = n => String(Math.round(n * 10) / 10)
+// A range with thin spaces round its en dash: "3:20 – 3:40" reads as a range, not a hyphen.
+export const range = (a, b) => `${a}\u2009–\u2009${b}`
 export const isWater = k => k === 'pour' || k === 'bloom' || k === 'bypass'
 // The studio's step families, and the colour each lane draws them in.
 export const family = k => (k === 'pour' ? 'water' : k === 'bloom' ? 'bloom' : k === 'bypass' ? 'dilute'
@@ -124,7 +126,10 @@ export function enrich(item) {
 // copy; it does not edit espresso recipes.
 // How a brew ends (end.mode), as the timeline's Finish lane and the facts name it.
 export const END_WHAT = { lift_or_tap: 'Lift or tap', remove: 'Remove the dripper', lift: 'Lift', after_last_step: 'After the last step' }
-export const END_SUB = { lift_or_tap: 'lift or tap to end', remove: 'remove to end', lift: 'lift to end', after_last_step: 'after the last step' }
+// How the panel knows the brew has ended, in the studio's words for the brewer.
+const LIFT = { aeropress: 'when the AeroPress is lifted off', french: 'when the press is lifted to pour', clever: 'when the Clever is lifted to drain' }
+export const endWords = (mode, brewer) => ({ lift_or_tap: 'when lifted off, or on a tap', remove: 'when the dripper is removed', after_last_step: 'when the last step ends' }[mode]
+  || (mode === 'lift' ? LIFT[brewerKey(brewer)] || 'when the brewer is lifted off' : ''))
 
 export const studioUrl = it => (it.category === 'pour-over' || it.category === 'immersion' ? `/studio/#/new?c=${it.category}/${it.id}` : '')
 export const jsonUrl = it => `/community/v1/r/${it.id}.json`

@@ -4,7 +4,7 @@
 // detail pane (/recipes/) and on the recipe's own page (/recipes/<id>).
 // Recipe text only through interpolation, never v-html.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CATEGORY_LABELS, END_SUB, clock, isWater, longDate, brewerModel, stepAt, stepLabel, stepWhat, studioUrl, jsonUrl, pageUrl, trim, waterAt, family } from './model.mjs'
+import { CATEGORY_LABELS, endWords, range, clock, isWater, longDate, brewerModel, stepAt, stepLabel, stepWhat, studioUrl, jsonUrl, pageUrl, trim, waterAt, family } from './model.mjs'
 import { issueUrl, reportUrl, submitUrl } from '../../../../community/tools/labels.mjs'
 import { credit } from './credit.mjs'
 import { RELEASED } from '../site'
@@ -54,8 +54,8 @@ const facts = computed(() => {
       ...(R.profile ? [{ k: 'Profile', v: R.profile }] : []), ...g,
     ]
   }
-  const ends = M.after ? { k: 'Ends', v: clock(M.last), sub: [END_SUB.after_last_step] }
-    : { k: 'Ends', v: clock(M.target), sub: [M.max > M.min ? `${clock(M.min)}–${clock(M.max)}` : '', END_SUB[M.mode] || ''].filter(Boolean) }
+  const ends = M.after ? { k: 'Ends', v: clock(M.last), sub: [endWords('after_last_step')] }
+    : { k: 'Ends', v: clock(M.target), sub: [M.max > M.min ? range(clock(M.min), clock(M.max)) : '', endWords(M.mode, R.brewer)].filter(Boolean) }
   return [
     { k: 'Dose', v: trim(R.dose), u: 'g' },
     { k: 'Water', v: trim(M.total), u: 'g', sub: R.bypass ? [`${trim(R.water)} g + ${trim(R.bypass)} g bypass`] : [] },
@@ -106,14 +106,6 @@ const mon = computed(() => {
     next: next ? `${next.n} · ${stepLabel(next)}${isWater(next.k) ? ` to ${trim(next.to)} g` : ''} at ${clock(next.at)}` : `Ends ${clock(endT.value)}` }
 })
 
-// The panel screen beside the recipe: the Community screen on the recipe's
-// own tab where a capture of that tab exists, the Rate screen otherwise.
-const CAP = {
-  'pour-over': { src: '/screens/community-night.webp', w: 508, h: 528, alt: 'The panel’s Community recipes screen on the Pour-over tab: a recipe open with its figures, its plan, Rate and Save to my recipes.', cap: 'The panel’s Community screen, Pour-over tab.' },
-  espresso: { src: '/screens/community-espresso-night.webp', w: 508, h: 528, alt: 'The panel’s Community recipes screen on the Espresso tab: Classic 1:2 open with its dose, yield, ratio, time and profile, Rate and Save to my recipes.', cap: 'The panel’s Community screen, Espresso tab.' },
-  immersion: { src: '/screens/rate-night.webp', w: 1024, h: 600, alt: 'The panel’s Rate on GitHub screen: a QR code to the recipe’s GitHub issue, and Done.', cap: 'The panel’s Rate on GitHub screen: a QR code to the recipe’s issue.' },
-}
-const capture = computed(() => CAP[r.value.type])
 const SHOT = '/screens/shot-night.webp'
 </script>
 
@@ -145,13 +137,12 @@ const SHOT = '/screens/shot-night.webp'
     <section v-if="esp && m.s" class="tlc" aria-label="The aim">
       <div class="tlh"><b>The aim</b><span class="meta">Stop weight and time window</span></div>
       <EspressoAim :item="item" :ch="page ? 240 : 210" />
-      <p class="tln">No curve is drawn: a recipe sets the stop weight and the time window. Pressure and flow come from the machine’s profile.
+      <p class="tln">A recipe sets the stop weight and the time window, so that is what is drawn; the wedge is the average pace that stops inside the window (a real shot starts slower, after its first drips). Pressure and flow come from the machine’s profile.
         <template v-if="r.profile"> This one names {{ r.profile }}.</template><template v-else> This one names none, so the panel keeps its current profile.</template></p>
     </section>
     <section v-else-if="!esp && m.steps.length" ref="card" class="tlc" aria-label="The plan">
       <div class="tlh">
-        <b>The plan</b><span class="meta">Water against time · {{ m.steps.length }} steps to {{ trim(m.total) }} g</span><span class="sp" />
-        <div class="legend" aria-hidden="true"><span style="--c: var(--k-water)">Pour</span><span style="--c: var(--k-move)">Move</span><span style="--c: var(--k-wait)">Wait</span><span style="--c: var(--k-event)">Event</span><span class="lg-fin">Finish</span></div>
+        <b>The plan</b><span class="meta">{{ m.steps.length }} steps to {{ trim(m.total) }} g</span><span class="sp" />
         <div class="transport"><button type="button" class="play" :aria-label="playing ? 'Pause' : 'Play the plan'" @click="play"><Ico :k="playing ? 'pause' : 'play'" /></button><span class="tc"><b>{{ clock(t) }}</b> / {{ clock(endT) }}</span></div>
       </div>
       <div v-if="page" class="mon" aria-live="off">
@@ -160,6 +151,8 @@ const SHOT = '/screens/shot-night.webp'
         <div class="mon-s"><span>Next</span><b>{{ mon.next }}</b></div>
       </div>
       <PlanTimeline v-model:t="t" :item="item" :ch="page ? 250 : 210" @scrub="stop" />
+      <div class="tlf"><div class="legend" aria-hidden="true"><span style="--c: var(--k-water)">Pour</span><span style="--c: var(--k-bloom)">Bloom</span><span style="--c: var(--k-move)">Move</span><span style="--c: var(--k-wait)">Wait</span><span style="--c: var(--k-event)">Event</span><span class="lg-fin">Finish window</span></div>
+        <span class="meta">Drag the plan, or use the arrow keys, to read the water at any moment.</span></div>
     </section>
 
     <div class="cols">
@@ -168,12 +161,12 @@ const SHOT = '/screens/shot-night.webp'
           <h3>The shot</h3>
           <ul class="aimlist">
             <li><Ico k="cup" /><span><b>{{ trim(r.dose) }} g in, stop at {{ trim(r.yield) }} g</b><span>A 1:{{ trim(r.yield / r.dose) }} ratio. The stop follows the yield.</span></span></li>
-            <li v-if="m.s"><Ico k="clock" /><span><b>{{ trim(m.s - m.tol) }}–{{ trim(m.s + m.tol) }} s</b><span>The window the panel’s pace reads: “Aim {{ m.s.toFixed(1) }} ± {{ m.tol.toFixed(1) }} s”.</span></span></li>
+            <li v-if="m.s"><Ico k="clock" /><span><b>{{ range(trim(m.s - m.tol), trim(m.s + m.tol)) }} s</b><span>The window the panel’s pace reads: “Aim {{ m.s.toFixed(1) }} ± {{ m.tol.toFixed(1) }} s”.</span></span></li>
             <li><Ico k="therm" /><span><b>{{ r.temp !== undefined ? `${trim(r.temp)} °C` : 'Machine profile temperature' }}</b><span>{{ r.temp !== undefined ? 'Brew temperature for the machine.' : 'No temperature in the recipe: the machine profile’s is used.' }}</span></span></li>
           </ul>
           <figure class="cap shot">
             <img :src="SHOT" width="1024" height="600" loading="lazy" decoding="async" alt="The panel’s shot screen during an extraction: the cup weight against its stop, the time against the aim window, and the live chart.">
-            <figcaption>The panel’s shot screen: the aim window behind the cup weight. <span>Firmware render, sample data.</span></figcaption>
+            <figcaption>How the panel runs a shot: the cup weight against its stop, the time against the aim window. <span>Firmware render of a sample shot (aim 30 ± 2 s), not this recipe.</span></figcaption>
           </figure>
         </template>
         <template v-else>
@@ -189,11 +182,13 @@ const SHOT = '/screens/shot-night.webp'
         </template>
       </section>
       <aside class="cr">
-        <figure class="cap">
-          <img :src="capture.src" :width="capture.w" :height="capture.h" loading="lazy" decoding="async" :alt="capture.alt">
-          <figcaption>{{ capture.cap }} <span>Firmware render, sample data.</span></figcaption>
-        </figure>
-        <p class="onp"><template v-if="!RELEASED">From the next firmware release, on</template><template v-else>On</template> your panel: <b>Recipes → Community → {{ cat }} → {{ r.name }}</b>, then <b>Save to my recipes</b>. It is added as a new recipe and changes nothing else.</p>
+        <div class="onp">
+          <div class="onp-h">{{ RELEASED ? 'On your panel' : 'On your panel, from the next firmware release' }}</div>
+          <ol class="path">
+            <li>Recipes</li><li>Community</li><li>{{ cat }}</li><li class="nm">{{ r.name }}</li><li class="sv">Save to my recipes</li>
+          </ol>
+          <p>It is added as a new recipe and changes nothing else.</p>
+        </div>
         <div class="more">
           <a :href="jsonUrl(item)" download><Ico k="dl" />Download JSON</a>
           <a :href="editUrl" rel="noopener"><Ico k="edit" />Suggest an edit</a>

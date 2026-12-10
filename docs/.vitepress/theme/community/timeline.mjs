@@ -2,7 +2,7 @@
 // ruler, a marker at the start of every step, the water curve, then the
 // Pours, Moves and Finish lanes. Pure: the same numbers on the server and in
 // the browser, for a given width.
-import { END_WHAT, STEP_LABELS, clock, family, isWater, trim } from './model.mjs'
+import { END_WHAT, STEP_LABELS, clock, family, isWater, range, trim } from './model.mjs'
 import { stepIcon } from './stepicons.mjs'
 
 const SP = 22 // markers are never closer than this, centre to centre (the panel keeps 24 px at its scale)
@@ -38,9 +38,14 @@ function pack(xs, width) {
 export function layoutPlan(m, W, opt = {}) {
   const GUT = opt.gut ?? 66, PADR = 18
   const pw = Math.max(200, W - GUT - PADR)
-  // The ruler's step: the smallest that keeps its labels 54 px apart.
+  // The ruler's step: the smallest that keeps its labels 54 px apart. The
+  // plot ends a little past the plan, not at the next whole step: a 3:30
+  // plan on a 2:00 ruler must not run to 6:00 with half the plot empty.
   let step = 15, tMax = 0
-  for (const c of [15, 30, 60, 120, 300]) { step = c; tMax = Math.ceil((m.end + c * 0.35) / c) * c; if (pw / (tMax / c) >= 54) break }
+  for (const c of [15, 30, 60, 120, 300]) { step = c; tMax = m.end + Math.max(c * 0.3, m.end * 0.04, 6); if (pw / (tMax / c) >= 54) break }
+  // A short last step is named beside its block: leave it room to the right.
+  const lastTiny = m.steps.some(s => s.at + s.dur >= m.last - 0.5 && s.dur * (pw / tMax) < 66)
+  if (lastTiny) tMax = Math.max(tMax, (m.last * pw) / (pw - 84))
   const pps = pw / tMax
   const x = t => t * pps
   const xs = m.steps.map(s => x(s.at))
@@ -78,18 +83,26 @@ export function layoutPlan(m, W, opt = {}) {
   const clip = s => {
     const f = family(s.k), w = s.dur * pps, mark = s.dur === 0, tiny = !mark && w < 66, cramped = w < 96
     const sub = isWater(s.k) ? `${s.k === 'bypass' ? '+' + trim(s.add) : (cramped ? '' : 'to ') + trim(s.to)} g` : s.dur ? clock(s.dur) : ''
-    return { n: s.n, k: s.k, at: s.at, f, mark, tiny, cramped, x: x(s.at), w: Math.max(6, w), label: label(s), sub, title: `Step ${s.n}: ${label(s)} at ${clock(s.at)}` }
+    return { n: s.n, k: s.k, at: s.at, f, mark, tiny, cramped, x: x(s.at), w: Math.max(tiny ? 20 : 6, w), label: label(s), sub, title: `Step ${s.n}: ${label(s)} at ${clock(s.at)}` }
   }
   // Steps too short for their own label are named beside the run they belong to.
   const side = list => {
     const out = []
     let run = []
     const endOf = s => s.at + s.dur
+    // The label starts after the run's last block as drawn: a mark is a
+    // 22 px pill on its time, a short block at least 20 px wide.
+    const drawnEnd = s => (s.dur ? x(s.at) + Math.max(20, s.dur * pps) : x(s.at) + 11)
+    const est = t => t.length * 6.4
     const flush = nextAt => {
       if (!run.length) return
-      const endT = Math.max(...run.map(endOf)), room = (Math.min(nextAt, tMax) - endT) * pps
-      const parts = run.map(s => ({ t: label(s), g: isWater(s.k) ? `${s.k === 'bypass' ? '+' + trim(s.add) : trim(s.to)} g` : '' }))
-      if (room > 44) out.push({ x: x(endT) + (run[run.length - 1].dur ? 7 : 15), max: room - 12, parts })
+      const from = Math.max(...run.map(drawnEnd)) + 5, room = x(Math.min(nextAt, tMax)) - from - 8
+      const g = s => (isWater(s.k) ? `${s.k === 'bypass' ? '+' + trim(s.add) : trim(s.to)} g` : '')
+      let parts = run.map(s => ({ n: s.n, t: label(s), g: g(s) }))
+      const text = ps => ps.map(p => [p.t, p.g].filter(Boolean).join(' ')).join(' · ')
+      // Too long for the room: water steps keep only their grams.
+      if (est(text(parts)) > room && run.every(s => isWater(s.k))) parts = parts.map(p => ({ ...p, t: '' }))
+      if (room > 30 && est(text(parts)) <= room + 6) out.push({ x: from, max: room, parts })
       run = []
     }
     list.forEach(s => {
@@ -119,7 +132,7 @@ export function layoutPlan(m, W, opt = {}) {
   const hasWin = !m.after && m.max > m.min
   const fx = m.after ? x(m.last) : x(m.target)
   const what = END_WHAT[m.mode] || 'Finish'
-  const long = m.after ? `${clock(m.last)}` : `aim ${clock(m.target)}${hasWin ? ` · ${clock(m.min)}–${clock(m.max)}` : ''}`
+  const long = m.after ? `${clock(m.last)}` : `aim ${clock(m.target)}${hasWin ? ` · ${range(clock(m.min), clock(m.max))}` : ''}`
   const est = s => s.length * 6.3 + 8
   const rightX = (hasWin ? x(m.max) : fx) + 14, leftX = (hasWin ? x(m.min) : fx) - 14
   let flab
