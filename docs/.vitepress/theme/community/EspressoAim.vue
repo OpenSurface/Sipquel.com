@@ -30,13 +30,19 @@ const A = computed(() => {
   const tMax = m.s + m.tol + Math.max(6, m.s * 0.12), pps = pw / tMax, x = t => t * pps
   // The stop weight is the top of the scale; above it is room for the
   // callout, inside the plot and clear of the gridlines and their labels.
-  const CH = narrow ? Math.min(props.ch, 190) : props.ch, TOP = narrow ? 56 : 60, BOT = 10
+  // The plot keeps a shape a line can be read in: it grows with its width
+  // (about 3.4 : 1 at most), so a wide page does not draw one shallow line.
+  const CH = narrow ? Math.min(props.ch, 190) : Math.round(Math.min(300, Math.max(props.ch, pw / 3.4))), TOP = narrow ? 56 : 60, BOT = 10
   const gMax = m.yield
   const yv = g => TOP + (1 - g / gMax) * (CH - TOP - BOT)
   const ticks = []
   for (let t = 0; t <= tMax + 0.01; t += 5) ticks.push({ x: x(t), maj: t % 10 === 0, label: `${t} s`, zero: t === 0 })
+  // Even steps that end on the stop weight where one fits (36 g: 0, 12,
+  // 24, 36; 45 g: 0, 15, 30, 45); else every 10 g, leaving out the one whose
+  // label would touch the stop's.
+  const st = [10, 15, 12, 20, 5, 25].find(c => Math.abs(gMax / c - Math.round(gMax / c)) < 1e-6 && gMax / c >= 3 && gMax / c <= 6) || 10
   const hl = []
-  for (let g = 0; g < gMax - 6; g += 10) hl.push({ y: yv(g), g })
+  for (let g = 0; g < gMax - 1e-6; g += st) if (yv(g) - yv(gMax) >= 18) hl.push({ y: yv(g), g })
   hl.push({ y: yv(gMax), g: gMax, stop: true })
   const a = x(m.s - m.tol), b = x(m.s + m.tol), y0 = yv(0), cy = yv(m.yield), cx = x(m.s)
   // The average pace that meets the window: from the start to the stop
@@ -80,9 +86,9 @@ const pace = computed(() => `${A.value.slow.toFixed(1)}\u2009–\u2009${A.value.
             <filter :id="`${uid}g`" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4" /></filter>
           </defs>
           <line v-for="h in A.hl.filter(h => !h.stop)" :key="h.g" x1="0" :x2="A.pw" :y1="h.y" :y2="h.y" :stroke="`rgba(255,255,255,${h.g ? .05 : .11})`" />
-          <rect :x="A.a" :y="A.TOP - 18" :width="A.b - A.a" :height="A.CH - A.TOP + 18 - A.BOT" :fill="`url(#${uid}w)`" />
-          <line :x1="A.a" :x2="A.a" :y1="A.TOP - 18" :y2="A.CH - A.BOT" stroke="rgba(120,160,248,.5)" />
-          <line :x1="A.b" :x2="A.b" :y1="A.TOP - 18" :y2="A.CH - A.BOT" stroke="rgba(120,160,248,.5)" />
+          <rect :x="A.a" :y="A.cy" :width="A.b - A.a" :height="A.CH - A.cy - A.BOT" :fill="`url(#${uid}w)`" />
+          <line :x1="A.a" :x2="A.a" :y1="A.cy" :y2="A.CH - A.BOT" stroke="rgba(120,160,248,.5)" />
+          <line :x1="A.b" :x2="A.b" :y1="A.cy" :y2="A.CH - A.BOT" stroke="rgba(120,160,248,.5)" />
           <path :d="A.wedge" :fill="`url(#${uid}v)`" />
           <line x1="0" :y1="A.y0" :x2="A.a" :y2="A.cy" stroke="rgba(120,160,248,.45)" stroke-dasharray="3 4" />
           <line x1="0" :y1="A.y0" :x2="A.b" :y2="A.cy" stroke="rgba(120,160,248,.45)" stroke-dasharray="3 4" />
@@ -99,7 +105,7 @@ const pace = computed(() => `${A.value.slow.toFixed(1)}\u2009–\u2009${A.value.
       </div>
     </div>
     <div class="lane fin" aria-hidden="true">
-      <div class="lab">Pace</div>
+      <div class="lab">Time</div>
       <div class="body">
         <div class="win" :style="{ left: A.a + 'px', width: A.b - A.a + 'px' }" />
         <span class="tgt" :style="{ left: A.cx + 'px' }" />

@@ -14,6 +14,7 @@ import Ico from './Ico.vue'
 import MiniPlan from './MiniPlan.vue'
 import RecipeView from './RecipeView.vue'
 import { useNightPage } from './dark.mjs'
+import { browsing } from './state.mjs'
 import './recipes.css'
 
 useNightPage()
@@ -158,8 +159,10 @@ watch(words, w => {
 const detailEl = ref(null)
 let listY = 0
 // On a phone's list, the recipe last opened keeps a quiet mark after Back,
-// so the list shows where you were. It is kept for the tab's session: Back
-// may hand the page to VitePress's router, which draws it afresh.
+// so the list shows where you were. Back may hand the page to VitePress's
+// router, which draws it afresh, so the id is kept for the tab's session; it
+// is read back only when the page is returned to (Back or Forward), never on
+// a fresh visit.
 const lastId = ref(null)
 watch(lastId, v => { try { v && sessionStorage.setItem('rx-last', v) } catch {} })
 function pick(ev, it) {
@@ -219,10 +222,14 @@ function back() {
 }
 
 let mq = null
-const onMq = () => { phone.value = mq.matches }
+const onMq = () => { phone.value = mq.matches; nextTick(chipsScroll) }
 onMounted(() => {
   mq = matchMedia('(max-width: 900px)'); onMq(); mq.addEventListener('change', onMq)
-  try { lastId.value = sessionStorage.getItem('rx-last') } catch {}
+  // A history entry the page is returned to carries the scroll position it
+  // was left at (this page and VitePress's router both save it on leaving);
+  // a fresh visit's entry has none.
+  const returned = history.state && typeof history.state.scrollPosition === 'number'
+  if (returned) try { lastId.value = sessionStorage.getItem('rx-last') } catch {}
   readHash(); seen = location.hash
   // From a recipe's page ("All 3 immersion recipes"): that recipe stays
   // chosen, and a phone shows the list with its row in view, not the recipe again.
@@ -233,6 +240,8 @@ onMounted(() => {
     nextTick(() => { const el = document.querySelector(`.rx .row[href="/recipes/${from}"]`); el && el.scrollIntoView({ block: 'center' }) })
   }
   addEventListener('popstate', onPop); addEventListener('hashchange', onPop)
+  browsing.value = cat.value
+  nextTick(chipsScroll)
   // The head script hid the browser on a load with another tab in the hash,
   // so the server's pour-over list never shows (or takes a tap) first.
   nextTick(() => document.documentElement.classList.remove('rx-wait'))
@@ -240,6 +249,18 @@ onMounted(() => {
 // On a phone the chosen recipe takes the whole screen; the page header and
 // the sharing notes step aside (recipes.css, html.rx-detail).
 watch([view, phone], () => document.documentElement.classList.toggle('rx-detail', view.value === 'detail' && phone.value))
+watch(cat, c => { browsing.value = c; chipsEl.value && (chipsEl.value.scrollLeft = 0); nextTick(chipsScroll) })
+// The brewer chips scroll sideways on a narrow screen: the end that has more
+// fades, with a button there that scrolls on.
+const chipsEl = ref(null)
+const chipsMore = ref({ l: false, r: false })
+function chipsScroll() {
+  const el = chipsEl.value
+  if (!el) return
+  chipsMore.value = { l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }
+}
+function chipsOn() { const el = chipsEl.value; el && el.scrollBy({ left: el.clientWidth * 0.7, behavior: 'smooth' }) }
+onBeforeUnmount(() => { browsing.value = null })
 onBeforeUnmount(() => { mq && mq.removeEventListener('change', onMq); removeEventListener('popstate', onPop); removeEventListener('hashchange', onPop); document.documentElement.classList.remove('rx-detail') })
 
 // ---- compare: every recipe of the tab on one time scale -------------------
@@ -327,8 +348,11 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
     <section class="list" aria-label="Recipes">
       <div class="mtabs">
         <div class="seg" role="group" aria-label="Recipe type"><button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)">{{ CATEGORY_LABELS[c] }} <b :class="{ none: !qCounts[c] }">{{ qCounts[c] }}</b></button></div>
-        <div v-if="brewerCounts.length > 1" class="mchips" role="group" aria-label="Brewer">
-          <button v-for="b in brewerCounts" :key="b.k" type="button" class="chip" :class="{ zero: !b.n }" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><BrewerPhoto :item="b.item" class="xs" />{{ b.label }}<b>{{ b.n }}</b></button>
+        <div v-if="brewerCounts.length > 1" class="mchips-w" :class="{ 'more-l': chipsMore.l, 'more-r': chipsMore.r }">
+          <div ref="chipsEl" class="mchips" role="group" aria-label="Brewer" @scroll.passive="chipsScroll">
+            <button v-for="b in brewerCounts" :key="b.k" type="button" class="chip" :class="{ zero: !b.n }" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><BrewerPhoto :item="b.item" class="xs" />{{ b.label }}<b>{{ b.n }}</b></button>
+          </div>
+          <button type="button" class="mch-on" tabindex="-1" aria-hidden="true" @click="chipsOn"><Ico k="chev" /></button>
         </div>
       </div>
       <div class="lh">
@@ -342,7 +366,7 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       </div>
       <div v-if="mode === 'compare' && shown.length" ref="cmpBox" class="cmp" :class="{ wide: cmpWide }" tabindex="0" aria-label="The recipes on one time scale. Move the pointer, or use the arrow keys, to read each one's water at that time."
         @pointermove="cmpMove" @pointerdown="cmpMove" @pointerleave="cursor = null" @keydown="cmpKey">
-        <div class="cmp-bar"><span>Water against time, every recipe on one scale</span><div class="seg vsw" role="group" aria-label="Water scale"><button type="button" :aria-pressed="!same" @click="same = false">Own water</button><button type="button" :aria-pressed="same" @click="same = true">Same grams</button></div></div>
+        <div class="cmp-bar"><span>Water against time, on one time scale</span><div class="seg vsw" role="group" aria-label="Water scale"><button type="button" :aria-pressed="!same" @click="same = false">Own water</button><button type="button" :aria-pressed="same" @click="same = true">Same grams</button></div></div>
         <div class="cmp-ruler" aria-hidden="true"><span v-for="k in scale.ticks" :key="k.t" :class="{ e: k.x > cmpW - 24, off: cursor !== null && Math.abs(k.x - (cursor / scale.tMax) * cmpW) < 34 }" :style="{ left: k.x + 'px' }">{{ k.label }}</span><b v-if="cursor !== null" class="cmp-knob" :style="{ left: (cursor / scale.tMax) * 100 + '%' }">{{ cat === 'espresso' ? trim(cursor) + ' s' : clock(cursor) }}</b></div>
         <div class="cmp-rows">
           <a v-for="it in shown" :key="it.id" class="crow" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">

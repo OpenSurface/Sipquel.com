@@ -1,7 +1,7 @@
 <script setup>
 // A pour-over or immersion recipe's plan, drawn the way the recipe studio
-// draws its timeline: the water curve with its glow and a numbered marker at
-// each step, then Pours, Moves and Finish lanes. Drag (or use the arrow keys)
+// draws its timeline: the water curve with its glow and a guide at each
+// step, then the Pours lane, a lane for the other steps, and Finish. Drag (or use the arrow keys)
 // to move the playhead; the readout names the water and the step at that time.
 // Drawn at its own measured width, so labels keep their size on a phone.
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
@@ -69,9 +69,8 @@ function key(ev) {
   ev.preventDefault(); emit('scrub'); emit('update:t', Math.max(0, Math.min(L.value.tMax, go)))
 }
 
-const lanes = computed(() => [{ name: 'Pours', L: L.value.pours, pours: true }, ...(L.value.moves.clips.length ? [{ name: 'Moves', L: L.value.moves }] : [])])
+const lanes = computed(() => [{ name: 'Pours', L: L.value.pours, pours: true }, ...(L.value.moves.clips.length ? [{ name: L.value.moves.name, L: L.value.moves }] : [])])
 const on = s => cur.value && cur.value.at === s.at && cur.value.n === s.n
-const onAt = s => cur.value && cur.value.at === s.at
 </script>
 
 <template>
@@ -98,16 +97,12 @@ const onAt = s => cur.value && cur.value.at === s.at
           </defs>
           <line v-for="(h, i) in L.hlines" :key="'h' + i" x1="0" :x2="L.pw" :y1="h.y" :y2="h.y" :stroke="`rgba(255,255,255,${h.zero ? .11 : .05})`" />
           <line x1="0" :x2="L.pw" :y1="L.totalY" :y2="L.totalY" stroke="rgba(168,192,251,.38)" stroke-dasharray="3 4" />
-          <template v-for="mk in L.markers" :key="'l' + mk.n"><line v-if="Math.abs(mk.x - mk.gx) > 1" class="leader" :x1="mk.x" :y1="mk.top + 20" :x2="mk.gx" :y2="L.TOP - 6" /></template>
           <path :d="L.area" :fill="`url(#${uid}b)`" />
           <path :d="L.area" :fill="`url(#${uid}a)`" :clip-path="`url(#${uid}k)`" />
           <path :d="L.line" fill="none" stroke="#78a0f8" stroke-opacity=".55" stroke-width="7" :filter="`url(#${uid}g)`" :clip-path="`url(#${uid}k)`" />
           <path :d="L.line" fill="none" stroke="rgba(120,160,248,.5)" stroke-width="2" stroke-linejoin="round" />
           <path :d="L.line" fill="none" stroke="#a3bdff" stroke-width="2.4" stroke-linejoin="round" :clip-path="`url(#${uid}k)`" />
         </svg>
-        <div class="mks">
-          <span v-for="mk in L.markers" :key="mk.n" class="mk" :class="{ w: mk.water, on: onAt(mk) }" :style="{ '--c': `var(--k-${mk.f})`, left: mk.x + 'px', top: mk.top + 'px' }">{{ mk.n }}</span>
-        </div>
         <span v-for="y in L.ylabels" :key="y.g" class="ylab" :style="{ top: y.y + 'px' }">{{ y.g }}</span>
         <span class="tot" :style="{ top: L.totalY + 'px' }">{{ trim(m.total) }} g</span>
         <span v-for="n in L.nodes" :key="'n' + n.n" class="node" :style="{ left: n.x + 'px', top: n.y + 'px' }" />
@@ -130,7 +125,7 @@ const onAt = s => cur.value && cur.value.at === s.at
       <div class="body" data-scrub>
         <div v-if="L.finish.win" class="win" :style="{ left: L.finish.win.x + 'px', width: L.finish.win.w + 'px' }" />
         <span class="tgt" :style="{ left: L.finish.tgt + 'px' }" />
-        <span class="flab" :class="{ lf: L.finish.flab.left, two: L.finish.flab.two }" :style="{ left: L.finish.flab.x + 'px' }"><b v-if="L.finish.flab.what">{{ L.finish.flab.what }}</b><template v-if="L.finish.flab.what && !L.finish.flab.two"> · </template>{{ L.finish.flab.rest }}</span>
+        <span class="flab" :class="{ lf: L.finish.flab.left, two: L.finish.flab.two }" :style="{ left: L.finish.flab.x + 'px' }"><b v-if="L.finish.flab.what"><span v-if="L.finish.step" class="cn" :class="{ on: on(L.finish.step) }">{{ L.finish.step.n }}</span>{{ L.finish.flab.what }}</b><template v-if="L.finish.flab.what && !L.finish.flab.two"> · </template>{{ L.finish.flab.rest }}</span>
       </div>
     </div>
     <div class="phd" aria-hidden="true" :style="{ left: L.GUT + px + 'px' }"><span class="knob">{{ clock(tc) }}</span><span class="dot" :style="{ top: 28 + L.yv(g) - 6 + 'px' }" /></div>

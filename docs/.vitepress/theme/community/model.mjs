@@ -109,10 +109,15 @@ export function waterAt(m, t) {
 /** The step running (or last started) at time t. */
 export const stepAt = (m, t) => { let cur = null; for (const s of m.steps) if (s.at <= t) cur = s; return cur }
 // A length of time, never in the m:ss of a clock time: "10 s", "1 min 35 s", "2 min".
-export const span = n => { const t = Math.round(n); if (t < 60) return `${t} s`; const m = Math.floor(t / 60), r = t % 60; return r ? `${m} min ${r} s` : `${m} min` }
+export const span = n => { const t = Math.round(n); if (t < 60) return `${t}\u00a0s`; const m = Math.floor(t / 60), r = t % 60; return r ? `${m}\u00a0min ${r}\u00a0s` : `${m}\u00a0min` }
+// What a step does beyond its name. The amount it adds sits beside the name
+// ("Pour +60 g"), so a dilute, which only adds, says nothing more here.
 export const stepWhat = s => (isWater(s.k)
-  ? (s.k === 'bypass' ? `add ${trim(s.add)} g` : `to ${trim(s.to)} g${s.dur ? ` in ${span(s.dur)}` : ''}`)
+  ? (s.k === 'bypass' ? '' : `to ${trim(s.to)}\u00a0g${s.dur ? ` in ${span(s.dur)}` : ''}`)
   : (s.dur ? `for ${span(s.dur)}` : ''))
+// A recipe's own words with each number kept on the line of its unit:
+// "add 120 g" never breaks before its "g".
+export const nb = t => String(t || '').replace(/(\d)[ \t]+(?=(?:g|s|ml|min|rpm|µm|°C|°|%)(?![\p{L}\d]))/gu, '$1\u00a0')
 export const stepLabel = s => STEP_LABELS[s.k] || s.k
 
 /** One entry per catalogue item, with what the pages show and filter on. */

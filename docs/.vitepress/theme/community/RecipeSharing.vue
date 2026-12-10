@@ -2,16 +2,19 @@
 // "How sharing works" under the recipe browser: from this page to the panel
 // (save one, like it, or start a copy in the studio), and how to share your
 // own. Each panel screen is shown near its own size, so its words read. The
-// JSON is a real recipe file from the library, read at build.
+// JSON is a real recipe file from the library, of the method being browsed.
 import { RELEASED, BETA_URL } from '../site'
 import { REPO_URL } from '../../../../community/tools/labels.mjs'
 import Ico from './Ico.vue'
 import { sampleFile } from './sample.mjs'
+import { browsing } from './state.mjs'
+import { computed } from 'vue'
 
 const SUBMIT_FORM = `${REPO_URL}/issues/new?template=submit-recipe.yml`
 const COMMUNITY = '/screens/community-night.webp'
 const RATE = '/screens/rate-night.webp'
-const sample = sampleFile()
+// The example is a file of the method being browsed above.
+const sample = computed(() => sampleFile(browsing.value))
 </script>
 
 <template>
@@ -28,12 +31,16 @@ const sample = sampleFile()
           <p class="hw-2">Or start from a copy: <b>Open in Studio</b> makes a draft of a pour-over or immersion recipe in the <a href="/studio/" target="_self">recipe studio</a>. It runs in your browser, keeps drafts there, and opens a finished draft on your panel.</p>
         </div>
         <figure class="hw-f comm-f">
-          <!-- Two crops of one capture: the top, where the recipe's figures are,
-               and the bottom, with its actions. The plan between them is left
-               out: at this size its axis reads as a stack of numbers. -->
-          <div class="bez comm"><img class="cut top" :src="COMMUNITY" width="524" height="214" loading="lazy" decoding="async" alt="The top of the panel’s Community recipes screen: the Pour-over tab chosen, a recipe’s name and author, then its coffee, water, ratio and time."></div>
-          <div class="bez comm"><img class="cut bot" :src="COMMUNITY" width="524" height="112" loading="lazy" decoding="async" alt="The bottom of the same screen: Saves a new recipe, without a coffee or grinder preset, then Rate and Save to my recipes."></div>
-          <figcaption class="fine-c">The panel’s Community screen, a firmware render: the top, with the recipe’s figures, and the bottom, with its actions.</figcaption>
+          <!-- One panel, two parts of one capture: the top, where the recipe's
+               figures are, and the bottom, with its actions. The plan between
+               them is left out (at this size its axis is a stack of numbers):
+               the card fades out under the figures and back in over the actions. -->
+          <div class="bez comm">
+            <div class="cut top"><img :src="COMMUNITY" width="524" height="524" loading="lazy" decoding="async" alt="The top of the panel’s Community recipes screen: the Pour-over tab chosen, a recipe’s name and author, then its coffee, water, ratio and time."><i class="sbar" aria-hidden="true" /></div>
+            <div class="cut-gap" aria-hidden="true"><span /></div>
+            <div class="cut bot"><img :src="COMMUNITY" width="524" height="524" loading="lazy" decoding="async" alt="The bottom of the same screen: Saves a new recipe, without a coffee or grinder preset, then Rate and Save to my recipes."></div>
+          </div>
+          <figcaption class="fine-c">The panel’s Community screen with a sample recipe, a firmware render: its figures at the top, its actions at the bottom.</figcaption>
         </figure>
       </article>
       <article class="hw hw-row flip">

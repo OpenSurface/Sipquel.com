@@ -4,7 +4,7 @@
 // detail pane (/recipes/) and on the recipe's own page (/recipes/<id>).
 // Recipe text only through interpolation, never v-html.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CATEGORY_LABELS, count, endWords, range, clock, isWater, longDate, brewerModel, stepAt, stepLabel, stepWhat, studioUrl, jsonUrl, pageUrl, trim, waterAt, family } from './model.mjs'
+import { CATEGORY_LABELS, count, endWords, range, clock, isWater, longDate, brewerModel, stepAt, stepLabel, stepWhat, nb, studioUrl, jsonUrl, pageUrl, trim, waterAt, family } from './model.mjs'
 import { issueUrl, reportUrl, submitUrl } from '../../../../community/tools/labels.mjs'
 import { credit } from './credit.mjs'
 import { RELEASED } from '../site'
@@ -63,31 +63,34 @@ const facts = computed(() => {
   ]
 })
 
-// The figures sit on a grid of equal columns. The column count follows the
-// pane (four widths, set in recipes.css), and a short last row stretches its
-// cells across the leftover columns, so no figure stands alone beside empty
-// cells and every column lines up with the one above.
+// The figures sit in rows that each fill the pane's width. The number per
+// row follows the pane (four widths, set in recipes.css); a short last row
+// shares the width equally between its own figures, so five figures in rows
+// of three read 3 + 2, each half of the width, never a gap beside them.
 //   xl  over 900 px: all in one row (up to six)
 //   l   701-900 px:  one row up to five, else rows of three
 //   m   471-700 px:  one row up to four, else rows of three (four for 7 or 8)
-//   s   470 px down: rows of three (two for four or six figures)
+//   s   470 px down: rows of two up to six, else three
+// The grid has as many columns as both row lengths divide (six for 3 + 2).
 const TIERS = {
   xl: n => (n <= 6 ? n : Math.ceil(n / 2)),
   l: n => (n <= 5 ? n : n <= 6 ? 3 : 4),
   m: n => (n <= 4 ? n : n <= 6 ? 3 : 4),
-  s: n => (n <= 3 ? n : n === 4 || n === 6 ? 2 : 3),
+  s: n => (n <= 3 ? n : n <= 6 ? 2 : 3),
 }
-function fill(n, c) {
-  const sp = Array(n).fill(1), r = n % c
-  if (r) for (let k = 0; k < c - r; k++) sp[n - 1 - (k % r)]++
-  return sp
+const gcd = (a, b) => (b ? gcd(b, a % b) : a)
+function rowsOf(n, c) {
+  const last = n - c * (Math.ceil(n / c) - 1)
+  const G = (c * last) / gcd(c, last)
+  return { G, sp: Array.from({ length: n }, (_, i) => (i >= n - last && last < c ? G / last : G / c)), one: G / c }
 }
 const grid = computed(() => {
   const n = facts.value.length, style = {}, cells = facts.value.map(() => ({ style: {}, cls: [] }))
   for (const [t, f] of Object.entries(TIERS)) {
-    const c = f(n), sp = fill(n, c)
-    style[`--c-${t}`] = c
-    sp.forEach((w, i) => { cells[i].style[`--a-${t}`] = w; if (w > 1) cells[i].cls.push(`w-${t}`) })
+    const { G, sp, one } = rowsOf(n, f(n))
+    style[`--c-${t}`] = G
+    // A figure two columns wide or more keeps its notes on one line.
+    sp.forEach((w, i) => { cells[i].style[`--a-${t}`] = w; if (w >= one * 2) cells[i].cls.push(`w-${t}`) })
   }
   return { style, cells }
 })
@@ -148,7 +151,7 @@ const mon = computed(() => {
 <template>
   <div class="rv" :class="{ 'is-page': page, 'is-esp': esp }">
     <div v-if="!page" class="dback"><button type="button" class="btn g" @click="emit('back')"><Ico k="chevl" />{{ cat }}</button></div>
-    <header class="dh" :class="{ many: liked && studio }">
+    <header class="dh">
       <BrewerPhoto :item="item" class="lg" />
       <div class="dt">
         <div class="kick"><span class="pill">{{ cat }}</span><span>{{ kicker }}</span></div>
@@ -157,24 +160,33 @@ const mon = computed(() => {
         <div class="by2">
           <span v-if="sharedBy">Shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></span>
           <span v-else>Shared by the Sipquel project</span><span><span class="sq-sr">, </span>added {{ longDate(r.added) }}</span>
+          <!-- The like sits with who shared the recipe, so the header's
+               actions are the same two on every recipe and the title keeps its room. -->
+          <a v-if="liked" class="lkc" :href="issueUrl(item.issue)" rel="noopener" title="Like it with a thumbs-up on its GitHub issue" :aria-label="`Like on GitHub, ${count(item.likes)} ${item.likes === 1 ? 'like' : 'likes'}`"><Ico k="heart" /><b>{{ count(item.likes) }}</b><span>Like</span></a>
         </div>
       </div>
-      <div class="dacts" :class="{ solo: !liked && !studio }">
-        <a v-if="liked" class="btn s like" :href="issueUrl(item.issue)" rel="noopener" title="Like it with a thumbs-up on its GitHub issue" :aria-label="`Like on GitHub, ${count(item.likes)} ${item.likes === 1 ? 'like' : 'likes'}`"><Ico k="heart" /><span class="lk-v">Like</span><b class="lk-n">{{ count(item.likes) }}</b></a>
+      <div class="dacts" :class="{ solo: !studio }">
         <a v-if="studio" class="btn p" :href="studio" target="_self"><Ico k="studio" />Open in Studio</a>
         <a v-if="!page" class="ib xp" :href="pageUrl(item)" title="Open the recipe’s own page" aria-label="Open the recipe’s own page"><Ico k="expand" /></a>
       </div>
     </header>
-    <p v-if="r.description" class="desc">{{ r.description }}</p>
+    <p v-if="r.description" class="desc">{{ nb(r.description) }}</p>
     <dl class="facts" :style="grid.style">
       <div v-for="(f, i) in facts" :key="f.k" :class="grid.cells[i].cls" :style="grid.cells[i].style"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
     </dl>
 
-    <section v-if="esp && m.s" class="tlc" aria-label="The aim">
+    <section v-if="esp && m.s" class="tlc aimc" aria-label="The aim">
       <div class="tlh"><b>The aim</b><span class="meta">Stop weight and time window</span></div>
-      <EspressoAim :item="item" :ch="page ? 240 : 210" />
-      <p class="tln">A recipe sets the stop weight and the time window, so that is what is drawn; the wedge is the average pace that stops inside the window (a real shot starts slower, after its first drips). Pressure and flow come from the machine’s profile.
-        <template v-if="r.profile"> This one names {{ r.profile }}.</template><template v-else> This one names none, so the panel keeps its current profile.</template></p>
+      <div class="aim-b">
+        <EspressoAim :item="item" :ch="page ? 250 : 210" />
+        <!-- What the chart draws, each beside its own mark. -->
+        <dl class="aim-k">
+          <div class="k-stop"><dt><i aria-hidden="true" />Stop</dt><dd>{{ trim(r.yield) }}&nbsp;g</dd><dd class="sub">{{ trim(r.dose) }}&nbsp;g in, a 1:{{ trim(r.yield / r.dose) }} ratio. The panel stops the shot at this weight.</dd></div>
+          <div class="k-win"><dt><i aria-hidden="true" />Window</dt><dd>{{ range(trim(m.s - m.tol), trim(m.s + m.tol)) }}&nbsp;s</dd><dd class="sub">When the stop should come. The panel’s pace reads <span class="nw">“Aim {{ m.s.toFixed(1) }}&nbsp;±&nbsp;{{ m.tol.toFixed(1) }}&nbsp;s”</span>.</dd></div>
+          <div class="k-pace"><dt><i aria-hidden="true" />Average pace</dt><dd>{{ range((r.yield / (m.s + m.tol)).toFixed(1), (r.yield / (m.s - m.tol)).toFixed(1)) }}&nbsp;g/s</dd><dd class="sub">From the first second to the stop, inside the window. A real shot starts slower, after its first drips.</dd></div>
+        </dl>
+      </div>
+      <p class="tln">Pressure and flow come from the machine’s profile.<template v-if="r.profile"> This recipe names {{ r.profile }}.</template><template v-else> This recipe names none, so the panel keeps its current profile.</template></p>
     </section>
     <section v-else-if="!esp && m.steps.length" ref="card" class="tlc" aria-label="The plan">
       <div class="tlh">
@@ -191,27 +203,16 @@ const mon = computed(() => {
         <span class="meta">Drag the plan, or use the arrow keys, to read the water at any moment.</span></div>
     </section>
 
-    <div class="cols">
-      <section class="cl">
-        <template v-if="esp">
-          <h3>The shot</h3>
-          <ul class="aimlist">
-            <li><Ico k="cup" /><span><b>{{ trim(r.dose) }} g in, stop at {{ trim(r.yield) }} g</b><span>A 1:{{ trim(r.yield / r.dose) }} ratio. The stop follows the yield.</span></span></li>
-            <li v-if="m.s"><Ico k="clock" /><span><b>{{ range(trim(m.s - m.tol), trim(m.s + m.tol)) }} s</b><span>The window the panel’s pace reads: “Aim {{ m.s.toFixed(1) }} ± {{ m.tol.toFixed(1) }} s”.</span></span></li>
-            <li><Ico k="therm" /><span><b>{{ r.temp !== undefined ? `${trim(r.temp)} °C` : 'Machine profile temperature' }}</b><span>{{ r.temp !== undefined ? 'Brew temperature for the machine.' : 'No temperature in the recipe: the machine profile’s is used.' }}</span></span></li>
-          </ul>
-        </template>
-        <template v-else>
-          <h3>Steps <span class="meta">{{ m.steps.length }}</span></h3>
-          <ol class="steps">
-            <li v-for="s in m.steps" :key="s.n" :class="{ on: cur && cur.at === s.at }" :style="{ '--c': `var(--k-${family(s.k)})` }">
-              <button type="button" class="st-t" :aria-label="`Move the playhead to step ${s.n}, ${clock(s.at)}`" @click="seek(s)">{{ clock(s.at) }}</button>
-              <span class="st-i" aria-hidden="true"><Ico :k="s.k" /><i>{{ s.n }}</i></span>
-              <span class="st-m"><b><span class="sq-sr">Step {{ s.n }}: </span>{{ stepLabel(s) }}</b><span v-if="stepWhat(s)" class="st-w">{{ stepWhat(s) }}</span><span v-if="s.text" class="st-x">{{ s.text }}</span></span>
-              <span v-if="isWater(s.k)" class="st-g">+{{ trim(s.add) }} g</span>
-            </li>
-          </ol>
-        </template>
+    <div class="cols" :class="{ solo: esp }">
+      <section v-if="!esp" class="cl">
+        <h3>Steps <span class="meta">{{ m.steps.length }}</span></h3>
+        <ol class="steps">
+          <li v-for="s in m.steps" :key="s.n" :class="{ on: cur && cur.at === s.at }" :style="{ '--c': `var(--k-${family(s.k)})` }">
+            <button type="button" class="st-t" :aria-label="`Move the playhead to step ${s.n}, ${clock(s.at)}`" @click="seek(s)">{{ clock(s.at) }}</button>
+            <span class="st-i" aria-hidden="true"><Ico :k="s.k" /><i>{{ s.n }}</i></span>
+            <span class="st-m"><span class="st-l"><b><span class="sq-sr">Step {{ s.n }}: </span>{{ stepLabel(s) }}</b><span v-if="isWater(s.k)" class="st-g">+{{ trim(s.add) }}&nbsp;g</span></span><span v-if="stepWhat(s)" class="st-w">{{ stepWhat(s) }}</span><span v-if="s.text" class="st-x">{{ nb(s.text) }}</span></span>
+          </li>
+        </ol>
       </section>
       <aside class="cr">
         <div class="onp">

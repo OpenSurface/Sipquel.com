@@ -33,17 +33,16 @@ let ro = null
 watch(rulerEl, el => { ro && ro.disconnect(); if (el) { const set = () => { rulerW.value = el.clientWidth || 720 }; set(); ro = new ResizeObserver(set); ro.observe(el) } })
 onBeforeUnmount(() => ro && ro.disconnect())
 const inCat = computed(() => (item.value ? ITEMS.filter(i => i.category === item.value.category) : []))
-// Up to four of its kind, the same brewer first. A pour-over or immersion
-// recipe heads the list as "This recipe", so its plan compares with theirs;
-// an espresso recipe's own aim is already drawn above, so only others show.
+// Up to four of its kind, the same brewer first, under "This recipe", all on
+// one time scale, so its plan (or an espresso recipe's aim) compares with theirs.
 const more = computed(() => {
   const it = item.value
   if (!it) return null
   const others = inCat.value.filter(i => i.id !== it.id).sort((a, b) => (a.brewer === it.brewer ? 0 : 1) - (b.brewer === it.brewer ? 0 : 1)).slice(0, 4)
   if (!others.length) return null
   const same = others.every(i => i.brewer === it.brewer) && BREWER_LABELS[it.brewer]
-  const self = !it.m.espresso
-  const rows = self ? [it, ...others] : others
+  const self = true
+  const rows = [it, ...others]
   // One very long recipe (a 9-minute press) must not crush the rest: past
   // twice the next longest, the scale follows the next one and it runs off.
   // The recipe the page is about always fits whole.

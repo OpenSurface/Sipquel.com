@@ -1,29 +1,10 @@
 // The plan's layout, laid out like the recipe studio's timeline: a time
-// ruler, a marker at the start of every step, the water curve, then the
-// Pours, Moves and Finish lanes. Pure: the same numbers on the server and in
+// ruler, a guide at the start of every step, the water curve, then the
+// Pours, Steps (or Moves, Waits) and Finish lanes. Pure: the same numbers on the server and in
 // the browser, for a given width.
 import { END_WHAT, STEP_LABELS, clock, family, isWater, range, span, trim } from './model.mjs'
 
-const SP = 26 // markers (20 px) are never closer than this, centre to centre: a clear gap between them
 const label = s => STEP_LABELS[s.k] || s.k
-
-// Markers sit at their step's own time. Two that would touch take rows, one
-// under the other, so none is pushed away from its time and none needs a
-// leader. Only past four rows (never in today's library) is a marker moved,
-// to the first free place right of its time, with a short leader back to it.
-function pack(xs, width) {
-  const count = xs.length, MAXR = 4
-  if (!count) return { x: [], row: [], rows: 1 }
-  const x = [], row = [], ends = []
-  for (let i = 0; i < count; ++i) {
-    const at = Math.min(width, Math.max(0, xs[i]))
-    let r = ends.findIndex(e => at - e >= SP)
-    if (r < 0 && ends.length < MAXR) r = ends.length
-    if (r < 0) { r = ends.indexOf(Math.min(...ends)); x[i] = ends[r] + SP } else x[i] = at
-    row[i] = r; ends[r] = x[i]
-  }
-  return { x, row, rows: ends.length }
-}
 
 export function layoutPlan(m, W, opt = {}) {
   const GUT = opt.gut ?? 66, PADR = 18
@@ -38,13 +19,11 @@ export function layoutPlan(m, W, opt = {}) {
   const pps = pw / tMax
   const x = t => t * pps
   const xs = m.steps.map(s => x(s.at))
-  const packed = pack(xs, pw)
-  const rowsExtra = (packed.rows - 1) * 24
-  // The total's tag sits above the level line at the right edge; markers
-  // there (WAC's 6 and 7 stacked) push the plot down so the tag clears them.
-  const rightLow = Math.max(0, ...packed.x.map((v, i) => (v > pw - 70 ? 30 + packed.row[i] * 24 : 0)))
-  const TOP = Math.max(46 + rowsExtra, rightLow + 26), BOT = 10
-  const CH = (opt.ch ?? 210) + TOP - 46
+  // Each step is numbered once, on its block in the Pours or Steps lane; in
+  // the plot it is a dashed guide at its time. Above the curve is only the
+  // room the total's tag needs.
+  const TOP = 36, BOT = 10
+  const CH = opt.ch ?? 210
   const total = m.total || 1
   const yv = g => TOP + (1 - g / total) * (CH - TOP - BOT)
   const gstep = total <= 150 ? 25 : total <= 320 ? 50 : total <= 700 ? 100 : 200
@@ -67,9 +46,6 @@ export function layoutPlan(m, W, opt = {}) {
   const area = `${line}L${x(tMax)} ${yv(0)}L${x(0)} ${yv(0)}Z`
   const hlines = [], ylabels = []
   for (let g = 0; g <= total + 0.01; g += gstep) { hlines.push({ y: yv(g), zero: g === 0 }); ylabels.push({ y: yv(g), g }) }
-  // Every marker carries its step's number, as the lanes and the steps list
-  // do, ringed in its step's family colour.
-  const markers = m.steps.map((s, i) => ({ n: s.n, at: s.at, x: packed.x[i], gx: xs[i], top: 10 + packed.row[i] * 24, water: isWater(s.k), f: family(s.k) }))
   const guides = [...new Set(xs.map(v => Math.round(v * 2) / 2))]
 
   // Lanes: a clip per step, its length the step's duration. A block wide
@@ -143,7 +119,17 @@ export function layoutPlan(m, W, opt = {}) {
     under.forEach(u => { u.y = y0 + u.line * CAP })
     return { clips: cs, under, bare, rows, h: PADT * 2 + rows * H + (rows - 1) * RG + lines * CAP + (lines ? 2 : 0), mid: PADT + H / 2 }
   }
-  const W1 = m.steps.filter(s => isWater(s.k)), M1 = m.steps.filter(s => !isWater(s.k))
+  const W1 = m.steps.filter(s => isWater(s.k))
+  let M1 = m.steps.filter(s => !isWater(s.k))
+  // A recipe whose only other step is a mark at its end (4:6's Lift at 3:30)
+  // gives it no lane of its own: the Finish lane names it, with its number.
+  const endAt = m.after ? m.last : m.target
+  const folded = M1.length === 1 && !M1[0].dur && Math.abs(M1[0].at - endAt) <= 1 ? M1[0] : null
+  if (folded) M1 = []
+  // The second lane is named for what it holds: Moves, Waits or Events, or
+  // Steps when it holds more than one kind.
+  const fams = [...new Set(M1.map(s => family(s.k)))]
+  const otherName = fams.length === 1 ? { move: 'Moves', wait: 'Waits', event: 'Events' }[fams[0]] : 'Steps'
   // The drawdown after the last pour, named so it never reads as a start time.
   const lw = W1.length ? W1[W1.length - 1].at + W1[W1.length - 1].dur : 0
   const ddEnd = m.min || m.finish
@@ -153,14 +139,15 @@ export function layoutPlan(m, W, opt = {}) {
   // Finish: the window, the target, and a label on whichever side has room.
   const hasWin = !m.after && m.max > m.min
   const fx = m.after ? x(m.last) : x(m.target)
-  const what = END_WHAT[m.mode] || 'Finish'
+  const what = (folded && STEP_LABELS[folded.k]) || END_WHAT[m.mode] || 'Finish'
+  const cn = folded ? 3 : 0 // the folded step's number chip, in characters
   const long = m.after ? `${clock(m.last)}` : `aim ${clock(m.target)}${hasWin ? ` · ${range(clock(m.min), clock(m.max))}` : ''}`
   const est = s => s.length * 6.3 + 8
   const rightX = (hasWin ? x(m.max) : fx) + 14, leftX = (hasWin ? x(m.min) : fx) - 14
   // One line where it fits, beside the window; else what ends the brew over
   // the times, on two lines; only then the times alone.
-  const full = `${what} · ${long}`
-  const two = Math.max(what.length * 6.6, long.length * 5.9) + 8
+  const full = `${'n'.repeat(cn)}${what} · ${long}`
+  const two = Math.max((what.length + cn) * 6.6, long.length * 5.9) + 8
   let flab
   if (rightX + est(full) < pw) flab = { x: rightX, left: false, what, rest: long }
   else if (leftX - est(full) > 0) flab = { x: leftX, left: true, what, rest: long }
@@ -168,10 +155,11 @@ export function layoutPlan(m, W, opt = {}) {
   else if (leftX - two > 0) flab = { x: leftX, left: true, what, rest: long, two: true }
   else if (leftX - est(long) > 0) flab = { x: leftX, left: true, what: '', rest: long }
   else flab = { x: Math.max(4, leftX), left: leftX > 40, what: '', rest: clock(m.after ? m.last : m.target) }
-  const finish = { win: hasWin ? { x: x(m.min), w: (m.max - m.min) * pps } : null, tgt: fx, flab }
+  if (folded && !flab.what) flab.what = what
+  const finish = { win: hasWin ? { x: x(m.min), w: (m.max - m.min) * pps } : null, tgt: fx, flab, step: folded ? { n: folded.n, at: folded.at, k: folded.k, f: family(folded.k) } : null }
 
   return {
-    GUT, pw, tMax, pps, CH, TOP, x, yv, ticks, line, area, nodes, hlines, ylabels, markers, guides, rows: packed.rows,
-    totalY: yv(total), pours: lane(W1, true), moves: lane(M1, false), drawdown, finish,
+    GUT, pw, tMax, pps, CH, TOP, x, yv, ticks, line, area, nodes, hlines, ylabels, guides,
+    totalY: yv(total), pours: lane(W1, true), moves: { ...lane(M1, false), name: otherName }, drawdown, finish,
   }
 }

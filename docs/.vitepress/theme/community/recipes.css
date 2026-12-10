@@ -190,11 +190,13 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .moved { margin: 0 16px 10px 18px; padding: 8px 12px; border-radius: 10px; background: var(--sky-soft); color: var(--sky-2); font-size: 12.5px; line-height: 1.45; }
 
 /* compare: the list on one time scale */
-.rx .app.is-compare .list { grid-column: 2 / 4; }
+.rx .app.is-compare .list { grid-column: 2 / 4; border-radius: 0 20px 20px 0; }
+/* The list scrolls inside the card: its own rounded corners keep the
+   sticky search bar and ruler inside the card's. */
 .rx .app.is-compare > .detail { display: none; }
 .rx .app.is-compare::after { display: none; }
 .rx .cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 10px; font-size: 12px; color: var(--ink-3); }
-.rx .cmp { --cp: 16px; --ci: 0px; position: relative; padding: 0 var(--cp) 12px; outline-offset: -2px; touch-action: pan-y; }
+.rx .cmp { --cp: 16px; --ci: 0px; --bx: 6px; position: relative; padding: 0 var(--cp) 12px; outline-offset: -2px; touch-action: pan-y; }
 .rx .cmp-ruler { position: sticky; top: 64px; z-index: 2; height: 24px; margin: 0 0 4px var(--ci); border-bottom: 1px solid var(--line-2); background: var(--p1); }
 .rx .cmp-ruler span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .rx .cmp-ruler span:first-child { transform: none; }
@@ -203,15 +205,19 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .cmp-ruler span.off { opacity: 0; }
 .rx .cmp-knob { position: absolute; top: 2px; transform: translateX(-50%); padding: 1px 6px; border-radius: 5px; background: #fff; color: #0b0c0f; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; z-index: 1; }
 .rx .cmp-rows { position: relative; display: grid; gap: 2px; margin: 0 calc(-1 * var(--cp)); padding: 0 var(--cp); isolation: isolate; }
-.rx .crow { position: relative; display: block; padding: 8px 0 6px; border-bottom: 1px solid var(--line); }
+.rx .crow { position: relative; display: block; padding: 8px 0 6px; }
+/* Every row's divider and the chosen row's band run the same width, a
+   little past the rows' content and well inside the card. */
+.rx .crow::after { content: ''; position: absolute; left: calc(-1 * var(--bx)); right: calc(-1 * var(--bx)); bottom: -1px; border-bottom: 1px solid var(--line); }
+.rx .crow:last-child::after { display: none; }
 .rx .crow:hover .crow-h b { color: #fff; }
 .rx .crow-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
 .rx .crow-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
 .rx .crow-h b { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
 .rx .crow-f { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The chosen recipe: a tinted band with the accent bar, as in the list. */
-.rx .crow.on { border-bottom-color: transparent; }
-.rx .crow.on::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(6px - var(--cp)); border-radius: 12px; background: linear-gradient(90deg, rgba(120, 160, 248, .14), rgba(120, 160, 248, .04)); box-shadow: inset 3px 0 0 var(--sky), inset 0 0 0 1px rgba(120, 160, 248, .22); }
+.rx .crow.on::after, .rx .crow:has(+ .crow.on)::after { display: none; }
+.rx .crow.on::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--bx)); border-radius: 12px; background: linear-gradient(90deg, rgba(120, 160, 248, .14), rgba(120, 160, 248, .04)); box-shadow: inset 3px 0 0 var(--sky), inset 0 0 0 1px rgba(120, 160, 248, .22); }
 .rx .crow.on .crow-f { color: var(--ink-2); }
 /* Wide: name and figures in their own column, the curve beside them, taller. */
 .rx .cmp.wide { --ci: 250px; }
@@ -256,12 +262,16 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 /* "Shared by … · added …": the dot belongs to the second part and sits in the
    gap before it. When the second part wraps, its dot falls left of the line
    and is clipped, so a byline never ends or starts on a dot. */
-.rx .by2 { display: flex; flex-wrap: wrap; column-gap: 15px; overflow: hidden; }
+.rx .by2 { display: flex; flex-wrap: wrap; column-gap: 15px; row-gap: 4px; overflow: hidden; }
 .rx .by2 > span { position: relative; }
 .rx .by2 > span + span::before { content: ''; position: absolute; left: -9px; top: 50%; width: 3px; height: 3px; margin-top: -1px; border-radius: 50%; background: var(--ink-4); }
 .rx .dacts { display: flex; gap: 8px; align-items: center; align-self: flex-start; margin-top: 2px; }
-.rx .like svg.i { color: var(--sky); }
-.rx .like .lk-n { margin-left: 2px; padding-left: 9px; border-left: 1px solid var(--line-2); color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rx .by2 { align-items: center; }
+.rx .by2 > .lkc { display: inline-flex; align-items: center; gap: 5px; height: 22px; margin-left: -3px; padding: 0 8px 0 7px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--p2); color: var(--ink-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; transition: border-color .15s, color .15s; }
+.rx .by2 > .lkc::before { display: none; }
+.rx .by2 > .lkc svg.i { width: 12px; height: 12px; color: var(--sky); }
+.rx .by2 > .lkc span { padding-left: 6px; border-left: 1px solid var(--line-2); color: var(--sky-2); }
+.rx .by2 > .lkc:hover { border-color: rgba(120, 160, 248, .5); color: var(--ink); text-decoration: none; }
 .rx .xp { border: 1px solid var(--line-2); }
 .rx .desc { margin: 18px 0 0; max-width: 760px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
 .rx .facts { display: grid; grid-template-columns: repeat(var(--c-xl), minmax(0, 1fr)); gap: 1px; margin: 20px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--line); overflow: hidden; }
@@ -301,13 +311,6 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .tlh { padding-top: 10px; padding-bottom: 10px; }
   .rx .dn, .rx .is-page .dn { font-size: 27px; }
   .rx .kick { flex-wrap: wrap; row-gap: 4px; }
-  .rx .dh:not(.many) .dacts:has(.btn.p) .btn.s.like .lk-v { display: none; }
-  .rx .dh:not(.many) .dacts:has(.btn.p) .btn.s.like .lk-n { margin: 0; padding: 0; border: 0; }
-  /* A like count beside Open in Studio would squeeze the title: the
-     actions take their own row under it, the expand button at its end. */
-  .rx .dh.many { flex-wrap: wrap; align-items: flex-start; }
-  .rx .dh.many .dacts { order: 3; width: 100%; margin: 0; }
-  .rx .dh.many .dacts .xp { margin-left: auto; }
 }
 @container det (max-width: 520px) {
   .rx .dh { flex-wrap: wrap; align-items: flex-start; }
@@ -321,6 +324,36 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .cr { display: block !important; }
 }
 .rx .facts dt { white-space: nowrap; }
+
+/* the aim: the chart, and beside it (or under it) what it draws */
+.rx .aim-k { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.rx .aim-k > div { min-width: 0; padding: 12px 18px 13px; }
+.rx .aim-k > div + div { border-left: 1px solid var(--line); }
+.rx .aim-k dt { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.rx .aim-k dt i { flex: none; width: 14px; height: 10px; }
+.rx .aim-k .k-stop dt i { height: 0; border-top: 2px dashed rgba(168, 192, 251, .75); }
+.rx .aim-k .k-win dt i { border: 1px solid rgba(76, 195, 138, .7); border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(76, 195, 138, .3) 0 1.5px, transparent 1.5px 4px); }
+.rx .aim-k .k-pace dt i { clip-path: polygon(0 100%, 100% 0, 100% 45%); background: linear-gradient(45deg, rgba(120, 160, 248, .2), rgba(120, 160, 248, .85)); }
+.rx .aim-k dd { margin: 4px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rx .aim-k .nw { white-space: nowrap; }
+.rx .aim-k dd.sub { margin-top: 3px; font-size: 12.5px; font-weight: 400; letter-spacing: 0; line-height: 1.45; color: var(--ink-3); white-space: normal; }
+@container det (min-width: 980px) {
+  .rx .aim-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30%); }
+  .rx .aim-k { grid-template-columns: minmax(0, 1fr); align-content: start; border-top: 0; border-left: 1px solid var(--line); }
+  .rx .aim-k > div { padding: 16px 20px; }
+  .rx .aim-k > div + div { border-left: 0; border-top: 1px solid var(--line); }
+}
+@container det (max-width: 560px) {
+  .rx .aim-k { grid-template-columns: minmax(0, 1fr); }
+  .rx .aim-k > div { padding: 10px 18px; }
+  .rx .aim-k > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .rx .aim-k dd { display: inline; margin-left: 0; font-size: 16px; }
+  .rx .aim-k dd.sub { display: block; }
+}
+/* An espresso recipe has no steps list: the panel notes take the width. */
+.rx .cols.solo { grid-template-columns: minmax(0, 1fr) !important; }
+.rx .cols.solo .cr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+.rx .cols.solo .cr .onp { grid-row: span 4; }
 
 /* the plan */
 .rx .tlc { margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #111216, #0e0f12); overflow: hidden; }
@@ -354,7 +387,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .ruler { position: relative; height: 28px; margin-left: var(--gut); border-bottom: 1px solid var(--line); cursor: ew-resize; }
 .rx .tl .ruler span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; transition: opacity .1s; }
 .rx .tl .ruler span { white-space: nowrap; }
-.rx .tl .ruler span.z { transform: none; color: var(--ink-2); font-weight: 600; }
+.rx .tl .ruler span.z { transform: none; }
 .rx .tl .ruler span.e { transform: translateX(-100%); }
 .rx .tl .ruler span.off { opacity: 0; }
 .rx .tl .ruler i { position: absolute; bottom: 0; width: 1px; height: 4px; background: var(--line-2); }
@@ -369,21 +402,12 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .lane > .lab small { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-4); }
 .rx .tl .lane > .body { position: relative; flex: 1; min-width: 0; cursor: ew-resize; }
 .rx .tl svg.curve { position: absolute; left: 0; top: 0; overflow: visible; }
-.rx .tl .leader { stroke: rgba(255, 255, 255, .2); stroke-width: 1; }
 .rx .tl .ylab { position: absolute; left: -48px; width: 38px; text-align: right; transform: translateY(-50%); font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .rx .tl.narrow .ylab { left: -40px; width: 32px; font-size: 10px; }
 .rx .tl.narrow .clip { height: 34px; }
 .rx .tl .tot { position: absolute; right: 8px; transform: translateY(calc(-100% - 9px)); padding: 0 4px; border-radius: 4px; background: rgba(14, 15, 18, .85); font-size: 11px; line-height: 15px; color: var(--sky-2); font-weight: 600; }
 .rx .tl .tot.dim { color: var(--ink-3); font-weight: 500; }
-.rx .tl .pace { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, -24deg)); transform-origin: center; padding: 1px 6px; border-radius: 5px; background: rgba(14, 15, 18, .8); font-size: 11px; color: var(--sky-2); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
-.rx .tl .mks { position: absolute; left: 0; right: 0; top: 0; height: 0; }
-.rx .tl .mk { position: absolute; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1.3px solid var(--ink-3); font-size: 10.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; z-index: 2; }
-.rx .tl .mk svg { width: 12px; height: 12px; }
-.rx .tl .mk svg path { fill: none; stroke: currentColor; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
-.rx .tl .mk svg path.f { fill: currentColor; stroke: none; }
-.rx .tl .mk { border-color: color-mix(in srgb, var(--c, var(--k-wait)) 70%, transparent); color: color-mix(in srgb, var(--c, var(--k-wait)) 70%, white); }
-.rx .tl .mk.w { border-color: rgba(168, 192, 251, .65); color: var(--sky-2); }
-.rx .tl .mk.on { background: #fff; border-color: #fff; color: #0b0c0f; box-shadow: 0 0 0 4px rgba(255, 255, 255, .12); }
+.rx .tl .pace { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, -24deg)); transform-origin: center; padding: 1px 6px; border-radius: 5px; background: rgba(14, 15, 18, .8); font-size: 12px; color: var(--sky-2); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
 .rx .tl .node { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--bg); border: 2px solid var(--sky); box-shadow: 0 0 10px rgba(120, 160, 248, .55); z-index: 2; }
 .rx .tl .node.big { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: var(--sky-2); border: 3px solid #0b0c0f; box-shadow: 0 0 0 2px var(--sky), 0 0 22px rgba(120, 160, 248, .9); }
 .rx .tl .wl { position: absolute; padding: 5px 9px; border-radius: 8px; background: rgba(23, 24, 29, .94); border: 1px solid var(--line-2); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; pointer-events: none; line-height: 1.25; z-index: 4; font-variant-numeric: tabular-nums; }
@@ -427,6 +451,8 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .flab { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rx .tl .flab.lf { transform: translate(-100%, -50%); }
 .rx .tl .flab b { color: var(--good); font-weight: 600; }
+.rx .tl .flab .cn { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 3px; margin-right: 5px; border-radius: 8px; background: color-mix(in srgb, var(--k-event) 30%, #0b0c0f); color: color-mix(in srgb, var(--k-event) 70%, white); font: 700 9.5px/1 var(--sq-font); vertical-align: 1px; }
+.rx .tl .flab .cn.on { background: #fff; color: #0b0c0f; }
 .rx .tl .flab.two { line-height: 1.2; font-size: 11px; }
 .rx .tl .flab.two b { display: block; font-size: 11.5px; }
 .rx .tl .under { position: absolute; transform: translateX(-50%); font-size: 10.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -441,7 +467,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .cols { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; margin-top: 22px; }
 .rx .cols h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 14.5px; font-weight: 600; }
 .rx .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.rx .steps li { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 8px; margin: 0; border-bottom: 1px solid var(--line); transition: background .15s; }
+.rx .steps li { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 8px; margin: 0; border-bottom: 1px solid var(--line); transition: background .15s; }
 .rx .steps li.on { background: linear-gradient(90deg, rgba(120, 160, 248, .1), transparent); }
 .rx .st-t { padding-top: 5px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; text-align: left; }
 .rx .st-t:hover { color: var(--sky-2); }
@@ -450,9 +476,11 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .st-i i { position: absolute; right: -6px; top: -6px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--p3); border: 1px solid var(--line-2); font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; color: var(--ink-2); }
 .rx .st-m { display: flex; flex-direction: column; min-width: 0; padding-top: 1px; }
 .rx .st-m b { font-size: 14px; font-weight: 600; }
+/* The amount sits beside its step's name, whatever the list's width. */
+.rx .st-l { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; }
 .rx .st-w { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .rx .st-x { font-size: 13px; color: var(--ink-3); }
-.rx .st-g { padding-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--sky-2); font-variant-numeric: tabular-nums; }
+.rx .st-g { font-size: 12.5px; font-weight: 600; color: var(--sky-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rx .aimlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .rx .aimlist li { display: flex; gap: 14px; margin: 0; padding: 14px 4px; border-bottom: 1px solid var(--line); }
 .rx .aimlist li > svg.i { width: 18px; height: 18px; margin-top: 2px; color: var(--sky); }
@@ -511,10 +539,19 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .bez { position: relative; display: block; margin: 0; padding: 8px; border-radius: 18px; background: #050506; border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .6); }
 .rx .bez img { display: block; width: 100%; height: auto; border-radius: 11px; }
 .rx .bez.comm { max-width: 470px; margin-left: auto; }
-.rx .comm-f .bez + .bez { margin-top: 12px; }
-.rx .bez img.cut { object-fit: cover; }
-.rx .bez img.cut.top { aspect-ratio: 524 / 214; object-position: 0 0; }
-.rx .bez img.cut.bot { aspect-ratio: 524 / 112; object-position: 0 98.5%; }
+/* Two parts of one 524 x 524 capture in one bezel: the top 222 px and the
+   bottom 128. Each fades where it is cut, so the card reads as continuing
+   past the cut rather than clipped; a hairline gap stands for the part left out. */
+.rx .bez.comm .cut { position: relative; overflow: hidden; }
+.rx .bez.comm .cut img { position: absolute; left: 0; width: 100%; height: auto; border-radius: 0; }
+.rx .bez.comm .cut.top { aspect-ratio: 524 / 222; border-radius: 11px 11px 0 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
+.rx .bez.comm .cut.top img { top: 0; }
+.rx .bez.comm .cut.bot { aspect-ratio: 524 / 128; border-radius: 0 0 11px 11px; -webkit-mask-image: linear-gradient(transparent, #000 30px); mask-image: linear-gradient(transparent, #000 30px); }
+.rx .bez.comm .cut.bot img { bottom: 0; }
+/* The panel's own scrollbar, at x 478-479 from y 97, painted over in the card's colour. */
+.rx .bez.comm .sbar { position: absolute; left: calc(100% * 477 / 524); width: calc(100% * 4 / 524); top: calc(100% * 95 / 222); bottom: 0; background: #181c20; }
+.rx .bez.comm .cut-gap { display: flex; align-items: center; justify-content: center; height: 14px; }
+.rx .bez.comm .cut-gap span { width: 36px; border-top: 1px dashed rgba(255, 255, 255, .18); }
 .rx .comm-f .fine-c { max-width: 470px; margin-left: auto; }
 /* Over the blurred code, at the plate's centre (36.7 %, 59.8 % of the screen). */
 .rx .qr-note { position: absolute; left: calc(8px + (100% - 16px) * .367); top: calc(8px + (100% - 16px) * .598); transform: translate(-50%, -50%); padding: 6px 11px; border-radius: 8px; background: rgba(11, 12, 15, .88); border: 1px solid var(--line-2); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
@@ -583,7 +620,11 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 /* sheet: the filters on narrower screens */
 .rx .mtabs { display: none; }
 .rx .mtabs .seg button { height: 32px; } .rx .mtabs .seg b { font-weight: 600; color: var(--ink-3); }
-.rx .mchips { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.rx .mchips-w { position: relative; display: none; }
+.rx .mchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.rx .mchips::-webkit-scrollbar { display: none; }
+.rx .mch-on { position: absolute; right: 8px; top: calc(50% - 1px); transform: translateY(-50%); display: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--p3); border: 1px solid var(--line-3); color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.rx .mch-on svg.i { width: 14px; height: 14px; }
 .rx .sheet { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -602,11 +643,10 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .app::before { display: none; } .rx .app::after { grid-area: 1 / 1 / 2 / 2; }
   .rx .rail { display: none; }
   .rx .list { grid-area: 1 / 1 / 2 / 2; } .rx .app > .detail { grid-area: 1 / 2 / 2 / 3; }
-  .rx .app.is-compare .list { grid-column: 1 / 3; }
+  .rx .app.is-compare .list { grid-column: 1 / 3; border-radius: 20px; }
   .rx .app > .nores { grid-area: 1 / 2 / 2 / 3; padding: 72px 28px 40px; }
   .rx .fbtn { display: grid; }
   .rx .mtabs { display: block; padding: 16px 16px 0; }
-  .rx .mchips { display: none; }
   .rx .sheet { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: opacity .2s; visibility: hidden; }
   .rx .sheet-p { position: absolute; right: 0; top: 0; bottom: 0; width: 320px; padding: 16px 18px; background: var(--p1); border-left: 1px solid var(--line-2); overflow: auto; transform: translateX(100%); transition: transform .25s; }
   .rx .sheet.open { opacity: 1; pointer-events: auto; visibility: visible; } .rx .sheet.open .sheet-p { transform: none; }
@@ -630,7 +670,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 @media (min-width: 901px) and (max-height: 800px) {
   .rx .phead { padding: 16px 0 14px; }
   .rx .phead h1 { font-size: 30px; }
-  .rx .phead p { margin-top: 4px; font-size: 14.5px; }
+  .rx .phead p { margin-top: 4px; }
   .rx .head-acts .btn.lg { height: 36px; padding: 0 14px; font-size: 13.5px; border-radius: 10px; }
   .rx .app > .detail { padding-top: 18px; }
   .rx .app .dh .ph.lg { width: 64px; height: 64px; border-radius: 15px; }
@@ -647,8 +687,18 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 @media (max-width: 900px) {
   .rx .app { display: block; background: none; border: 0; box-shadow: none; border-radius: 0; }
   .rx .app::before, .rx .app::after { display: none; }
-  .rx .list { position: static; max-height: none; overflow: visible; }
-  .rx .mtabs { padding: 4px 0 0; } .rx .mchips { display: flex; margin: 10px calc(-1 * var(--gx)) 0; padding: 0 28px 2px var(--gx); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 84px), transparent calc(100% - 6px)); mask-image: linear-gradient(90deg, #000 calc(100% - 84px), transparent calc(100% - 6px)); }
+  .rx .list, .rx .app.is-compare .list { position: static; max-height: none; overflow: visible; border-radius: 0; }
+  .rx .mtabs { padding: 12px 0 0; }
+  /* The chips run to the screen's edges and scroll; the end with more fades
+     out, and a button there scrolls on. */
+  .rx .mchips-w { display: block; margin: 10px calc(-1 * var(--gx)) 0; }
+  .rx .mchips { padding: 0 var(--gx) 2px; scroll-padding: 0 var(--gx); }
+  .rx .mchips-w.more-r .mchips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent calc(100% - 30px)); mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent calc(100% - 30px)); }
+  .rx .mchips-w.more-l .mchips { -webkit-mask-image: linear-gradient(90deg, transparent 4px, #000 48px); mask-image: linear-gradient(90deg, transparent 4px, #000 48px); }
+  .rx .mchips-w.more-l.more-r .mchips { -webkit-mask-image: linear-gradient(90deg, transparent 4px, #000 48px, #000 calc(100% - 96px), transparent calc(100% - 30px)); mask-image: linear-gradient(90deg, transparent 4px, #000 48px, #000 calc(100% - 96px), transparent calc(100% - 30px)); }
+  .rx .mchips-w.more-r .mch-on { display: grid; }
+  /* The search comes first, as on most phones' lists, then the methods and brewers. */
+  .rx .lh { order: -1; }
   .rx .lh { position: sticky; top: 0; margin: 0 calc(-1 * var(--gx)); padding: 10px var(--gx); background: var(--bg); z-index: 5; box-shadow: 0 1px 0 var(--line), 0 10px 16px -10px rgba(0, 0, 0, .8); }
   .rx .lmeta { padding: 12px 4px 8px; }
   .rx .rows { padding: 0; }
@@ -666,7 +716,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .app[data-view=detail] > .detail { display: block; }
   html.rx-detail .rx .phead, html.rx-detail .rx .how { display: none; }
   .rx .dback { display: block; margin: 8px 0 6px -8px; }
-  .rx .crow.on::before { inset: 0 -8px; }
+  .rx .cmp { --bx: 8px; }
 }
 @media (max-width: 760px) {
   .rx { --gx: 14px; padding: 0 14px 40px; }
@@ -679,7 +729,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .dh .ph.lg, .rx .is-page .ph.lg { width: 76px; height: 76px; border-radius: 18px; }
   .rx .dn, .rx .is-page .dn { font-size: 26px; }
   .rx .dacts.solo { display: none; }
-  .rx .dacts { order: 3; width: 100%; margin: 4px 0 0; } .rx .dacts .btn.p { flex: 1; justify-content: center; height: 42px; } .rx .dacts .like { height: 42px; } .rx .dacts .xp { display: none; }
+  .rx .dacts { order: 3; width: 100%; margin: 4px 0 0; } .rx .dacts .btn.p { flex: 1; justify-content: center; height: 42px; } .rx .dacts .xp { display: none; }
   .rx .facts div { padding: 9px 11px; }
   .rx .facts dd { font-size: 17px; }
   .rx .tlc { margin: 14px -14px 0; border-radius: 0; border-left: 0; border-right: 0; }
@@ -690,7 +740,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .mon-s { justify-content: flex-start; } .rx .mon-s b { white-space: normal; font-size: 13px; line-height: 1.3; min-height: 2.6em; overflow-wrap: anywhere; }
   .rx .cols { margin-top: 18px; }
   .rx .cr { display: block; }
-  .rx .steps li { grid-template-columns: 38px 30px minmax(0, 1fr) auto; padding: 10px 2px; }
+  .rx .steps li { grid-template-columns: 38px 30px minmax(0, 1fr); padding: 10px 2px; }
   .rx .how { margin-top: 40px; }
   .rx .hw { padding: 20px 16px; border-radius: 18px; }
   .rx .bez { padding: 5px; border-radius: 14px; } .rx .bez img { border-radius: 9px; }
