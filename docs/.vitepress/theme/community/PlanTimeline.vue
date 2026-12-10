@@ -116,7 +116,7 @@ const onAt = s => cur.value && cur.value.at === s.at
       </div>
     </div>
     <div v-for="ln in lanes" :key="ln.name" class="lane trk" aria-hidden="true">
-      <div class="lab">{{ ln.name }}</div>
+      <div class="lab">{{ ln.name }}<small v-if="ln.L.bare">grams</small></div>
       <div class="body" data-scrub :style="{ height: ln.L.h + 'px', '--mid': ln.L.mid + 'px' }">
         <template v-if="ln.pours">
           <span v-for="(gp, i) in L.gaps" :key="'g' + i" class="gap" :style="{ left: gp.x + 'px', width: gp.w + 'px' }"><span>{{ gp.text }}</span></span>

@@ -39,8 +39,18 @@ const sample = sampleFile()
           <p class="hw-2">On this page, <b>Like</b> on a recipe opens the same issue.</p>
         </div>
         <figure class="hw-f">
-          <div class="bez rate"><img :src="RATE" width="872" height="492" loading="lazy" decoding="async" alt="The panel’s Rate on GitHub screen: a QR code, and beside it Scan with your phone and give the recipe a thumbs-up on its GitHub issue. Opens the recipe’s issue on github.com. The panel never posts anything. Done."><span class="qr-note" aria-hidden="true">QR code to the recipe’s issue</span></div>
-          <figcaption class="fine-c">The panel’s Rate on GitHub screen. Firmware render; its QR code is blurred here, as it belongs to a sample recipe.</figcaption>
+          <div class="bez rate"><img :src="RATE" width="872" height="492" loading="lazy" decoding="async" alt="The panel’s Rate on GitHub screen: a QR code, and beside it Scan with your phone and give the recipe a thumbs-up on its GitHub issue. Opens the recipe’s issue on github.com. The panel never posts anything. Done."><span class="qr-note" aria-hidden="true">QR code to the recipe’s issue</span>
+            <!-- On a phone the screen is redrawn at a size its words read; the QR code is the capture's own, blurred. -->
+            <div class="rate-live" role="img" aria-label="The panel’s Rate on GitHub screen, redrawn: a QR code to the recipe’s issue, and Scan with your phone and give the recipe a thumbs-up on its GitHub issue. Opens the recipe’s issue on github.com. The panel never posts anything. Done.">
+              <div class="rl-h"><Ico k="chevl" />Rate on GitHub</div>
+              <div class="rl-b">
+                <span class="rl-qr" :style="{ backgroundImage: `url(${RATE})` }"><span>QR code to the recipe’s issue</span></span>
+                <div class="rl-t"><b>Scan with your phone and give the recipe a thumbs-up on its GitHub issue.</b><span>Opens the recipe’s issue on github.com. The panel never posts anything.</span></div>
+              </div>
+              <span class="rl-done"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Done</span>
+            </div>
+          </div>
+          <figcaption class="fine-c"><span class="cap-wide">The panel’s Rate on GitHub screen. Firmware render; its QR code is blurred here, as it belongs to a sample recipe.</span><span class="cap-narrow">The panel’s Rate on GitHub screen, redrawn to read at phone size. Its QR code is blurred, as it belongs to a sample recipe.</span></figcaption>
         </figure>
       </article>
       <article class="hw hw-s">

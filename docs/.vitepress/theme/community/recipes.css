@@ -314,6 +314,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .lane.fin { border-bottom: 0; }
 .rx .tl .lane > .lab { width: var(--gut); flex: none; padding: 9px 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); border-right: 1px solid var(--line); background: rgba(11, 12, 15, .35); }
 .rx .tl.narrow .lane > .lab { padding-left: 8px; font-size: 9px; letter-spacing: .05em; }
+.rx .tl .lane > .lab small { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-4); }
 .rx .tl .lane > .body { position: relative; flex: 1; min-width: 0; cursor: ew-resize; }
 .rx .tl svg.curve { position: absolute; left: 0; top: 0; overflow: visible; }
 .rx .tl .leader { stroke: rgba(255, 255, 255, .2); stroke-width: 1; }
@@ -461,6 +462,18 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .bez.comm { max-width: 470px; margin-left: auto; }
 /* Over the blurred code, at the plate's centre (36.7 %, 59.8 % of the screen). */
 .rx .qr-note { position: absolute; left: calc(8px + (100% - 16px) * .367); top: calc(8px + (100% - 16px) * .598); transform: translate(-50%, -50%); padding: 6px 11px; border-radius: 8px; background: rgba(11, 12, 15, .88); border: 1px solid var(--line-2); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.rx .rate-live, .rx .cap-narrow { display: none; }
+.rx .rate-live { --q: 118px; padding: 12px 14px 14px; border-radius: 9px; background: #15171a; color: #eef0f3; }
+.rx .rl-h { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.rx .rl-h svg.i { width: 15px; height: 15px; color: var(--ink-2); }
+.rx .rl-b { display: flex; gap: 14px; align-items: center; margin-top: 14px; }
+.rx .rl-qr { position: relative; flex: none; width: var(--q); height: var(--q); border-radius: 8px; background-repeat: no-repeat; background-size: calc(var(--q) * 872 / 344) auto; background-position: calc(var(--q) * -148 / 344) calc(var(--q) * -122 / 344); }
+.rx .rl-qr span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92px; padding: 4px 6px; border-radius: 6px; background: rgba(11, 12, 15, .88); border: 1px solid var(--line-2); font-size: 10.5px; font-weight: 600; line-height: 1.3; text-align: center; }
+.rx .rl-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rx .rl-t b { font-size: 13.5px; font-weight: 500; line-height: 1.4; }
+.rx .rl-t span { font-size: 12px; line-height: 1.4; color: #a2a7b0; }
+.rx .rl-done { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0 auto; width: calc(100% - var(--q) - 14px); padding: 9px 0; border-radius: 8px; background: #2a2d33; font-size: 13.5px; font-weight: 500; }
+.rx .rl-done svg.i { width: 15px; height: 15px; }
 .rx .hw-s { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 .rx .hw-s h3 { margin: 0 0 16px; }
 .rx .hw-s .hw-a { margin-top: 6px; }
@@ -611,7 +624,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .way-k span { margin-left: 4px; padding: 2px 8px; border-radius: 6px; background: var(--sky-soft); color: var(--sky-2); font-size: 11.5px; font-weight: 700; letter-spacing: 0; }
 .rx .way p { flex: 1; margin: 12px 0 18px; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
 .rx .way p b { color: var(--ink); font-weight: 600; }
-.rx .way code, .rx .rules code { padding: 1px 6px; border-radius: 6px; background: var(--p3); border: 1px solid var(--line); color: var(--sky-2); font: 12.5px ui-monospace, 'Cascadia Mono', Consolas, monospace; overflow-wrap: anywhere; }
+.rx .way code, .rx .rules code { padding: 1px 6px; border-radius: 6px; background: var(--p3); border: 1px solid var(--line); color: var(--sky-2); font: 12.5px ui-monospace, 'Cascadia Mono', Consolas, monospace; white-space: nowrap; }
 .rx .way-a { display: flex; flex-wrap: wrap; gap: 10px; }
 .rx .sub-sec { margin-top: 48px; }
 .rx .steps-h { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
@@ -648,4 +661,12 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .steps-h li::before { top: 14px; }
   .rx .steps-h li::after { display: none; }
   .rx .sub-sec { margin-top: 36px; }
+}
+/* A phone: the Rate screen is redrawn at a size its words read (the capture
+   would put them at 7 px), and the Community screen bleeds to the card's edges. */
+@media (max-width: 600px) {
+  .rx .bez.rate > img, .rx .bez.rate > .qr-note, .rx .cap-wide { display: none; }
+  .rx .rate-live, .rx .cap-narrow { display: block; }
+  /* The Community screen bleeds to the card's edges, so its words read. */
+  .rx .bez.comm { margin: 0 -12px; padding: 4px; }
 }

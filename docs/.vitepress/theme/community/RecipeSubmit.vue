@@ -33,7 +33,7 @@ const sample = sampleFile()
       </article>
       <article class="way">
         <div class="way-k"><Ico k="code" />With a pull request</div>
-        <p>Add <code>community/recipes/&lt;espresso|pour-over|immersion&gt;/&lt;id&gt;.json</code> and tick the licence box in the pull request description. The format and the limits are in <a :href="GUIDE" rel="noopener">CONTRIBUTING-RECIPES.md</a>.</p>
+        <p>Add the recipe file under <code>community/recipes/</code>, in its type’s folder (<code>espresso</code>, <code>pour-over</code> or <code>immersion</code>), named after its id: <code>&lt;id&gt;.json</code>. Tick the licence box in the pull request description. The format and the limits are in <a :href="GUIDE" rel="noopener">CONTRIBUTING-RECIPES.md</a>.</p>
         <div class="way-a"><a class="btn s lg" :href="GUIDE" rel="noopener">Read the format</a></div>
       </article>
     </div>

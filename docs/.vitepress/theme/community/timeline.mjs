@@ -161,14 +161,20 @@ export function layoutPlan(m, W, opt = {}) {
       return { out, all }
     }
     const a = place(true)
-    return a.all ? a.out : place(false).out
+    if (a.all) return { out: a.out, bare: false }
+    const b = place(false)
+    return { out: b.out, bare: b.out.length > 0 }
   }
-  const lane = list => {
+  // One form per lane: once any short pour shows its grams under its block,
+  // every short pour does, and none is named beside its run. Bare grams put
+  // their unit in the lane's name ("Pours, g").
+  const lane = (list, water) => {
     const cs = list.map(clip)
     const rows = stack(cs)
-    const sd = side(cs)
-    const un = under(cs, rows)
-    return { clips: cs, side: sd, under: un, rows, h: PADT * 2 + rows * H + (rows - 1) * RG + (un.length ? 14 : 0), mid: PADT + H / 2 }
+    let sd = side(cs)
+    let un = under(cs, rows)
+    if (water && un.out.length && sd.length) { cs.forEach(c => { c.named = false }); sd = []; un = under(cs, rows) }
+    return { clips: cs, side: sd, under: un.out, bare: un.bare, rows, h: PADT * 2 + rows * H + (rows - 1) * RG + (un.out.length ? 14 : 0), mid: PADT + H / 2 }
   }
   const W1 = m.steps.filter(s => isWater(s.k)), M1 = m.steps.filter(s => !isWater(s.k))
   // The gaps between pours, and the drawdown after the last one.
@@ -205,6 +211,6 @@ export function layoutPlan(m, W, opt = {}) {
 
   return {
     GUT, pw, tMax, pps, CH, TOP, x, yv, ticks, line, area, nodes, hlines, ylabels, markers, guides, rows: packed.rows,
-    totalY: yv(total), pours: lane(W1), moves: lane(M1), gaps, drawdown, finish,
+    totalY: yv(total), pours: lane(W1, true), moves: lane(M1, false), gaps, drawdown, finish,
   }
 }

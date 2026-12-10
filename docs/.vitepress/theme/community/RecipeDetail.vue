@@ -58,7 +58,7 @@ const more = computed(() => {
       <nav class="crumb" aria-label="Breadcrumb"><a href="/recipes/">Community recipes</a><Ico k="chev" /><a :href="back" @click="toList">{{ cat }}</a><Ico k="chev" /><span aria-current="page">{{ item.r.name }}</span></nav>
       <article class="detail page"><RecipeView :item="item" page :likes-live="likesLive" /></article>
       <section v-if="more" class="morerec" aria-labelledby="more-h">
-        <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="back" @click="toList">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
+        <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span v-if="more.rows.length > 1" class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="back" @click="toList">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
         <div class="cmpl">
           <div class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
           <a v-for="(r, i) in more.rows" :key="r.id" class="cmpl-row" :class="{ me: more.self && i === 0 }" :href="pageUrl(r)" :aria-current="more.self && i === 0 ? 'page' : undefined">
