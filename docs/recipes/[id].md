@@ -1,7 +1,6 @@
 ---
-pageClass: sq-recipe
-aside: false
-outline: false
+layout: page
+pageClass: rx-page
 ---
 
 <script setup>

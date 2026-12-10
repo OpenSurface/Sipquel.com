@@ -59,12 +59,13 @@ const year = new Date().getFullYear()
 /* Doc pages: closer to the page, and on guide pages, whose sidebar is fixed
    on the left, the footer lines up with the text column right of it. */
 .Layout:has(.VPDoc) .sq-foot { margin-top: 48px; }
-/* The landing ends on its dark stage, so its footer is dark too. */
-.Layout:has(.sqh) .sq-foot { margin-top: 0; border-top: 1px solid rgba(255, 255, 255, .08); background: #0b0c0f; }
-.Layout:has(.sqh) :is(.sq-foot-brand, .sq-foot-cols a:hover) { color: #fff; }
-.Layout:has(.sqh) .sq-foot-cols a { color: #a9adb6; }
-.Layout:has(.sqh) .sq-foot-cols .sq-foot-h, .Layout:has(.sqh) .sq-foot-low { color: #7f838c; }
-.Layout:has(.sqh) .sq-foot-low { background-image: linear-gradient(rgba(255, 255, 255, .08), rgba(255, 255, 255, .08)); }
+/* The landing ends on its dark stage, and the recipe pages are night pages,
+   so their footer is dark too. */
+.Layout:has(:is(.sqh, .rx)) .sq-foot { margin-top: 0; border-top: 1px solid rgba(255, 255, 255, .08); background: #0b0c0f; }
+.Layout:has(:is(.sqh, .rx)) :is(.sq-foot-brand, .sq-foot-cols a:hover) { color: #fff; }
+.Layout:has(:is(.sqh, .rx)) .sq-foot-cols a { color: #a9adb6; }
+.Layout:has(:is(.sqh, .rx)) .sq-foot-cols .sq-foot-h, .Layout:has(:is(.sqh, .rx)) .sq-foot-low { color: #7f838c; }
+.Layout:has(:is(.sqh, .rx)) .sq-foot-low { background-image: linear-gradient(rgba(255, 255, 255, .08), rgba(255, 255, 255, .08)); }
 @media (min-width: 960px) {
   .Layout:has(.VPSidebar) .sq-foot { padding-left: var(--vp-sidebar-width); }
   .Layout:has(.VPSidebar) .sq-foot-in { --fp: 48px; max-width: 992px; }

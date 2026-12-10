@@ -1,22 +1,28 @@
 ---
 title: Community recipes
 description: Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0).
-aside: false
-outline: false
-pageClass: sq-wide
+layout: page
+pageClass: rx-page
 ---
 
 <script setup>
-import RecipeGallery from '../.vitepress/theme/community/RecipeGallery.vue'
+import RecipeBrowser from '../.vitepress/theme/community/RecipeBrowser.vue'
+import RecipeSharing from '../.vitepress/theme/community/RecipeSharing.vue'
 import { RELEASED } from '../.vitepress/theme/site'
 </script>
 
-# Community recipes
-
-<p class="lead">Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0). {{ RELEASED ? 'Save' : 'From the next firmware release, save' }} them on your panel from <strong>Recipes → Community</strong>: a download is saved as a new recipe and changes nothing else. <a href="/recipes/submit">How sharing works</a>.</p>
-
-<p class="lead">Write your own pour-over or immersion recipe in the <a href="/studio/" target="_self">recipe studio</a>. It runs in your browser, keeps drafts there, and opens a finished draft on your panel. <strong>Open in Studio</strong> on a card starts a draft copy of that recipe.</p>
-
-<RecipeGallery />
-
-Community recipes are shared as-is. Check temperatures and amounts before brewing. Methods credited to named people are described in our own words; Sipquel is not affiliated with them.
+<div class="rx rx-index">
+<div class="phead">
+<div>
+<h1>Community recipes</h1>
+<p>Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0). {{ RELEASED ? 'Save' : 'From the next firmware release, save' }} them on your panel from <b>Recipes → Community</b>: a download is saved as a new recipe and changes nothing else.</p>
+</div>
+<div class="head-acts">
+<a class="btn s lg" href="#how">How sharing works</a>
+<a class="btn s lg" href="https://github.com/OpenSurface/Sipquel.com/issues/new?template=submit-recipe.yml" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Share a recipe</a>
+</div>
+</div>
+<RecipeBrowser />
+<RecipeSharing />
+<p class="fine">Community recipes are shared as-is. Check temperatures and amounts before brewing. Methods credited to named people are described in our own words; Sipquel is not affiliated with them.</p>
+</div>

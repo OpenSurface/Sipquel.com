@@ -1,0 +1,261 @@
+<script setup>
+// The community recipe browser on /recipes/: filters, the list (or the same
+// list compared on one time scale) and the chosen recipe beside it. Data comes
+// from recipes.data.mjs at build time, so the page and its first recipe are
+// static HTML; every row is a link to the recipe's own page, /recipes/<id>.
+// The chosen tab and recipe live in the address's hash (#/pour-over/<id>).
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { data } from './recipes.data.mjs'
+import { BREWER_LABELS, CATEGORY_LABELS, CAT_ORDER, clock, enrich, pageUrl, trim, waterAt } from './model.mjs'
+import { REPO_URL } from '../../../../community/tools/labels.mjs'
+import { credit } from './credit.mjs'
+import BrewerPhoto from './BrewerPhoto.vue'
+import Ico from './Ico.vue'
+import MiniPlan from './MiniPlan.vue'
+import RecipeView from './RecipeView.vue'
+import { useNightPage } from './dark.mjs'
+import './recipes.css'
+
+useNightPage()
+const ITEMS = data.items.map(enrich)
+// Likes show only when the counts are current; otherwise no numbers at all.
+const likesLive = !data.ratingsUnavailable && !data.ratingsStale && data.items.some(i => i.issue)
+const SUBMIT_FORM = `${REPO_URL}/issues/new?template=submit-recipe.yml`
+const counts = Object.fromEntries(CAT_ORDER.map(c => [c, ITEMS.filter(i => i.category === c).length]))
+
+const cat = ref(CAT_ORDER[0])
+const brewers = ref([])
+const ratio = ref(null)
+const time = ref(null)
+const sort = ref(likesLive ? 'liked' : 'name')
+const q = ref('')
+const sel = ref(null)
+const view = ref('list') // on a phone: the list, or one recipe full screen
+const sheet = ref(false)
+const mode = ref('list') // the list, or the list compared on one time scale
+
+const inCat = computed(() => ITEMS.filter(i => i.category === cat.value))
+const brewerCounts = computed(() => {
+  const n = {}
+  for (const i of inCat.value) if (i.brewer && BREWER_LABELS[i.brewer]) n[i.brewer] = (n[i.brewer] || 0) + 1
+  return Object.keys(n).sort((a, b) => n[b] - n[a] || BREWER_LABELS[a].localeCompare(BREWER_LABELS[b])).map(k => ({ k, label: BREWER_LABELS[k], n: n[k], item: { brewer: k } }))
+})
+const bounds = key => { const v = inCat.value.map(i => i[key]).filter(Number.isFinite); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 0] }
+const active = computed(() => brewers.value.length > 0 || !!ratio.value || !!time.value)
+const shown = computed(() => {
+  const words = q.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean)
+  let list = inCat.value.filter(i => {
+    const text = `${i.r.name} ${i.r.author} ${i.r.brewer || ''} ${BREWER_LABELS[i.brewer] || ''} ${i.r.profile || ''}`.toLocaleLowerCase()
+    return words.every(w => text.includes(w))
+  })
+  if (brewers.value.length) list = list.filter(i => brewers.value.includes(i.brewer))
+  if (ratio.value) list = list.filter(i => i.ratio >= ratio.value[0] - 1e-6 && i.ratio <= ratio.value[1] + 1e-6)
+  if (time.value) list = list.filter(i => i.time >= time.value[0] && i.time <= time.value[1])
+  if (sort.value === 'newest') return [...list].sort((a, b) => (b.added > a.added ? 1 : b.added < a.added ? -1 : a.id < b.id ? -1 : 1))
+  if (sort.value === 'name') return [...list].sort((a, b) => a.r.name.localeCompare(b.r.name))
+  return list // the catalogue is already most liked first
+})
+const current = computed(() => shown.value.find(i => i.id === sel.value) || shown.value[0] || null)
+
+// ---- ranges --------------------------------------------------------------
+const fmt = (key, v) => (key === 'ratio' ? `1:${trim(v)}` : cat.value === 'espresso' ? `${trim(v)} s` : clock(v))
+const ranges = computed(() => ['ratio', 'time'].map(key => {
+  const [lo, hi] = bounds(key)
+  if (!(hi > lo)) return null
+  const cur = (key === 'ratio' ? ratio.value : time.value) || [lo, hi]
+  const pos = v => ((v - lo) / (hi - lo)) * 100
+  // One dot per recipe; recipes at about the same value stack, so the strip reads as a histogram.
+  const seen = {}
+  const dots = inCat.value.map(i => i[key]).sort((a, b) => a - b).map(v => {
+    const b = Math.round(pos(v) / 4); const n = (seen[b] = (seen[b] || 0) + 1)
+    return { left: pos(v), bottom: (n - 1) * 7, on: v >= cur[0] - 1e-6 && v <= cur[1] + 1e-6 }
+  })
+  return { key, label: key === 'ratio' ? 'Ratio' : cat.value === 'espresso' ? 'Shot time' : 'Brew time', lo, hi, cur, step: key === 'ratio' ? 0.1 : 5, dots, from: pos(cur[0]), to: pos(cur[1]) }
+}).filter(Boolean))
+function setRange(key, end, value) {
+  const [lo, hi] = bounds(key)
+  const cur = [...(((key === 'ratio' ? ratio.value : time.value)) || [lo, hi])]
+  cur[end] = +value
+  if (cur[0] > cur[1]) cur[end] = cur[1 - end]
+  const next = cur[0] <= lo && cur[1] >= hi ? null : cur
+  if (key === 'ratio') ratio.value = next; else time.value = next
+}
+
+// ---- actions -------------------------------------------------------------
+const writeHash = () => history.replaceState(history.state, '', `#/${cat.value}${sel.value && current.value ? '/' + current.value.id : ''}`)
+function setCat(c) { cat.value = c; brewers.value = []; ratio.value = time.value = null; sel.value = null; writeHash() }
+function toggleBrewer(k) { brewers.value = brewers.value.includes(k) ? brewers.value.filter(x => x !== k) : [...brewers.value, k] }
+function reset() { brewers.value = []; ratio.value = time.value = null; q.value = '' }
+const phone = ref(false)
+const detailEl = ref(null)
+function pick(ev, it) {
+  // target="_self" keeps VitePress's router out; modified clicks still open the page.
+  if (ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
+  ev.preventDefault()
+  sel.value = it.id
+  view.value = 'detail'
+  writeHash()
+  if (phone.value) window.scrollTo(0, 0)
+  else if (detailEl.value && detailEl.value.getBoundingClientRect().top < 64) detailEl.value.scrollIntoView({ block: 'start' })
+}
+function back() { view.value = 'list'; writeHash(); window.scrollTo(0, 0) }
+
+let mq = null
+const onMq = () => { phone.value = mq.matches }
+onMounted(() => {
+  const h = location.hash.replace(/^#\/?/, '').split('/')
+  if (CATEGORY_LABELS[h[0]]) cat.value = h[0]
+  if (h[1] && ITEMS.some(i => i.id === h[1] && i.category === cat.value)) { sel.value = h[1]; view.value = 'detail' }
+  mq = matchMedia('(max-width: 760px)'); onMq(); mq.addEventListener('change', onMq)
+})
+// On a phone the chosen recipe takes the whole screen; the page header and
+// the sharing notes step aside (recipes.css, html.rx-detail).
+watch([view, phone], () => document.documentElement.classList.toggle('rx-detail', view.value === 'detail' && phone.value))
+onBeforeUnmount(() => { mq && mq.removeEventListener('change', onMq); document.documentElement.classList.remove('rx-detail') })
+
+// ---- compare: every recipe of the tab on one time scale -------------------
+// The scale covers the tab's longest recipe, unless that one is over twice the
+// next: then the next sets it and the long one runs off the end, so short
+// brews (AeroPress) stay readable.
+const cmpBox = ref(null)
+const cmpW = ref(320)
+let ro = null
+watch(cmpBox, el => { ro && ro.disconnect(); if (el) { const set = () => { cmpW.value = Math.max(200, el.clientWidth - 24) }; set(); ro = new ResizeObserver(set); ro.observe(el) } })
+onBeforeUnmount(() => ro && ro.disconnect())
+const scale = computed(() => {
+  const ts = shown.value.map(i => (i.m.espresso ? i.m.s + i.m.tol : i.m.end)).sort((a, b) => b - a)
+  let top = ts[0] || 60
+  if (ts.length > 1 && ts[0] > ts[1] * 2) top = ts[1] * 1.15
+  const espresso = cat.value === 'espresso'
+  let step = espresso ? 10 : 30
+  for (const c of espresso ? [10, 20] : [30, 60, 120, 300]) { step = c; if (cmpW.value / Math.ceil(top / c) >= 52) break }
+  const tMax = Math.ceil(top / step) * step
+  const ticks = []
+  for (let t = 0; t <= tMax; t += step) ticks.push({ t, x: (t / tMax) * cmpW.value, label: espresso ? `${t} s` : clock(t) })
+  return { tMax, ticks }
+})
+const cursor = ref(null)
+function cmpMove(ev) {
+  const track = cmpBox.value && cmpBox.value.querySelector('.cmp-ruler')
+  if (!track) return
+  const b = track.getBoundingClientRect()
+  const f = (ev.clientX - b.left) / b.width
+  cursor.value = f < 0 || f > 1 ? null : f * scale.value.tMax
+}
+function cmpKey(ev) {
+  const d = { ArrowRight: 5, ArrowLeft: -5 }[ev.key]
+  if (!d) return
+  ev.preventDefault()
+  cursor.value = Math.max(0, Math.min(scale.value.tMax, (cursor.value ?? 0) + d))
+}
+const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.round(waterAt(it.m, cursor.value))} g`)
+</script>
+
+<template>
+  <div class="app" :class="{ 'is-compare': mode === 'compare' }" :data-view="view">
+    <aside class="rail" aria-label="Filters">
+      <div class="fg"><div class="fl">Method</div>
+        <div class="meth" role="group" aria-label="Recipe type">
+          <button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)"><Ico :k="c === 'espresso' ? 'cup' : c === 'immersion' ? 'steep' : 'pour'" /><span>{{ CATEGORY_LABELS[c] }}</span><b>{{ counts[c] }}</b></button>
+        </div>
+      </div>
+      <div v-if="brewerCounts.length" class="fg"><div class="fl">Brewer</div>
+        <div class="blist" role="group" aria-label="Brewer">
+          <button v-for="b in brewerCounts" :key="b.k" type="button" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><span class="ck" /><BrewerPhoto :item="b.item" class="xs" /><span>{{ b.label }}</span><b>{{ b.n }}</b></button>
+        </div>
+      </div>
+      <div v-for="g in ranges" :key="g.key" class="fg">
+        <div class="rg">
+          <div class="rg-h"><span>{{ g.label }}</span><b>{{ fmt(g.key, g.cur[0]) }} – {{ fmt(g.key, g.cur[1]) }}</b></div>
+          <div class="rg-dots" aria-hidden="true"><i v-for="(d, i) in g.dots" :key="i" :class="{ on: d.on }" :style="{ left: d.left + '%', bottom: d.bottom + 'px' }" /></div>
+          <div class="rg-t"><span class="rg-fill" :style="{ left: g.from + '%', right: 100 - g.to + '%' }" />
+            <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[0]" :aria-label="`${g.label}, lowest`" :aria-valuetext="fmt(g.key, g.cur[0])" @input="setRange(g.key, 0, $event.target.value)">
+            <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[1]" :aria-label="`${g.label}, highest`" :aria-valuetext="fmt(g.key, g.cur[1])" @input="setRange(g.key, 1, $event.target.value)"></div>
+          <div class="rg-s" aria-hidden="true"><span>{{ fmt(g.key, g.lo) }}</span><span>{{ fmt(g.key, g.hi) }}</span></div>
+        </div>
+      </div>
+      <div class="fg fsort"><div class="fl">Sort</div>
+        <div class="seg" role="group" aria-label="Sort">
+          <button v-if="likesLive" type="button" :aria-pressed="sort === 'liked'" @click="sort = 'liked'">Most liked</button>
+          <button type="button" :aria-pressed="sort === 'newest'" @click="sort = 'newest'">Newest</button>
+          <button type="button" :aria-pressed="sort === 'name'" @click="sort = 'name'">A–Z</button>
+        </div>
+      </div>
+      <button v-if="active" type="button" class="reset" @click="reset"><Ico k="x" />Clear filters</button>
+    </aside>
+
+    <section class="list" aria-label="Recipes">
+      <div class="mtabs">
+        <div class="seg" role="group" aria-label="Recipe type"><button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)">{{ CATEGORY_LABELS[c] }} <b>{{ counts[c] }}</b></button></div>
+        <div v-if="brewerCounts.length > 1" class="mchips" role="group" aria-label="Brewer">
+          <button v-for="b in brewerCounts" :key="b.k" type="button" class="chip" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><BrewerPhoto :item="b.item" class="xs" />{{ b.label }}<b>{{ b.n }}</b></button>
+        </div>
+      </div>
+      <div class="lh">
+        <label class="srch"><Ico k="search" /><input v-model="q" class="in" type="search" placeholder="Name, author or brewer" autocomplete="off" spellcheck="false" aria-label="Search recipes"></label>
+        <button type="button" class="ib fbtn" aria-label="Filters" :aria-expanded="sheet" @click="sheet = true"><Ico k="filter" /><span v-if="active" class="dotb" /></button>
+      </div>
+      <div class="lmeta">
+        <span>{{ shown.length === inCat.length ? `${inCat.length} ${CATEGORY_LABELS[cat].toLowerCase()} recipes` : `${shown.length} of ${inCat.length}` }}</span>
+        <div class="seg vsw" role="group" aria-label="View"><button type="button" :aria-pressed="mode === 'list'" @click="mode = 'list'"><Ico k="list" />List</button><button type="button" :aria-pressed="mode === 'compare'" @click="mode = 'compare'"><Ico k="compare" />Compare</button></div>
+      </div>
+      <div v-if="mode === 'compare' && shown.length" ref="cmpBox" class="cmp" tabindex="0" aria-label="The recipes on one time scale. Move the pointer, or use the arrow keys, to read each one's water at that time."
+        @pointermove="cmpMove" @pointerdown="cmpMove" @pointerleave="cursor = null" @keydown="cmpKey">
+        <div class="cmp-ruler" aria-hidden="true"><span v-for="k in scale.ticks" :key="k.t" :style="{ left: k.x + 'px' }">{{ k.label }}</span><b v-if="cursor !== null" class="cmp-knob" :style="{ left: (cursor / scale.tMax) * 100 + '%' }">{{ cat === 'espresso' ? trim(cursor) + ' s' : clock(cursor) }}</b></div>
+        <div class="cmp-rows">
+          <a v-for="it in shown" :key="it.id" class="crow" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
+            <span class="crow-h"><BrewerPhoto :item="it" class="xs" /><b>{{ it.r.name }}</b><span class="crow-f">{{ it.s.ratio }} · {{ it.s.time }}</span><span v-if="atCursor(it)" class="crow-g">{{ atCursor(it) }}</span></span>
+            <MiniPlan :item="it" :w="cmpW" :h="40" :t-max="scale.tMax" />
+          </a>
+          <span v-if="cursor !== null" class="cmp-cur" :style="{ left: `calc(12px + ${(cursor / scale.tMax) * cmpW}px)` }" aria-hidden="true" />
+        </div>
+        <p class="cmp-note">Each recipe’s own water, on one time scale<template v-if="shown.some(i => (i.m.espresso ? i.m.s : i.m.end) > scale.tMax)">; longer ones run past {{ clock(scale.tMax) }}</template>.</p>
+      </div>
+      <div v-else class="rows">
+        <a v-for="it in shown" :key="it.id" class="row" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
+          <BrewerPhoto :item="it" class="sm" />
+          <span class="rw-t"><b class="rw-n">{{ it.r.name }}</b><span class="rw-c">{{ credit(it.r) }}</span>
+            <span class="rw-f"><span>{{ it.s.amounts }}</span><span>{{ it.s.ratio }}</span><span>{{ it.s.time }}</span></span></span>
+          <span class="rw-r"><MiniPlan :item="it" /><span v-if="likesLive && it.issue" class="likes" :aria-label="`${it.likes} likes`"><Ico k="heart" />{{ it.likes }}</span></span>
+        </a>
+        <p v-if="!shown.length" class="empty">No {{ CATEGORY_LABELS[cat].toLowerCase() }} recipes match. <button type="button" @click="reset">Clear filters</button></p>
+        <a class="row share" :href="SUBMIT_FORM" rel="noopener"><span class="ph sm plus" aria-hidden="true"><Ico k="plus" /></span><span class="rw-t"><b class="rw-n">Share a recipe</b><span class="rw-c">A form on GitHub; a bot checks it</span></span></a>
+      </div>
+    </section>
+
+    <article ref="detailEl" class="detail" aria-live="polite">
+      <RecipeView v-if="current" :key="current.id" :item="current" :likes-live="likesLive" @back="back" />
+      <p v-else class="empty">No recipe matches. <button type="button" @click="reset">Clear filters</button></p>
+    </article>
+
+    <div class="sheet" :class="{ open: sheet }" role="dialog" aria-modal="true" aria-label="Filters" :aria-hidden="!sheet" @click.self="sheet = false">
+      <div class="sheet-p">
+        <div class="sheet-h"><b>Filters</b><button type="button" class="btn s sm" @click="sheet = false">Done</button></div>
+        <div class="fg"><div class="fl">Method</div>
+          <div class="meth" role="group" aria-label="Recipe type"><button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)"><Ico :k="c === 'espresso' ? 'cup' : c === 'immersion' ? 'steep' : 'pour'" /><span>{{ CATEGORY_LABELS[c] }}</span><b>{{ counts[c] }}</b></button></div>
+        </div>
+        <div v-if="brewerCounts.length" class="fg"><div class="fl">Brewer</div>
+          <div class="blist" role="group" aria-label="Brewer"><button v-for="b in brewerCounts" :key="b.k" type="button" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><span class="ck" /><BrewerPhoto :item="b.item" class="xs" /><span>{{ b.label }}</span><b>{{ b.n }}</b></button></div>
+        </div>
+        <div v-for="g in ranges" :key="g.key" class="fg">
+          <div class="rg">
+            <div class="rg-h"><span>{{ g.label }}</span><b>{{ fmt(g.key, g.cur[0]) }} – {{ fmt(g.key, g.cur[1]) }}</b></div>
+            <div class="rg-dots" aria-hidden="true"><i v-for="(d, i) in g.dots" :key="i" :class="{ on: d.on }" :style="{ left: d.left + '%', bottom: d.bottom + 'px' }" /></div>
+            <div class="rg-t"><span class="rg-fill" :style="{ left: g.from + '%', right: 100 - g.to + '%' }" />
+              <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[0]" :aria-label="`${g.label}, lowest`" :aria-valuetext="fmt(g.key, g.cur[0])" @input="setRange(g.key, 0, $event.target.value)">
+              <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[1]" :aria-label="`${g.label}, highest`" :aria-valuetext="fmt(g.key, g.cur[1])" @input="setRange(g.key, 1, $event.target.value)"></div>
+            <div class="rg-s" aria-hidden="true"><span>{{ fmt(g.key, g.lo) }}</span><span>{{ fmt(g.key, g.hi) }}</span></div>
+          </div>
+        </div>
+        <div class="fg fsort"><div class="fl">Sort</div>
+          <div class="seg" role="group" aria-label="Sort">
+            <button v-if="likesLive" type="button" :aria-pressed="sort === 'liked'" @click="sort = 'liked'">Most liked</button>
+            <button type="button" :aria-pressed="sort === 'newest'" @click="sort = 'newest'">Newest</button>
+            <button type="button" :aria-pressed="sort === 'name'" @click="sort = 'name'">A–Z</button>
+          </div>
+        </div>
+        <button v-if="active" type="button" class="reset" @click="reset"><Ico k="x" />Clear filters</button>
+      </div>
+    </div>
+  </div>
+</template>
