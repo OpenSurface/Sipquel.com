@@ -3,9 +3,8 @@
 // Pours, Moves and Finish lanes. Pure: the same numbers on the server and in
 // the browser, for a given width.
 import { END_WHAT, STEP_LABELS, clock, family, isWater, range, trim } from './model.mjs'
-import { stepIcon } from './stepicons.mjs'
 
-const SP = 22 // markers are never closer than this, centre to centre (the panel keeps 24 px at its scale)
+const SP = 26 // markers (20 px) are never closer than this, centre to centre: a clear gap between them
 const label = s => STEP_LABELS[s.k] || s.k
 
 // Markers packed by the firmware's rule (include/ui/sipquel_chart_layout.h,
@@ -44,8 +43,13 @@ export function layoutPlan(m, W, opt = {}) {
   let step = 15, tMax = 0
   for (const c of [15, 30, 60, 120, 300]) { step = c; tMax = m.end + Math.max(c * 0.3, m.end * 0.04, 6); if (pw / (tMax / c) >= 54) break }
   // A short last step is named beside its block: leave it room to the right.
-  const lastTiny = m.steps.some(s => s.at + s.dur >= m.last - 0.5 && s.dur * (pw / tMax) < 66)
-  if (lastTiny) tMax = Math.max(tMax, (m.last * pw) / (pw - 84))
+  // A short last step is named beside its block: leave it room to the
+  // right, unless that room would take over a quarter of the plot.
+  const lastS = m.steps.filter(s => s.at + s.dur >= m.last - 0.5).pop()
+  if (lastS && lastS.dur * (pw / tMax) < 66) {
+    const room = label(lastS).length * 6.4 + (isWater(lastS.k) ? 40 : 0) + 42
+    if (room <= pw * 0.25) tMax = Math.max(tMax, (m.last * pw) / (pw - room))
+  }
   const pps = pw / tMax
   const x = t => t * pps
   const xs = m.steps.map(s => x(s.at))
@@ -74,46 +78,94 @@ export function layoutPlan(m, W, opt = {}) {
   const area = `${line}L${x(tMax)} ${yv(0)}L${x(0)} ${yv(0)}Z`
   const hlines = [], ylabels = []
   for (let g = 0; g <= total + 0.01; g += gstep) { hlines.push({ y: yv(g), zero: g === 0 }); ylabels.push({ y: yv(g), g }) }
-  // Water steps carry their number; a step that adds no water shows the
-  // panel's glyph for it, as the panel's brew plan draws it.
-  const markers = m.steps.map((s, i) => ({ n: s.n, at: s.at, x: packed.x[i], gx: xs[i], top: 10 + packed.row[i] * 24, water: isWater(s.k), glyph: isWater(s.k) ? null : stepIcon(s.k) }))
+  // Every marker carries its step's number, as the lanes and the steps list
+  // do, ringed in its step's family colour.
+  const markers = m.steps.map((s, i) => ({ n: s.n, at: s.at, x: packed.x[i], gx: xs[i], top: 10 + packed.row[i] * 24, water: isWater(s.k), f: family(s.k) }))
   const guides = [...new Set(xs.map(v => Math.round(v * 2) / 2))]
 
   // Lanes: a clip per step, its length the step's duration.
+  const H = opt.clipH ?? 38, RG = 4, PADT = 8
   const clip = s => {
     const f = family(s.k), w = s.dur * pps, mark = s.dur === 0, tiny = !mark && w < 66, cramped = w < 96
     const sub = isWater(s.k) ? `${s.k === 'bypass' ? '+' + trim(s.add) : (cramped ? '' : 'to ') + trim(s.to)} g` : s.dur ? clock(s.dur) : ''
-    return { n: s.n, k: s.k, at: s.at, f, mark, tiny, cramped, x: x(s.at), w: Math.max(tiny ? 20 : 6, w), label: label(s), sub, title: `Step ${s.n}: ${label(s)} at ${clock(s.at)}` }
+    return { n: s.n, k: s.k, at: s.at, dur: s.dur, to: s.to, add: s.add, f, mark, tiny, cramped, x: x(s.at), w: Math.max(tiny ? 20 : 6, w), label: label(s), sub, title: `Step ${s.n}: ${label(s)} at ${clock(s.at)}` }
+  }
+  // Blocks never sit on each other. A short block or a mark (drawn wider
+  // than its time already) may slide up to 14 px right; a long block may
+  // give up the first part of its width; otherwise the block takes the next
+  // row down, and the lane grows.
+  const stack = cs => {
+    const ends = []
+    for (const c of cs) {
+      let a = c.mark ? c.x - 11 : c.x, w = c.mark ? 22 : c.w, r = 0
+      for (; r < ends.length; r++) {
+        const need = ends[r] + 2 - a
+        if (need <= 0) break
+        if ((c.mark || c.tiny) && need <= 14) { a += need; break }
+        if (!c.mark && !c.tiny && need <= w * 0.3 && w - need >= 40) { a += need; w -= need; break }
+      }
+      c.row = r; ends[r] = a + w
+      if (c.mark) c.x = a + 11; else { c.x = a; c.w = w; c.cramped = w < 96 }
+      c.top = PADT + r * (H + RG)
+    }
+    return Math.max(1, ends.length)
   }
   // Steps too short for their own label are named beside the run they belong to.
   const side = list => {
     const out = []
     let run = []
     const endOf = s => s.at + s.dur
-    // The label starts after the run's last block as drawn: a mark is a
-    // 22 px pill on its time, a short block at least 20 px wide.
-    const drawnEnd = s => (s.dur ? x(s.at) + Math.max(20, s.dur * pps) : x(s.at) + 11)
+    // The label starts after the run's last block as drawn.
+    const drawnEnd = c => (c.mark ? c.x + 11 : c.x + c.w)
     const est = t => t.length * 6.4
     const flush = nextAt => {
       if (!run.length) return
       const from = Math.max(...run.map(drawnEnd)) + 5, room = x(Math.min(nextAt, tMax)) - from - 8
       const g = s => (isWater(s.k) ? `${s.k === 'bypass' ? '+' + trim(s.add) : trim(s.to)} g` : '')
-      let parts = run.map(s => ({ n: s.n, t: label(s), g: g(s) }))
+      let parts = run.map(s => ({ n: s.n, t: s.label, g: g(s) }))
       const text = ps => ps.map(p => [p.t, p.g].filter(Boolean).join(' ')).join(' · ')
       // Too long for the room: water steps keep only their grams.
       if (est(text(parts)) > room && run.every(s => isWater(s.k))) parts = parts.map(p => ({ ...p, t: '' }))
-      if (room > 30 && est(text(parts)) <= room + 6) out.push({ x: from, max: room, parts })
+      // On the row its blocks sit on (row 0 when they are split).
+      const rows = new Set(run.map(c => c.row)), row = rows.size === 1 ? run[0].row : 0
+      if (room > 30 && est(text(parts)) <= room + 6) { out.push({ x: from, max: room, parts, y: PADT + row * (H + RG) + H / 2 }); run.forEach(c => { c.named = true }) }
       run = []
     }
-    list.forEach(s => {
-      const tiny = s.dur * pps < 66
+    list.forEach(c => {
+      const tiny = c.tiny || c.mark
       const pe = run.length ? Math.max(...run.map(endOf)) : -1
-      if (!tiny) { flush(s.at); return }
-      if (run.length && s.at - pe > 3) flush(s.at)
-      run.push(s)
+      if (!tiny) { flush(c.at); return }
+      if (run.length && c.at - pe > 3) flush(c.at)
+      run.push(c)
     })
     flush(tMax)
     return out
+  }
+  // A short pour still unnamed shows its grams under its block, when they
+  // fit between its neighbours: "150 g", or "150" when space is tight.
+  const under = (cs, rows) => {
+    const out = []
+    let prevEnd = -Infinity
+    const y = PADT + rows * (H + RG) - RG + 3
+    cs.forEach((c, i) => {
+      if (!(c.tiny || c.mark) || c.named || !isWater(c.k)) return
+      const cx = c.mark ? c.x : c.x + c.w / 2
+      const next = cs.slice(i + 1).find(o => (o.tiny || o.mark) && !o.named && isWater(o.k))
+      const nextCx = next ? (next.mark ? next.x : next.x + next.w / 2) : Infinity
+      const g = c.k === 'bypass' ? '+' + trim(c.add) : trim(c.to)
+      for (const t of [`${g} g`, g]) {
+        const hw = (t.length * 6 + 4) / 2
+        if (cx - hw >= prevEnd + 4 && cx + hw <= Math.min(pw + 10, nextCx - 14)) { out.push({ x: cx, t, y }); prevEnd = cx + hw; break }
+      }
+    })
+    return out
+  }
+  const lane = list => {
+    const cs = list.map(clip)
+    const rows = stack(cs)
+    const sd = side(cs)
+    const un = under(cs, rows)
+    return { clips: cs, side: sd, under: un, rows, h: PADT * 2 + rows * H + (rows - 1) * RG + (un.length ? 14 : 0), mid: PADT + H / 2 }
   }
   const W1 = m.steps.filter(s => isWater(s.k)), M1 = m.steps.filter(s => !isWater(s.k))
   // The gaps between pours, and the drawdown after the last one.
@@ -135,16 +187,21 @@ export function layoutPlan(m, W, opt = {}) {
   const long = m.after ? `${clock(m.last)}` : `aim ${clock(m.target)}${hasWin ? ` · ${range(clock(m.min), clock(m.max))}` : ''}`
   const est = s => s.length * 6.3 + 8
   const rightX = (hasWin ? x(m.max) : fx) + 14, leftX = (hasWin ? x(m.min) : fx) - 14
-  let flab
+  // One line where it fits, beside the window; else what ends the brew over
+  // the times, on two lines; only then the times alone.
   const full = `${what} · ${long}`
+  const two = Math.max(what.length * 6.6, long.length * 5.9) + 8
+  let flab
   if (rightX + est(full) < pw) flab = { x: rightX, left: false, what, rest: long }
   else if (leftX - est(full) > 0) flab = { x: leftX, left: true, what, rest: long }
+  else if (rightX + two < pw) flab = { x: rightX, left: false, what, rest: long, two: true }
+  else if (leftX - two > 0) flab = { x: leftX, left: true, what, rest: long, two: true }
   else if (leftX - est(long) > 0) flab = { x: leftX, left: true, what: '', rest: long }
   else flab = { x: Math.max(4, leftX), left: leftX > 40, what: '', rest: clock(m.after ? m.last : m.target) }
   const finish = { win: hasWin ? { x: x(m.min), w: (m.max - m.min) * pps } : null, tgt: fx, flab }
 
   return {
     GUT, pw, tMax, pps, CH, TOP, x, yv, ticks, line, area, nodes, hlines, ylabels, markers, guides, rows: packed.rows,
-    totalY: yv(total), pours: W1.map(clip), moves: M1.map(clip), poursSide: side(W1), movesSide: side(M1), gaps, drawdown, finish,
+    totalY: yv(total), pours: lane(W1), moves: lane(M1), gaps, drawdown, finish,
   }
 }

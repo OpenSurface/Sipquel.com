@@ -63,6 +63,22 @@ const facts = computed(() => {
   ]
 })
 
+// In a narrow pane the figures sit on a four-column grid: a figure with a
+// line of words under it (grind, how it ends, a profile) takes two columns,
+// and a short row is filled by stretching its last figure.
+const spans = computed(() => {
+  const out = [], f = facts.value
+  let col = 0
+  f.forEach((x, i) => {
+    const s = x.k === 'Grind' || x.k === 'Ends' || x.k === 'Profile' ? 2 : 1
+    if (col + s > 4) { out[i - 1] += 4 - col; col = 0 }
+    out.push(s); col += s
+    if (col === 4) col = 0
+  })
+  if (col) out[out.length - 1] += 4 - col
+  return out
+})
+
 // ---- playback -------------------------------------------------------------
 const t = ref(0)
 const playing = ref(false)
@@ -106,7 +122,6 @@ const mon = computed(() => {
     next: next ? `${next.n} · ${stepLabel(next)}${isWater(next.k) ? ` to ${trim(next.to)} g` : ''} at ${clock(next.at)}` : `Ends ${clock(endT.value)}` }
 })
 
-const SHOT = '/screens/shot-night.webp'
 </script>
 
 <template>
@@ -119,19 +134,19 @@ const SHOT = '/screens/shot-night.webp'
         <component :is="page ? 'h1' : 'h2'" class="dn">{{ r.name }}</component>
         <div v-if="byLine" class="by">{{ byLine }}</div>
         <div class="by2">
-          <template v-if="sharedBy">Shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></template>
-          <template v-else>Shared by the Sipquel project</template> · added {{ longDate(r.added) }}
+          <span v-if="sharedBy" class="nw">Shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></span>
+          <span v-else class="nw">Shared by the Sipquel project</span> · <span class="nw">added {{ longDate(r.added) }}</span>
         </div>
       </div>
-      <div class="dacts">
+      <div class="dacts" :class="{ solo: !liked && !studio }">
         <a v-if="liked" class="btn s like" :href="issueUrl(item.issue)" rel="noopener" :title="`Like it with a thumbs-up on its GitHub issue`"><Ico k="heart" /><b>{{ item.likes }}</b><span>Like</span><span class="sq-sr"> on GitHub</span></a>
         <a v-if="studio" class="btn p" :href="studio" target="_self"><Ico k="studio" />Open in Studio</a>
         <a v-if="!page" class="ib xp" :href="pageUrl(item)" title="Open the recipe’s own page" aria-label="Open the recipe’s own page"><Ico k="expand" /></a>
       </div>
     </header>
     <p v-if="r.description" class="desc">{{ r.description }}</p>
-    <dl class="facts" :class="`n${facts.length}`">
-      <div v-for="f in facts" :key="f.k" :class="{ wide: f.k === 'Grind' }"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
+    <dl class="facts">
+      <div v-for="(f, i) in facts" :key="f.k" :style="{ '--span': spans[i] }"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
     </dl>
 
     <section v-if="esp && m.s" class="tlc" aria-label="The aim">
@@ -164,10 +179,6 @@ const SHOT = '/screens/shot-night.webp'
             <li v-if="m.s"><Ico k="clock" /><span><b>{{ range(trim(m.s - m.tol), trim(m.s + m.tol)) }} s</b><span>The window the panel’s pace reads: “Aim {{ m.s.toFixed(1) }} ± {{ m.tol.toFixed(1) }} s”.</span></span></li>
             <li><Ico k="therm" /><span><b>{{ r.temp !== undefined ? `${trim(r.temp)} °C` : 'Machine profile temperature' }}</b><span>{{ r.temp !== undefined ? 'Brew temperature for the machine.' : 'No temperature in the recipe: the machine profile’s is used.' }}</span></span></li>
           </ul>
-          <figure class="cap shot">
-            <img :src="SHOT" width="1024" height="600" loading="lazy" decoding="async" alt="The panel’s shot screen during an extraction: the cup weight against its stop, the time against the aim window, and the live chart.">
-            <figcaption>How the panel runs a shot: the cup weight against its stop, the time against the aim window. <span>Firmware render of a sample shot (aim 30 ± 2 s), not this recipe.</span></figcaption>
-          </figure>
         </template>
         <template v-else>
           <h3>Steps <span class="meta">{{ m.steps.length }}</span></h3>

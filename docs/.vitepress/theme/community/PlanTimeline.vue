@@ -27,7 +27,7 @@ onBeforeUnmount(() => ro && ro.disconnect())
 
 const m = computed(() => props.item.m)
 const narrow = computed(() => W.value < 520)
-const L = computed(() => layoutPlan(m.value, W.value, { gut: narrow.value ? 54 : 66, ch: narrow.value ? Math.min(props.ch, 180) : props.ch, immersion: props.item.r.type === 'immersion' }))
+const L = computed(() => layoutPlan(m.value, W.value, { gut: narrow.value ? 54 : 66, ch: narrow.value ? Math.min(props.ch, 180) : props.ch, clipH: narrow.value ? 34 : 38, immersion: props.item.r.type === 'immersion' }))
 const tc = computed(() => Math.max(0, Math.min(L.value.tMax, props.t)))
 const px = computed(() => L.value.x(tc.value))
 const g = computed(() => waterAt(m.value, tc.value))
@@ -68,6 +68,9 @@ function key(ev) {
   if (go === undefined) return
   ev.preventDefault(); emit('scrub'); emit('update:t', Math.max(0, Math.min(L.value.tMax, go)))
 }
+// A marker near the right edge would sit on the total's label: it moves under the line.
+const totLow = computed(() => L.value.markers.some(mk => mk.x > L.value.pw - 70 && mk.top + 20 > L.value.totalY - 22))
+const lanes = computed(() => [{ name: 'Pours', L: L.value.pours, pours: true }, ...(L.value.moves.clips.length ? [{ name: 'Moves', L: L.value.moves }] : [])])
 const on = s => cur.value && cur.value.at === s.at && cur.value.n === s.n
 const onAt = s => cur.value && cur.value.at === s.at
 </script>
@@ -104,37 +107,27 @@ const onAt = s => cur.value && cur.value.at === s.at
           <path :d="L.line" fill="none" stroke="#a3bdff" stroke-width="2.4" stroke-linejoin="round" :clip-path="`url(#${uid}k)`" />
         </svg>
         <div class="mks">
-          <span v-for="mk in L.markers" :key="mk.n" class="mk" :class="{ w: mk.water, on: onAt(mk) }" :style="{ left: mk.x + 'px', top: mk.top + 'px' }">
-            <svg v-if="mk.glyph" viewBox="0 0 256 256"><path v-for="(p, k) in mk.glyph" :key="k" :d="p.d" :class="{ f: p.fill }" /></svg>
-            <template v-else>{{ mk.n }}</template>
-          </span>
+          <span v-for="mk in L.markers" :key="mk.n" class="mk" :class="{ w: mk.water, on: onAt(mk) }" :style="{ '--c': `var(--k-${mk.f})`, left: mk.x + 'px', top: mk.top + 'px' }">{{ mk.n }}</span>
         </div>
         <span v-for="y in L.ylabels" :key="y.g" class="ylab" :style="{ top: y.y + 'px' }">{{ y.g }}</span>
-        <span class="tot" :style="{ top: L.totalY + 'px' }">{{ trim(m.total) }} g</span>
+        <span class="tot" :class="{ lo: totLow }" :style="{ top: L.totalY + 'px' }">{{ trim(m.total) }} g</span>
         <span v-for="n in L.nodes" :key="'n' + n.n" class="node" :style="{ left: n.x + 'px', top: n.y + 'px' }" />
         <span v-if="readout" class="wl" :class="readout.cls" :style="{ left: px + 'px', top: L.yv(g) + 'px' }">{{ readout.g }} g<small>{{ readout.s }}</small></span>
       </div>
     </div>
-    <div class="lane trk" aria-hidden="true">
-      <div class="lab">Pours</div>
-      <div class="body" data-scrub>
-        <span v-for="(gp, i) in L.gaps" :key="'g' + i" class="gap" :style="{ left: gp.x + 'px', width: gp.w + 'px' }"><span>{{ gp.text }}</span></span>
-        <span v-if="L.drawdown" class="gap dd" :style="{ left: L.drawdown.x + 'px', width: L.drawdown.w + 'px' }"><span>{{ L.drawdown.text }}</span></span>
-        <div v-for="c in L.pours" :key="c.n" class="clip" :class="[c.f, { mark: c.mark, tiny: c.tiny, cramped: c.cramped, on: on(c) }]" :style="{ '--c': `var(--k-${c.f})`, left: c.x + 'px', width: c.w + 'px' }" :title="c.title">
+    <div v-for="ln in lanes" :key="ln.name" class="lane trk" aria-hidden="true">
+      <div class="lab">{{ ln.name }}</div>
+      <div class="body" data-scrub :style="{ height: ln.L.h + 'px', '--mid': ln.L.mid + 'px' }">
+        <template v-if="ln.pours">
+          <span v-for="(gp, i) in L.gaps" :key="'g' + i" class="gap" :style="{ left: gp.x + 'px', width: gp.w + 'px' }"><span>{{ gp.text }}</span></span>
+          <span v-if="L.drawdown" class="gap dd" :style="{ left: L.drawdown.x + 'px', width: L.drawdown.w + 'px' }"><span>{{ L.drawdown.text }}</span></span>
+        </template>
+        <div v-for="c in ln.L.clips" :key="c.n" class="clip" :class="[c.f, { mark: c.mark, tiny: c.tiny, cramped: c.cramped, on: on(c) }]" :style="{ '--c': `var(--k-${c.f})`, left: c.x + 'px', width: c.w + 'px', top: c.top + 'px' }" :title="c.title">
           <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg><span class="cn">{{ c.n }}</span>
           <div class="cx"><div class="cl"><span class="cn">{{ c.n }}</span>{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div>
         </div>
-        <span v-for="(sd, i) in L.poursSide" :key="'s' + i" class="side" :style="{ left: sd.x + 'px', maxWidth: sd.max + 'px' }"><template v-for="(p, j) in sd.parts" :key="j"><template v-if="j"> · </template>{{ p.t }}<template v-if="p.g">{{ ' ' }}<b>{{ p.g }}</b></template></template></span>
-      </div>
-    </div>
-    <div v-if="L.moves.length" class="lane trk" aria-hidden="true">
-      <div class="lab">Moves</div>
-      <div class="body" data-scrub>
-        <div v-for="c in L.moves" :key="c.n" class="clip" :class="[c.f, { mark: c.mark, tiny: c.tiny, cramped: c.cramped, on: on(c) }]" :style="{ '--c': `var(--k-${c.f})`, left: c.x + 'px', width: c.w + 'px' }" :title="c.title">
-          <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg><span class="cn">{{ c.n }}</span>
-          <div class="cx"><div class="cl"><span class="cn">{{ c.n }}</span>{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div>
-        </div>
-        <span v-for="(sd, i) in L.movesSide" :key="'s' + i" class="side" :style="{ left: sd.x + 'px', maxWidth: sd.max + 'px' }"><template v-for="(p, j) in sd.parts" :key="j"><template v-if="j"> · </template>{{ p.t }}</template></span>
+        <span v-for="(sd, i) in ln.L.side" :key="'s' + i" class="side" :style="{ left: sd.x + 'px', top: sd.y + 'px', maxWidth: sd.max + 'px' }"><template v-for="(p, j) in sd.parts" :key="j"><template v-if="j"> · </template>{{ p.t }}<template v-if="p.g">{{ p.t ? ' ' : '' }}<b>{{ p.g }}</b></template></template></span>
+        <span v-for="(u, i) in ln.L.under" :key="'u' + i" class="under" :style="{ left: u.x + 'px', top: u.y + 'px' }">{{ u.t }}</span>
       </div>
     </div>
     <div class="lane fin" aria-hidden="true">
@@ -142,7 +135,7 @@ const onAt = s => cur.value && cur.value.at === s.at
       <div class="body" data-scrub>
         <div v-if="L.finish.win" class="win" :style="{ left: L.finish.win.x + 'px', width: L.finish.win.w + 'px' }" />
         <span class="tgt" :style="{ left: L.finish.tgt + 'px' }" />
-        <span class="flab" :class="{ lf: L.finish.flab.left }" :style="{ left: L.finish.flab.x + 'px' }"><b v-if="L.finish.flab.what">{{ L.finish.flab.what }}</b><template v-if="L.finish.flab.what"> · </template>{{ L.finish.flab.rest }}</span>
+        <span class="flab" :class="{ lf: L.finish.flab.left, two: L.finish.flab.two }" :style="{ left: L.finish.flab.x + 'px' }"><b v-if="L.finish.flab.what">{{ L.finish.flab.what }}</b><template v-if="L.finish.flab.what && !L.finish.flab.two"> · </template>{{ L.finish.flab.rest }}</span>
       </div>
     </div>
     <div class="phd" aria-hidden="true" :style="{ left: L.GUT + px + 'px' }"><span class="knob">{{ clock(tc) }}</span><span class="dot" :style="{ top: 28 + L.yv(g) - 6 + 'px' }" /></div>

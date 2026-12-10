@@ -44,8 +44,8 @@ const sample = computed(() => {
         <p class="hw-2">On this page, <b>Like</b> on a recipe opens the same issue.</p>
         </div>
         <div class="hw-f">
-        <figure class="bez"><img :src="RATE" width="752" height="396" loading="lazy" decoding="async" alt="The panel’s Rate on GitHub screen: a QR code to the recipe’s GitHub issue, Scan with your phone and give the recipe a thumbs-up, and Done."></figure>
-        <p class="fine-c">The panel’s Rate on GitHub screen. Firmware render; its QR code opens a sample issue.</p>
+        <figure class="bez rate"><img :src="RATE" width="460" height="396" loading="lazy" decoding="async" alt="The panel’s Rate on GitHub screen, beside its QR code: Scan with your phone and give the recipe a thumbs-up on its GitHub issue. Opens the recipe’s issue on github.com. The panel never posts anything. Done."></figure>
+        <p class="fine-c">The panel’s Rate on GitHub screen, cut at its QR code. Firmware render; on the panel the code opens the recipe’s own issue.</p>
         </div>
       </article>
       <article class="hw hw-s">

@@ -4,7 +4,7 @@
 // from recipes.data.mjs at build time, so the page and its first recipe are
 // static HTML; every row is a link to the recipe's own page, /recipes/<id>.
 // The chosen tab and recipe live in the address's hash (#/pour-over/<id>).
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { data } from './recipes.data.mjs'
 import { BREWER_LABELS, CATEGORY_LABELS, CAT_ORDER, clock, enrich, pageUrl, trim, waterAt } from './model.mjs'
 import { REPO_URL } from '../../../../community/tools/labels.mjs'
@@ -43,18 +43,23 @@ const matchQ = i => {
 const qCounts = computed(() => Object.fromEntries(CAT_ORDER.map(c => [c, words.value.length ? ITEMS.filter(i => i.category === c && matchQ(i)).length : counts[c]])))
 const elsewhere = computed(() => (words.value.length ? CAT_ORDER.filter(c => c !== cat.value && qCounts.value[c]).map(c => ({ c, items: ITEMS.filter(i => i.category === c && matchQ(i)) })) : []))
 const inCat = computed(() => ITEMS.filter(i => i.category === cat.value))
+// The filters count what the search leaves: each facet counts the recipes
+// that match the search and the other facets, so the filters and the list agree.
+const inRange = (key, i) => { const r = key === 'ratio' ? ratio.value : time.value; return !r || (i[key] >= r[0] - 1e-6 && i[key] <= r[1] + 1e-6) }
+const byBrewer = i => !brewers.value.length || brewers.value.includes(i.brewer)
+const searched = computed(() => inCat.value.filter(matchQ))
 const brewerCounts = computed(() => {
   const n = {}
-  for (const i of inCat.value) if (i.brewer && BREWER_LABELS[i.brewer]) n[i.brewer] = (n[i.brewer] || 0) + 1
-  return Object.keys(n).sort((a, b) => n[b] - n[a] || BREWER_LABELS[a].localeCompare(BREWER_LABELS[b])).map(k => ({ k, label: BREWER_LABELS[k], n: n[k], item: { brewer: k } }))
+  for (const i of inCat.value) if (i.brewer && BREWER_LABELS[i.brewer]) n[i.brewer] = n[i.brewer] || 0
+  for (const i of searched.value) if (n[i.brewer] !== undefined && inRange('ratio', i) && inRange('time', i)) n[i.brewer]++
+  // A brewer the search rules out leaves the list, unless it is ticked.
+  return Object.keys(n).filter(k => n[k] || brewers.value.includes(k))
+    .sort((a, b) => n[b] - n[a] || BREWER_LABELS[a].localeCompare(BREWER_LABELS[b])).map(k => ({ k, label: BREWER_LABELS[k], n: n[k], item: { brewer: k } }))
 })
 const bounds = key => { const v = inCat.value.map(i => i[key]).filter(Number.isFinite); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 0] }
 const active = computed(() => brewers.value.length > 0 || !!ratio.value || !!time.value)
 const shown = computed(() => {
-  let list = inCat.value.filter(matchQ)
-  if (brewers.value.length) list = list.filter(i => brewers.value.includes(i.brewer))
-  if (ratio.value) list = list.filter(i => i.ratio >= ratio.value[0] - 1e-6 && i.ratio <= ratio.value[1] + 1e-6)
-  if (time.value) list = list.filter(i => i.time >= time.value[0] && i.time <= time.value[1])
+  const list = searched.value.filter(i => byBrewer(i) && inRange('ratio', i) && inRange('time', i))
   if (sort.value === 'newest') return [...list].sort((a, b) => (b.added > a.added ? 1 : b.added < a.added ? -1 : a.id < b.id ? -1 : 1))
   if (sort.value === 'name') return [...list].sort((a, b) => a.r.name.localeCompare(b.r.name))
   return list // the catalogue is already most liked first
@@ -70,7 +75,9 @@ const ranges = computed(() => ['ratio', 'time'].map(key => {
   const pos = v => ((v - lo) / (hi - lo)) * 100
   // One dot per recipe; recipes at about the same value stack, so the strip reads as a histogram.
   const seen = {}
-  const dots = inCat.value.map(i => i[key]).sort((a, b) => a - b).map(v => {
+  // The strip shows the recipes the search and the other filters leave.
+  const other = key === 'ratio' ? 'time' : 'ratio'
+  const dots = searched.value.filter(i => byBrewer(i) && inRange(other, i)).map(i => i[key]).sort((a, b) => a - b).map(v => {
     const b = Math.round(pos(v) / 4); const n = (seen[b] = (seen[b] || 0) + 1)
     return { left: pos(v), bottom: (n - 1) * 7, on: v >= cur[0] - 1e-6 && v <= cur[1] + 1e-6 }
   })
@@ -111,6 +118,20 @@ function pick(ev, it) {
   if (phone.value) window.scrollTo(0, 0)
   else if (detailEl.value && detailEl.value.getBoundingClientRect().top < 64) detailEl.value.scrollIntoView({ block: 'start' })
 }
+// The filter sheet is a modal dialog: focus moves into it, Tab stays in it,
+// Escape closes it, and focus goes back to the Filters button.
+const sheetEl = ref(null)
+const fbtn = ref(null)
+const focusables = () => [...sheetEl.value.querySelectorAll('button, input, a[href]')].filter(e => !e.disabled && e.offsetParent !== null)
+function openSheet() { sheet.value = true; nextTick(() => { const f = sheetEl.value && sheetEl.value.querySelector('.sheet-h button'); f && f.focus() }) }
+function closeSheet() { sheet.value = false; nextTick(() => fbtn.value && fbtn.value.focus()) }
+function sheetKey(ev) {
+  if (ev.key === 'Escape') { ev.preventDefault(); closeSheet(); return }
+  if (ev.key !== 'Tab') return
+  const f = focusables(); if (!f.length) return
+  const first = f[0], last = f[f.length - 1]
+  if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus() } else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus() }
+}
 function back() { view.value = 'list'; writeHash(); window.scrollTo(0, 0) }
 
 let mq = null
@@ -120,6 +141,9 @@ onMounted(() => {
   if (CATEGORY_LABELS[h[0]]) cat.value = h[0]
   if (h[1] && ITEMS.some(i => i.id === h[1] && i.category === cat.value)) { sel.value = h[1]; view.value = 'detail' }
   mq = matchMedia('(max-width: 760px)'); onMq(); mq.addEventListener('change', onMq)
+  // The head script hid the browser on a load with another tab in the hash,
+  // so the server's pour-over list never shows (or takes a tap) first.
+  nextTick(() => document.documentElement.classList.remove('rx-wait'))
 })
 // On a phone the chosen recipe takes the whole screen; the page header and
 // the sharing notes step aside (recipes.css, html.rx-detail).
@@ -133,7 +157,7 @@ onBeforeUnmount(() => { mq && mq.removeEventListener('change', onMq); document.d
 const cmpBox = ref(null)
 const cmpW = ref(320)
 let ro = null
-watch(cmpBox, el => { ro && ro.disconnect(); if (el) { const set = () => { cmpW.value = Math.max(200, el.clientWidth - 24) }; set(); ro = new ResizeObserver(set); ro.observe(el) } })
+watch(cmpBox, el => { ro && ro.disconnect(); if (el) { const set = () => { const r = el.querySelector('.cmp-ruler'); cmpW.value = Math.max(200, r ? r.clientWidth : el.clientWidth - 32) }; set(); ro = new ResizeObserver(set); ro.observe(el) } })
 onBeforeUnmount(() => ro && ro.disconnect())
 const scale = computed(() => {
   const ts = shown.value.map(i => (i.m.espresso ? i.m.s + i.m.tol : i.m.end)).sort((a, b) => b - a)
@@ -163,6 +187,7 @@ function cmpKey(ev) {
   ev.preventDefault()
   cursor.value = Math.max(0, Math.min(scale.value.tMax, (cursor.value ?? 0) + d))
 }
+const over = computed(() => shown.value.filter(i => (i.m.espresso ? i.m.s : i.m.end) > scale.value.tMax).map(i => i.r.name))
 const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.round(waterAt(it.m, cursor.value))} g`)
 </script>
 
@@ -208,7 +233,7 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       </div>
       <div class="lh">
         <label class="srch"><Ico k="search" /><input v-model="q" class="in" type="search" placeholder="Name, author or brewer" autocomplete="off" spellcheck="false" aria-label="Search recipes"></label>
-        <button type="button" class="ib fbtn" aria-label="Filters" :aria-expanded="sheet" @click="sheet = true"><Ico k="filter" /><span v-if="active" class="dotb" /></button>
+        <button ref="fbtn" type="button" class="ib fbtn" aria-label="Filters" aria-haspopup="dialog" :aria-expanded="sheet" @click="openSheet"><Ico k="filter" /><span v-if="active" class="dotb" /></button>
       </div>
       <div class="lmeta">
         <span>{{ shown.length === inCat.length ? `${inCat.length} ${CATEGORY_LABELS[cat].toLowerCase()} recipes` : `${shown.length} of ${inCat.length}` }}</span>
@@ -217,15 +242,15 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       <div v-if="mode === 'compare' && shown.length" ref="cmpBox" class="cmp" tabindex="0" aria-label="The recipes on one time scale. Move the pointer, or use the arrow keys, to read each one's water at that time."
         @pointermove="cmpMove" @pointerdown="cmpMove" @pointerleave="cursor = null" @keydown="cmpKey">
         <div class="cmp-bar"><span>Water against time, every recipe on one scale</span><div class="seg vsw" role="group" aria-label="Water scale"><button type="button" :aria-pressed="!same" @click="same = false">Own water</button><button type="button" :aria-pressed="same" @click="same = true">Same grams</button></div></div>
-        <div class="cmp-ruler" aria-hidden="true"><span v-for="k in scale.ticks" :key="k.t" :class="{ e: k.x > cmpW - 24 }" :style="{ left: k.x + 'px' }">{{ k.label }}</span><b v-if="cursor !== null" class="cmp-knob" :style="{ left: (cursor / scale.tMax) * 100 + '%' }">{{ cat === 'espresso' ? trim(cursor) + ' s' : clock(cursor) }}</b></div>
+        <div class="cmp-ruler" aria-hidden="true"><span v-for="k in scale.ticks" :key="k.t" :class="{ e: k.x > cmpW - 24, off: cursor !== null && Math.abs(k.x - (cursor / scale.tMax) * cmpW) < 34 }" :style="{ left: k.x + 'px' }">{{ k.label }}</span><b v-if="cursor !== null" class="cmp-knob" :style="{ left: (cursor / scale.tMax) * 100 + '%' }">{{ cat === 'espresso' ? trim(cursor) + ' s' : clock(cursor) }}</b></div>
         <div class="cmp-rows">
           <a v-for="it in shown" :key="it.id" class="crow" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
             <span class="crow-h"><BrewerPhoto :item="it" class="xs" /><b>{{ it.r.name }}</b><span class="crow-f">{{ it.s.amounts }} · {{ it.s.ratio }} · {{ it.s.time }}</span><span v-if="atCursor(it)" class="crow-g">{{ atCursor(it) }}</span></span>
             <MiniPlan :item="it" :w="cmpW" :h="40" :t-max="scale.tMax" :g-max="scale.gMax" />
           </a>
-          <span v-if="cursor !== null" class="cmp-cur" :style="{ left: `calc(12px + ${(cursor / scale.tMax) * cmpW}px)` }" aria-hidden="true" />
+          <span v-if="cursor !== null" class="cmp-cur" :style="{ left: `calc(var(--cp) + ${(cursor / scale.tMax) * cmpW}px)` }" aria-hidden="true" />
         </div>
-        <p class="cmp-note">{{ same ? `Every recipe on one water scale, 0 to ${trim(scale.gMax)} g,` : 'Each recipe drawn to its own water,' }} on one time scale<template v-if="shown.some(i => (i.m.espresso ? i.m.s : i.m.end) > scale.tMax)">; longer ones run past {{ clock(scale.tMax) }}</template>.</p>
+        <p class="cmp-note">{{ same ? `Every recipe on one water scale, 0 to ${trim(scale.gMax)} g,` : 'Each recipe drawn to its own water,' }} on one time scale<template v-if="over.length">; {{ over.join(' and ') }} {{ over.length > 1 ? 'run' : 'runs' }} off its right edge</template>.</p>
       </div>
       <div v-else class="rows">
         <a v-for="it in shown" :key="it.id" class="row" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
@@ -234,7 +259,13 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
             <span class="rw-f"><span>{{ it.s.amounts }}</span><span>{{ it.s.ratio }}</span><span>{{ it.s.time }}</span></span></span>
           <span class="rw-r"><MiniPlan :item="it" /><span v-if="likesLive && it.issue" class="likes" :aria-label="`${it.likes} likes`"><Ico k="heart" />{{ it.likes }}</span></span>
         </a>
-        <p v-if="!shown.length" class="empty">No {{ CATEGORY_LABELS[cat].toLowerCase() }} recipes match.<template v-for="e in elsewhere" :key="e.c"> <button type="button" @click="setCat(e.c)">{{ e.items.length }} {{ CATEGORY_LABELS[e.c].toLowerCase() }} {{ e.items.length > 1 ? 'recipes do' : 'recipe does' }}</button>.</template> <button type="button" @click="reset">Clear the search</button></p>
+        <div v-if="!shown.length" class="empty">
+          <p>{{ words.length ? `No ${CATEGORY_LABELS[cat].toLowerCase()} recipe matches “${q.trim()}”.` : `No ${CATEGORY_LABELS[cat].toLowerCase()} recipe matches these filters.` }}</p>
+          <div class="empty-a">
+            <button v-for="e in elsewhere" :key="e.c" type="button" class="btn s sm" @click="setCat(e.c)">{{ e.items.length }} {{ CATEGORY_LABELS[e.c].toLowerCase() }} {{ e.items.length > 1 ? 'recipes' : 'recipe' }}<Ico k="chev" /></button>
+            <button type="button" class="btn g sm" @click="reset"><Ico k="x" />{{ words.length ? 'Clear the search' : 'Clear filters' }}</button>
+          </div>
+        </div>
         <a class="row share" :href="SUBMIT_FORM" rel="noopener"><span class="ph sm plus" aria-hidden="true"><Ico k="plus" /></span><span class="rw-t"><b class="rw-n">Share a recipe</b><span class="rw-c">A form on GitHub; a bot checks it</span></span></a>
       </div>
     </section>
@@ -254,9 +285,9 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       </div>
     </article>
 
-    <div class="sheet" :class="{ open: sheet }" role="dialog" aria-modal="true" aria-label="Filters" :aria-hidden="!sheet" @click.self="sheet = false">
+    <div ref="sheetEl" class="sheet" :class="{ open: sheet }" role="dialog" aria-modal="true" aria-label="Filters" :aria-hidden="!sheet" @click.self="closeSheet" @keydown="sheetKey">
       <div class="sheet-p">
-        <div class="sheet-h"><b>Filters</b><button type="button" class="btn s sm" @click="sheet = false">Done</button></div>
+        <div class="sheet-h"><b>Filters</b><button type="button" class="btn s sm" @click="closeSheet">Done</button></div>
         <div class="fg"><div class="fl">Method</div>
           <div class="meth" role="group" aria-label="Recipe type"><button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)"><Ico :k="c === 'espresso' ? 'cup' : c === 'immersion' ? 'steep' : 'pour'" /><span>{{ CATEGORY_LABELS[c] }}</span><b :class="{ none: !qCounts[c] }">{{ qCounts[c] }}</b></button></div>
         </div>

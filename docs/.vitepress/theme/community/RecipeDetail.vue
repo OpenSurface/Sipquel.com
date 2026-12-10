@@ -57,7 +57,7 @@ const more = computed(() => {
             <span class="cmpl-plan"><MiniPlan :item="r" :w="720" :h="46" :t-max="more.tMax" /></span>
           </a>
         </div>
-        <p v-if="more.over.length" class="cmp-note">{{ more.over.join(', ') }} {{ more.over.length > 1 ? 'run' : 'runs' }} past {{ clock(more.tMax) }}; the scale follows the others.</p>
+        <p v-if="more.over.length" class="cmp-note">{{ more.over.join(' and ') }} {{ more.over.length > 1 ? 'run' : 'runs' }} off the right edge; the scale follows the others.</p>
       </section>
       <p class="fine">Community recipes are shared as-is. Check temperatures and amounts before brewing. Methods credited to named people are described in our own words; Sipquel is not affiliated with them.</p>
     </template>
