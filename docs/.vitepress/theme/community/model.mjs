@@ -13,6 +13,8 @@ export { BREWER_LABELS, CATEGORY_LABELS, STEP_LABELS, clock, brewerLabel }
 // Today's tab order: pour-over first (it has the most recipes), then espresso, then immersion.
 export const CAT_ORDER = ['pour-over', 'espresso', 'immersion']
 export const trim = n => String(Math.round(n * 10) / 10)
+// A like count as people read it: 1,250.
+export const count = n => Number(n || 0).toLocaleString('en-GB')
 // A range with thin spaces round its en dash: "3:20 – 3:40" reads as a range, not a hyphen.
 export const range = (a, b) => `${a}\u2009–\u2009${b}`
 export const isWater = k => k === 'pour' || k === 'bloom' || k === 'bypass'
@@ -45,6 +47,7 @@ export const ICON = {
   therm: 'M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0zM12 10v6',
   clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', cup: 'M5 8h12v5a6 6 0 0 1-12 0zM17 9.5h1.5a2.5 2.5 0 0 1 0 5H16.5M8 3.5v2M11 3.5v2M14 3.5v2',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', compare: 'M3 7h18M3 12h12M3 17h15',
+  code: 'M8.5 7l-5 5 5 5M15.5 7l5 5-5 5', share: 'M6.5 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 15a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8.7 10.8l6.6-3.6M8.7 13.2l6.6 3.6',
 }
 export const iconFor = k => ICON[k] || ICON.pour
 
@@ -125,10 +128,12 @@ export function enrich(item) {
 // hence target="_self") opens pour-over and immersion recipes as a draft
 // copy; it does not edit espresso recipes.
 // How a brew ends (end.mode), as the timeline's Finish lane and the facts name it.
-export const END_WHAT = { lift_or_tap: 'Lift or tap', remove: 'Remove the dripper', lift: 'Lift', after_last_step: 'After the last step' }
+// One name per ending, the panel's step name for it: a recipe that ends on its
+// "Lift" step says Lift in the steps, the Moves lane, the Finish lane and Ends.
+export const END_WHAT = { lift_or_tap: 'Lift or tap', remove: 'Lift', lift: 'Lift', after_last_step: 'After the last step' }
 // How the panel knows the brew has ended, in the studio's words for the brewer.
 const LIFT = { aeropress: 'when the AeroPress is lifted off', french: 'when the press is lifted to pour', clever: 'when the Clever is lifted to drain' }
-export const endWords = (mode, brewer) => ({ lift_or_tap: 'when lifted off, or on a tap', remove: 'when the dripper is removed', after_last_step: 'when the last step ends' }[mode]
+export const endWords = (mode, brewer) => ({ lift_or_tap: 'when lifted off, or on a tap', remove: 'when the dripper is lifted off', after_last_step: 'when the last step ends' }[mode]
   || (mode === 'lift' ? LIFT[brewerKey(brewer)] || 'when the brewer is lifted off' : ''))
 
 export const studioUrl = it => (it.category === 'pour-over' || it.category === 'immersion' ? `/studio/#/new?c=${it.category}/${it.id}` : '')

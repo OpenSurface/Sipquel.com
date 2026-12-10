@@ -20,40 +20,50 @@ const ITEMS = data.items.map(enrich)
 const likesLive = !data.ratingsUnavailable && !data.ratingsStale && data.items.some(i => i.issue)
 const item = computed(() => ITEMS.find(i => i.id === props.id))
 const cat = computed(() => item.value && CATEGORY_LABELS[item.value.category])
+// Back to the browser with this recipe chosen. On a phone the browser opens
+// on its list (with this recipe's row in view) rather than on the recipe
+// again: the click leaves a one-time note for it (RecipeBrowser).
+const back = computed(() => item.value && `/recipes/#/${item.value.category}/${item.value.id}`)
+function toList() { try { sessionStorage.setItem('rx-list', props.id) } catch {} }
 const inCat = computed(() => (item.value ? ITEMS.filter(i => i.category === item.value.category) : []))
-// This recipe first, then up to four of its kind, the same brewer first.
+// Up to four of its kind, the same brewer first. A pour-over or immersion
+// recipe heads the list as "This recipe", so its plan compares with theirs;
+// an espresso recipe's own aim is already drawn above, so only others show.
 const more = computed(() => {
   const it = item.value
   if (!it) return null
   const others = inCat.value.filter(i => i.id !== it.id).sort((a, b) => (a.brewer === it.brewer ? 0 : 1) - (b.brewer === it.brewer ? 0 : 1)).slice(0, 4)
   if (!others.length) return null
   const same = others.every(i => i.brewer === it.brewer) && BREWER_LABELS[it.brewer]
-  const rows = [it, ...others]
+  const self = !it.m.espresso
+  const rows = self ? [it, ...others] : others
   // One very long recipe (a 9-minute press) must not crush the rest: past
   // twice the next longest, the scale follows the next one and it runs off.
-  const ts = rows.map(i => (i.m.espresso ? i.m.s + i.m.tol + 6 : i.m.end)).sort((a, b) => b - a)
-  const top = ts.length > 1 && ts[0] > ts[1] * 2 ? ts[1] * 1.15 : ts[0]
+  // The recipe the page is about always fits whole.
+  const len = i => (i.m.espresso ? i.m.s + i.m.tol + 6 : i.m.end)
+  const ts = rows.map(len).sort((a, b) => b - a)
+  const top = Math.max(ts.length > 1 && ts[0] > ts[1] * 2 ? ts[1] * 1.15 : ts[0], self ? len(it) : 0)
   const step = it.m.espresso ? 10 : top > 600 ? 120 : top > 240 ? 60 : 30
   const tMax = top * 1.04
   const ticks = []
   for (let t = 0; t <= tMax; t += step) ticks.push({ t, f: t / tMax, label: it.m.espresso ? `${t} s` : clock(t) })
   const over = rows.filter(i => !i.m.espresso && i.m.end > tMax).map(i => i.r.name)
-  return { title: `More ${same ? BREWER_LABELS[it.brewer] : cat.value.toLowerCase()} recipes`, rows, tMax, ticks, over }
+  return { title: `More ${same ? BREWER_LABELS[it.brewer] : cat.value.toLowerCase()} recipes`, rows, self, tMax, ticks, over }
 })
 </script>
 
 <template>
   <main class="rx rx-page-in">
     <template v-if="item">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="/recipes/">Community recipes</a><Ico k="chev" /><a :href="`/recipes/#/${item.category}`">{{ cat }}</a><Ico k="chev" /><span aria-current="page">{{ item.r.name }}</span></nav>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/recipes/">Community recipes</a><Ico k="chev" /><a :href="back" @click="toList">{{ cat }}</a><Ico k="chev" /><span aria-current="page">{{ item.r.name }}</span></nav>
       <article class="detail page"><RecipeView :item="item" page :likes-live="likesLive" /></article>
       <section v-if="more" class="morerec" aria-labelledby="more-h">
-        <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="`/recipes/#/${item.category}`">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
+        <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="back" @click="toList">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
         <div class="cmpl">
           <div class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
-          <a v-for="(r, i) in more.rows" :key="r.id" class="cmpl-row" :class="{ me: i === 0 }" :href="pageUrl(r)" :aria-current="i === 0 ? 'page' : undefined">
+          <a v-for="(r, i) in more.rows" :key="r.id" class="cmpl-row" :class="{ me: more.self && i === 0 }" :href="pageUrl(r)" :aria-current="more.self && i === 0 ? 'page' : undefined">
             <BrewerPhoto :item="r" class="sm" />
-            <span class="rw-t"><b class="rw-n">{{ r.r.name }}</b><span class="rw-c">{{ i === 0 ? 'This recipe' : credit(r.r) }}</span><span class="rw-f"><span>{{ r.s.amounts }}</span><span>{{ r.s.ratio }}</span><span>{{ r.s.time }}</span></span></span>
+            <span class="rw-t"><b class="rw-n">{{ r.r.name }}</b><span class="rw-c">{{ more.self && i === 0 ? 'This recipe' : credit(r.r) }}</span><span class="rw-f"><span>{{ r.s.amounts }}</span><span>{{ r.s.ratio }}</span><span>{{ r.s.time }}</span></span></span>
             <span class="cmpl-plan"><MiniPlan :item="r" :w="720" :h="46" :t-max="more.tMax" /></span>
           </a>
         </div>

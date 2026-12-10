@@ -4,7 +4,7 @@
 // detail pane (/recipes/) and on the recipe's own page (/recipes/<id>).
 // Recipe text only through interpolation, never v-html.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CATEGORY_LABELS, endWords, range, clock, isWater, longDate, brewerModel, stepAt, stepLabel, stepWhat, studioUrl, jsonUrl, pageUrl, trim, waterAt, family } from './model.mjs'
+import { CATEGORY_LABELS, count, endWords, range, clock, isWater, longDate, brewerModel, stepAt, stepLabel, stepWhat, studioUrl, jsonUrl, pageUrl, trim, waterAt, family } from './model.mjs'
 import { issueUrl, reportUrl, submitUrl } from '../../../../community/tools/labels.mjs'
 import { credit } from './credit.mjs'
 import { RELEASED } from '../site'
@@ -63,20 +63,38 @@ const facts = computed(() => {
   ]
 })
 
-// In a narrow pane the figures sit on a four-column grid: a figure with a
-// line of words under it (grind, how it ends, a profile) takes two columns,
-// and a short row is filled by stretching its last figure.
-const spans = computed(() => {
-  const out = [], f = facts.value
-  let col = 0
-  f.forEach((x, i) => {
-    const s = x.k === 'Grind' || x.k === 'Ends' || x.k === 'Profile' ? 2 : 1
-    if (col + s > 4) { out[i - 1] += 4 - col; col = 0 }
-    out.push(s); col += s
-    if (col === 4) col = 0
+// In a narrow pane the figures sit in rows on a twelve-column grid. A figure
+// with a line of words under it (grind, how it ends, a profile) counts
+// double. The rows are balanced (five figures are three and two, never four
+// and one) and each row's figures share its width by what they count.
+// --s4 is for a pane that fits four single figures a row, --s3 for three.
+function spread(list, cap) {
+  const u = list.map(x => (x.k === 'Grind' || x.k === 'Ends' || x.k === 'Profile' ? 2 : 1))
+  const total = u.reduce((a, b) => a + b, 0)
+  let rows = Math.ceil(total / cap)
+  const out = []
+  let row = [], used = 0, left = total
+  const close = () => {
+    const n = row.reduce((a, i) => a + u[i], 0)
+    let given = 0
+    row.forEach((i, k) => { const w = k === row.length - 1 ? 12 - given : Math.round((12 * u[i]) / n); out[i] = w; given += w })
+    left -= n; rows--; row = []; used = 0
+  }
+  u.forEach((w, i) => {
+    if (row.length && (used + w > cap || used >= left / rows - 1e-9)) close()
+    row.push(i); used += w
   })
-  if (col) out[out.length - 1] += 4 - col
+  if (row.length) close()
   return out
+}
+const spans = computed(() => { const a = spread(facts.value, 4), b = spread(facts.value, 3); return a.map((x, i) => ({ '--s4': x, '--s3': b[i] })) })
+
+// The legend names only the kinds of step this plan has.
+const legend = computed(() => {
+  const have = new Set(m.value.steps.map(x => family(x.k)))
+  const all = [['water', 'Pour'], ['bloom', 'Bloom'], ['dilute', 'Dilute'], ['move', 'Move'], ['wait', 'Wait'], ['event', 'Event']].filter(([k]) => have.has(k)).map(([k, t]) => ({ k, t }))
+  if (!m.value.after && m.value.max > m.value.min) all.push({ k: 'fin', t: 'Finish window' })
+  return all
 })
 
 // ---- playback -------------------------------------------------------------
@@ -134,19 +152,19 @@ const mon = computed(() => {
         <component :is="page ? 'h1' : 'h2'" class="dn">{{ r.name }}</component>
         <div v-if="byLine" class="by">{{ byLine }}</div>
         <div class="by2">
-          <span v-if="sharedBy" class="nw">Shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></span>
-          <span v-else class="nw">Shared by the Sipquel project</span> · <span class="nw">added {{ longDate(r.added) }}</span>
+          <span v-if="sharedBy">Shared by <a :href="`https://github.com/${sharedBy}`" rel="nofollow noopener">{{ sharedBy }}</a></span>
+          <span v-else>Shared by the Sipquel project</span><span><span class="sq-sr">, </span>added {{ longDate(r.added) }}</span>
         </div>
       </div>
       <div class="dacts" :class="{ solo: !liked && !studio }">
-        <a v-if="liked" class="btn s like" :href="issueUrl(item.issue)" rel="noopener" :title="`Like it with a thumbs-up on its GitHub issue`"><Ico k="heart" /><b>{{ item.likes }}</b><span>Like</span><span class="sq-sr"> on GitHub</span></a>
+        <a v-if="liked" class="btn s like" :href="issueUrl(item.issue)" rel="noopener" :title="`Like it with a thumbs-up on its GitHub issue`"><Ico k="heart" /><b>{{ count(item.likes) }}</b><span>Like</span><span class="sq-sr"> on GitHub</span></a>
         <a v-if="studio" class="btn p" :href="studio" target="_self"><Ico k="studio" />Open in Studio</a>
         <a v-if="!page" class="ib xp" :href="pageUrl(item)" title="Open the recipe’s own page" aria-label="Open the recipe’s own page"><Ico k="expand" /></a>
       </div>
     </header>
     <p v-if="r.description" class="desc">{{ r.description }}</p>
     <dl class="facts">
-      <div v-for="(f, i) in facts" :key="f.k" :style="{ '--span': spans[i] }"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
+      <div v-for="(f, i) in facts" :key="f.k" :style="spans[i]"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
     </dl>
 
     <section v-if="esp && m.s" class="tlc" aria-label="The aim">
@@ -166,7 +184,7 @@ const mon = computed(() => {
         <div class="mon-s"><span>Next</span><b>{{ mon.next }}</b></div>
       </div>
       <PlanTimeline v-model:t="t" :item="item" :ch="page ? 250 : 210" @scrub="stop" />
-      <div class="tlf"><div class="legend" aria-hidden="true"><span style="--c: var(--k-water)">Pour</span><span style="--c: var(--k-bloom)">Bloom</span><span style="--c: var(--k-move)">Move</span><span style="--c: var(--k-wait)">Wait</span><span style="--c: var(--k-event)">Event</span><span class="lg-fin">Finish window</span></div>
+      <div class="tlf"><div class="legend" aria-hidden="true"><span v-for="l in legend" :key="l.k" :class="{ 'lg-fin': l.k === 'fin' }" :style="l.k === 'fin' ? null : { '--c': `var(--k-${l.k})` }">{{ l.t }}</span></div>
         <span class="meta">Drag the plan, or use the arrow keys, to read the water at any moment.</span></div>
     </section>
 

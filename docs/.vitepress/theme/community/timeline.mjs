@@ -142,23 +142,26 @@ export function layoutPlan(m, W, opt = {}) {
     return out
   }
   // A short pour still unnamed shows its grams under its block, when they
-  // fit between its neighbours: "150 g", or "150" when space is tight.
+  // fit between its neighbours. One form for the whole lane: "150 g" under
+  // every block, or, when one of them has no room for that, the bare grams
+  // under every block.
   const under = (cs, rows) => {
-    const out = []
-    let prevEnd = -Infinity
     const y = PADT + rows * (H + RG) - RG + 3
-    cs.forEach((c, i) => {
-      if (!(c.tiny || c.mark) || c.named || !isWater(c.k)) return
-      const cx = c.mark ? c.x : c.x + c.w / 2
-      const next = cs.slice(i + 1).find(o => (o.tiny || o.mark) && !o.named && isWater(o.k))
-      const nextCx = next ? (next.mark ? next.x : next.x + next.w / 2) : Infinity
-      const g = c.k === 'bypass' ? '+' + trim(c.add) : trim(c.to)
-      for (const t of [`${g} g`, g]) {
-        const hw = (t.length * 6 + 4) / 2
-        if (cx - hw >= prevEnd + 4 && cx + hw <= Math.min(pw + 10, nextCx - 14)) { out.push({ x: cx, t, y }); prevEnd = cx + hw; break }
-      }
-    })
-    return out
+    const todo = cs.filter(c => (c.tiny || c.mark) && !c.named && isWater(c.k))
+    const cx = c => (c.mark ? c.x : c.x + c.w / 2)
+    const place = unit => {
+      const out = []
+      let prevEnd = -Infinity, all = true
+      todo.forEach((c, i) => {
+        const g = c.k === 'bypass' ? '+' + trim(c.add) : trim(c.to)
+        const t = unit ? `${g} g` : g, hw = (t.length * 5.8 + 2) / 2
+        const nextCx = todo[i + 1] ? cx(todo[i + 1]) : Infinity
+        if (cx(c) - hw >= prevEnd + 3 && cx(c) + hw <= Math.min(pw + 10, nextCx - 14)) { out.push({ x: cx(c), t, y }); prevEnd = cx(c) + hw } else all = false
+      })
+      return { out, all }
+    }
+    const a = place(true)
+    return a.all ? a.out : place(false).out
   }
   const lane = list => {
     const cs = list.map(clip)
