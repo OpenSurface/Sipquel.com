@@ -21,21 +21,21 @@ const sample = sampleFile()
       <article class="hw hw-row">
         <div class="hw-t">
           <h3><i>1</i>Save one on your panel</h3>
-          <p><template v-if="!RELEASED">From the next firmware release, </template><b>Recipes → Community</b> reads this library, one tab per method, most liked first. Choose a recipe to see its figures and plan, then <b>Save to my recipes</b>: it is added as a new recipe and changes nothing else.</p>
+          <p><template v-if="!RELEASED">From the next firmware release, </template><b>Recipes → Community</b> reads this library, one tab per method. Choose a recipe to see its figures and plan, then <b>Save to my recipes</b>: it is added as a new recipe and changes nothing else.</p>
           <ol class="path wide">
             <li>Recipes</li><li>Community</li><li>Pour-over, Espresso or Immersion</li><li class="nm">The recipe</li><li class="sv">Save to my recipes</li>
           </ol>
           <p class="hw-2">Or start from a copy: <b>Open in Studio</b> makes a draft of a pour-over or immersion recipe in the <a href="/studio/" target="_self">recipe studio</a>. It runs in your browser, keeps drafts there, and opens a finished draft on your panel.</p>
         </div>
         <figure class="hw-f">
-          <div class="bez comm"><img :src="COMMUNITY" width="508" height="528" loading="lazy" decoding="async" alt="The panel’s Community recipes screen on the Pour-over tab: a recipe open with its coffee, water, ratio and time, its plan, Rate and Save to my recipes."></div>
-          <figcaption class="fine-c">The panel’s Community screen. Firmware render; the recipe open in it is a sample.</figcaption>
+          <div class="bez comm"><img :src="COMMUNITY" width="524" height="524" loading="lazy" decoding="async" alt="The panel’s Community recipes screen on the Pour-over tab: a recipe open with its coffee, water, ratio and time, its plan, Rate and Save to my recipes."></div>
+          <figcaption class="fine-c">The panel’s Community screen, a firmware render. The recipe open in it is test data, so it differs from the library’s Two pours + Rao spin.</figcaption>
         </figure>
       </article>
       <article class="hw hw-row flip">
         <div class="hw-t">
           <h3><i>2</i>Like the ones you brew</h3>
-          <p>Each recipe has its own GitHub issue; a thumbs-up on it is a like, and the library is sorted by them. On the panel, <b>Rate</b> shows a QR code to the recipe’s issue, to open on your phone. The panel never posts anything itself.</p>
+          <p>Each recipe has its own GitHub issue; a thumbs-up on it is a like, and the panel lists the most liked first. On the panel, <b>Rate</b> shows a QR code to the recipe’s issue, to open on your phone. The panel never posts anything itself.</p>
           <p class="hw-2">On this page, <b>Like</b> on a recipe opens the same issue.</p>
         </div>
         <figure class="hw-f">
@@ -68,7 +68,7 @@ const sample = sampleFile()
             <a class="btn g" :href="BETA_URL" target="_blank" rel="noopener">Ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a>
           </div>
         </div>
-        <figure v-if="sample" class="json"><figcaption>{{ sample.path }}</figcaption><pre><code>{{ sample.text }}</code></pre></figure>
+        <figure v-if="sample" class="json"><figcaption><template v-for="(p, i) in sample.path.split('/')" :key="i"><template v-if="i">/<wbr></template>{{ p }}</template></figcaption><pre><code><span v-for="(l, i) in sample.text.split('\n')" :key="i" class="ln" :style="{ '--i': l.length - l.trimStart().length }">{{ l.trimStart() }}</span></code></pre></figure>
       </article>
     </div>
   </section>

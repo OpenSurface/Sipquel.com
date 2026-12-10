@@ -59,7 +59,7 @@ const sample = sampleFile()
         </ul>
         <p class="sub-note">Found a problem with a recipe? Use <b>Report a problem</b> on its page. Questions: <a :href="BETA_URL" target="_blank" rel="noopener">ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a>.</p>
       </div>
-      <figure v-if="sample" class="json"><figcaption>{{ sample.path }}</figcaption><pre><code>{{ sample.text }}</code></pre></figure>
+      <figure v-if="sample" class="json"><figcaption><template v-for="(p, i) in sample.path.split('/')" :key="i"><template v-if="i">/<wbr></template>{{ p }}</template></figcaption><pre><code><span v-for="(l, i) in sample.text.split('\n')" :key="i" class="ln" :style="{ '--i': l.length - l.trimStart().length }">{{ l.trimStart() }}</span></code></pre></figure>
     </section>
   </main>
 </template>

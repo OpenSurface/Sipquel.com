@@ -15,7 +15,7 @@ import { RELEASED } from '../.vitepress/theme/site'
 <div class="phead">
 <div>
 <h1>Community recipes</h1>
-<p>Espresso, pour-over and immersion recipes from the Sipquel project, and from anyone who shares one. Free to use (CC0). {{ RELEASED ? 'Save' : 'From the next firmware release, save' }} them on your panel from <b>Recipes → Community</b>: a download is saved as a new recipe and changes nothing else.</p>
+<p>Recipes from the Sipquel project and anyone who shares one, free to use (CC0). {{ RELEASED ? 'Save' : 'From the next firmware release, save' }} any of them on your panel from <b>Recipes → Community</b>.</p>
 </div>
 <div class="head-acts">
 <a class="btn s lg" href="#how">How sharing works</a>

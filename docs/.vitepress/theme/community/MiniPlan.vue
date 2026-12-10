@@ -42,7 +42,7 @@ const P = computed(() => {
       <circle :cx="P.c" :cy="P.top" r="2.4" fill="#a8c0fb" />
     </template>
     <template v-else>
-      <defs><linearGradient :id="gid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78a0f8" stop-opacity=".45" /><stop offset="1" stop-color="#78a0f8" stop-opacity="0" /></linearGradient></defs>
+      <defs><linearGradient :id="gid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78a0f8" stop-opacity=".55" /><stop offset="1" stop-color="#78a0f8" stop-opacity=".14" /></linearGradient></defs>
       <path :d="P.area" :fill="`url(#${gid})`" />
       <path :d="P.d" fill="none" stroke="#8fb0fa" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
       <template v-if="dots"><circle v-for="(n, i) in P.nodes" :key="i" :cx="n[0]" :cy="n[1]" r="1.9" fill="#0b0c0f" stroke="#a8c0fb" stroke-width="1.2" /></template>

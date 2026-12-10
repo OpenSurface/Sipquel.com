@@ -6,7 +6,7 @@
 // The chosen tab and recipe live in the address's hash (#/pour-over/<id>).
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { data } from './recipes.data.mjs'
-import { BREWER_LABELS, CATEGORY_LABELS, CAT_ORDER, clock, count, enrich, pageUrl, trim, waterAt } from './model.mjs'
+import { BREWER_LABELS, CATEGORY_LABELS, CAT_ORDER, clock, count, enrich, pageUrl, range, trim, waterAt } from './model.mjs'
 import { REPO_URL } from '../../../../community/tools/labels.mjs'
 import { credit } from './credit.mjs'
 import BrewerPhoto from './BrewerPhoto.vue'
@@ -48,13 +48,18 @@ const inCat = computed(() => ITEMS.filter(i => i.category === cat.value))
 const inRange = (key, i) => { const r = key === 'ratio' ? ratio.value : time.value; return !r || (i[key] >= r[0] - 1e-6 && i[key] <= r[1] + 1e-6) }
 const byBrewer = i => !brewers.value.length || brewers.value.includes(i.brewer)
 const searched = computed(() => inCat.value.filter(matchQ))
+// Every brewer of the tab stays listed, in one order (most recipes first),
+// so the list never jumps as a search narrows it; one the search rules out
+// reads 0 and dims.
+const brewerOrder = computed(() => {
+  const all = {}
+  for (const i of inCat.value) if (i.brewer && BREWER_LABELS[i.brewer]) all[i.brewer] = (all[i.brewer] || 0) + 1
+  return Object.keys(all).sort((a, b) => all[b] - all[a] || BREWER_LABELS[a].localeCompare(BREWER_LABELS[b]))
+})
 const brewerCounts = computed(() => {
-  const n = {}
-  for (const i of inCat.value) if (i.brewer && BREWER_LABELS[i.brewer]) n[i.brewer] = n[i.brewer] || 0
+  const n = Object.fromEntries(brewerOrder.value.map(k => [k, 0]))
   for (const i of searched.value) if (n[i.brewer] !== undefined && inRange('ratio', i) && inRange('time', i)) n[i.brewer]++
-  // A brewer the search rules out leaves the list, unless it is ticked.
-  return Object.keys(n).filter(k => n[k] || brewers.value.includes(k))
-    .sort((a, b) => n[b] - n[a] || BREWER_LABELS[a].localeCompare(BREWER_LABELS[b])).map(k => ({ k, label: BREWER_LABELS[k], n: n[k], item: { brewer: k } }))
+  return brewerOrder.value.map(k => ({ k, label: BREWER_LABELS[k], n: n[k], item: { brewer: k } }))
 })
 const bounds = key => { const v = inCat.value.map(i => i[key]).filter(Number.isFinite); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 0] }
 const active = computed(() => brewers.value.length > 0 || !!ratio.value || !!time.value)
@@ -87,10 +92,15 @@ const ranges = computed(() => ['ratio', 'time'].map(key => {
     return { left: pos(v), bottom: (n - 1) * 7, on: v >= cur[0] - 1e-6 && v <= cur[1] + 1e-6 }
   })
   const one = ext && Math.abs(ext[1] - ext[0]) < 1e-6
-  const head = !ext ? '–' : one ? fmt(key, ext[0]) : `${fmt(key, ext[0])} – ${fmt(key, ext[1])}`
-  const from = ext ? pos(ext[0]) - (one ? 1.5 : 0) : 0, to = ext ? pos(ext[1]) + (one ? 1.5 : 0) : 0
-  return { key, label: key === 'ratio' ? 'Ratio' : cat.value === 'espresso' ? 'Shot time' : 'Brew time', lo, hi, cur, head, step: stepOf(key, lo, hi), dots, from, to }
+  const head = !ext ? 'No match' : one ? fmt(key, ext[0]) : range(fmt(key, ext[0]), fmt(key, ext[1]))
+  // The blue fill runs between the two thumbs, always. When the search
+  // leaves a narrower span than they allow, that span is a soft band behind
+  // the track, under the headline that names it.
+  const band = !set && ext && (ext[0] > lo + 1e-6 || ext[1] < hi - 1e-6) ? { from: Math.max(0, pos(ext[0]) - (one ? 4 : 0)), to: Math.min(100, pos(ext[1]) + (one ? 4 : 0)) } : null
+  return { key, label: key === 'ratio' ? 'Ratio' : cat.value === 'espresso' ? 'Shot time' : 'Brew time', lo, hi, cur, head, none: !ext, step: stepOf(key, lo, hi), dots, from: pos(cur[0]), to: pos(cur[1]), band }
 }).filter(Boolean))
+// A place on the slider's track, which runs between the thumbs' centres (8 px in from each end).
+const onTrack = f => `calc(8px + (100% - 16px) * ${(f / 100).toFixed(4)})`
 // A step that fits the range: a 28-30 s shot-time range cannot step by 5.
 const stepOf = (key, lo, hi) => (key === 'ratio' ? 0.1 : (hi - lo) % 5 ? 1 : 5)
 function setRange(key, end, value) {
@@ -121,7 +131,13 @@ function writeHash(push = false) {
   const h = hashNow()
   if (h === location.hash) return
   seen = h
-  if (push) { history.pushState(null, '', h); depth++ } else history.replaceState(history.state, '', h)
+  if (push) {
+    // The entry being left keeps where the page was: VitePress's router
+    // scrolls there when Back returns to it (its state is not null), so a
+    // phone comes back to the list where it was, not at the top.
+    history.replaceState({ ...(history.state || {}), scrollPosition: window.scrollY }, '')
+    history.pushState(null, '', h); depth++
+  } else history.replaceState(history.state, '', h)
 }
 const moved = ref('') // the tab a search moved away from, for the note above the list
 function useCat(c) { cat.value = c; brewers.value = []; ratio.value = time.value = null; sel.value = null }
@@ -266,14 +282,14 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       </div>
       <div v-if="brewerCounts.length" class="fg"><div class="fl">Brewer</div>
         <div class="blist" role="group" aria-label="Brewer">
-          <button v-for="b in brewerCounts" :key="b.k" type="button" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><span class="ck" /><BrewerPhoto :item="b.item" class="xs" /><span>{{ b.label }}</span><b>{{ b.n }}</b></button>
+          <button v-for="b in brewerCounts" :key="b.k" type="button" :class="{ zero: !b.n }" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><span class="ck" /><BrewerPhoto :item="b.item" class="xs" /><span>{{ b.label }}</span><b>{{ b.n }}</b></button>
         </div>
       </div>
       <div v-for="g in ranges" :key="g.key" class="fg">
-        <div class="rg">
-          <div class="rg-h"><span>{{ g.label }}</span><b>{{ g.head }}</b></div>
+        <div class="rg" :class="{ none: g.none }">
+          <div class="rg-h"><span>{{ g.label }}</span><b :class="{ none: g.none }">{{ g.head }}</b></div>
           <div class="rg-dots" aria-hidden="true"><i v-for="(d, i) in g.dots" :key="i" :class="{ on: d.on }" :style="{ left: d.left + '%', bottom: d.bottom + 'px' }" /></div>
-          <div class="rg-t"><span class="rg-fill" :style="{ left: g.from + '%', right: 100 - g.to + '%' }" />
+          <div class="rg-t"><span v-if="g.band" class="rg-band" :style="{ left: onTrack(g.band.from), right: onTrack(100 - g.band.to) }" /><span class="rg-fill" :style="{ left: onTrack(g.from), right: onTrack(100 - g.to) }" />
             <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[0]" :aria-label="`${g.label}, lowest`" :aria-valuetext="fmt(g.key, g.cur[0])" @input="setRange(g.key, 0, $event.target.value)">
             <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[1]" :aria-label="`${g.label}, highest`" :aria-valuetext="fmt(g.key, g.cur[1])" @input="setRange(g.key, 1, $event.target.value)"></div>
           <div class="rg-s" aria-hidden="true"><span>{{ fmt(g.key, g.lo) }}</span><span>{{ fmt(g.key, g.hi) }}</span></div>
@@ -293,7 +309,7 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       <div class="mtabs">
         <div class="seg" role="group" aria-label="Recipe type"><button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)">{{ CATEGORY_LABELS[c] }} <b :class="{ none: !qCounts[c] }">{{ qCounts[c] }}</b></button></div>
         <div v-if="brewerCounts.length > 1" class="mchips" role="group" aria-label="Brewer">
-          <button v-for="b in brewerCounts" :key="b.k" type="button" class="chip" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><BrewerPhoto :item="b.item" class="xs" />{{ b.label }}<b>{{ b.n }}</b></button>
+          <button v-for="b in brewerCounts" :key="b.k" type="button" class="chip" :class="{ zero: !b.n }" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><BrewerPhoto :item="b.item" class="xs" />{{ b.label }}<b>{{ b.n }}</b></button>
         </div>
       </div>
       <div class="lh">
@@ -303,7 +319,7 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
       <p v-if="moved && words.length" class="moved">No {{ CATEGORY_LABELS[moved].toLowerCase() }} recipe matches “{{ q.trim() }}”; these are {{ CATEGORY_LABELS[cat].toLowerCase() }} recipes.</p>
       <div class="lmeta">
         <span>{{ shown.length === inCat.length ? `${inCat.length} ${CATEGORY_LABELS[cat].toLowerCase()} recipes` : `${shown.length} of ${inCat.length}` }}</span>
-        <div class="seg vsw" role="group" aria-label="View"><button type="button" :aria-pressed="mode === 'list'" @click="mode = 'list'"><Ico k="list" />List</button><button type="button" :aria-pressed="mode === 'compare'" @click="mode = 'compare'"><Ico k="compare" />Compare</button></div>
+        <div class="seg vsw" role="group" aria-label="View"><button type="button" :disabled="!shown.length" :aria-pressed="mode === 'list'" @click="mode = 'list'"><Ico k="list" />List</button><button type="button" :disabled="!shown.length" :aria-pressed="mode === 'compare'" @click="mode = 'compare'"><Ico k="compare" />Compare</button></div>
       </div>
       <div v-if="mode === 'compare' && shown.length" ref="cmpBox" class="cmp" tabindex="0" aria-label="The recipes on one time scale. Move the pointer, or use the arrow keys, to read each one's water at that time."
         @pointermove="cmpMove" @pointerdown="cmpMove" @pointerleave="cursor = null" @keydown="cmpKey">
@@ -319,29 +335,33 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
         <p class="cmp-note">{{ same ? `Every recipe on one water scale, 0 to ${trim(scale.gMax)} g,` : 'Each recipe drawn to its own water,' }} on one time scale<template v-if="over.length">; {{ over.join(' and ') }} {{ over.length > 1 ? 'run' : 'runs' }} off its right edge</template>.</p>
       </div>
       <div v-else class="rows">
-        <a v-for="it in shown" :key="it.id" class="row" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
+        <a v-for="it in shown" :key="it.id" class="row" :class="{ on: current && current.id === it.id && (!phone || sel === it.id) }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
           <BrewerPhoto :item="it" class="sm" />
           <span class="rw-t"><b class="rw-n">{{ it.r.name }}</b><span class="rw-c">{{ credit(it.r) }}</span>
             <span class="rw-f"><span>{{ it.s.amounts }}</span><span>{{ it.s.ratio }}</span><span>{{ it.s.time }}</span></span></span>
           <span class="rw-r"><MiniPlan :item="it" /><span v-if="likesLive && it.issue" class="likes" :aria-label="`${count(it.likes)} likes`"><Ico k="heart" />{{ count(it.likes) }}</span></span>
         </a>
-        <div v-if="!shown.length" class="empty">
-          <p v-if="words.length && !elsewhere.length && !active">Nothing in the library matches “{{ q.trim() }}”. Try a brewer (V60, AeroPress), an author or a name.</p>
-          <p v-else-if="words.length">No {{ CATEGORY_LABELS[cat].toLowerCase() }} recipe matches “{{ q.trim() }}”{{ active ? ' with these filters' : '' }}.</p>
-          <p v-else>No {{ CATEGORY_LABELS[cat].toLowerCase() }} recipe matches these filters.</p>
-          <div v-for="e in elsewhere" :key="e.c" class="none-g">
-            <button type="button" class="btn s sm" @click="setCat(e.c)">{{ CATEGORY_LABELS[e.c] }} <b>{{ e.items.length }}</b><Ico k="chev" /></button>
-            <span>{{ e.items.map(i => i.r.name).join(' · ') }}</span>
-          </div>
-          <div class="empty-a">
-            <button v-if="words.length" type="button" class="btn g sm" @click="q = ''"><Ico k="x" />Clear the search</button>
-            <button v-if="active" type="button" class="btn g sm" @click="clearFilters"><Ico k="x" />Clear filters</button>
-          </div>
-        </div>
         <a class="row share" :href="SUBMIT_FORM" rel="noopener"><span class="ph sm plus" aria-hidden="true"><Ico k="plus" /></span><span class="rw-t"><b class="rw-n">Share a recipe</b><span class="rw-c">A form on GitHub; a bot checks it</span></span></a>
       </div>
     </section>
 
+    <div v-if="!shown.length" class="nores" role="status">
+      <span class="nores-i" aria-hidden="true"><Ico k="search" /></span>
+      <h2 v-if="words.length && !elsewhere.length && !active">Nothing in the library matches “{{ q.trim() }}”</h2>
+      <h2 v-else-if="words.length">No {{ CATEGORY_LABELS[cat].toLowerCase() }} recipe matches “{{ q.trim() }}”{{ active ? ' with these filters' : '' }}</h2>
+      <h2 v-else>No {{ CATEGORY_LABELS[cat].toLowerCase() }} recipe matches these filters</h2>
+      <p v-if="words.length && !elsewhere.length && !active">Search by a recipe’s name, its author or its brewer: V60, AeroPress, Chemex.</p>
+      <p v-else-if="elsewhere.length">{{ elsewhere.length > 1 ? 'It matches in other methods:' : 'It matches in another method:' }}</p>
+      <p v-else>Widen a range or untick a brewer.</p>
+      <div v-if="elsewhere.length" class="nores-g">
+        <button v-for="e in elsewhere" :key="e.c" type="button" @click="setCat(e.c)"><b>{{ CATEGORY_LABELS[e.c] }}<i>{{ e.items.length }}</i></b><span>{{ e.items.map(i => i.r.name).join(' · ') }}</span><Ico k="chev" /></button>
+      </div>
+      <div class="nores-a">
+        <button v-if="words.length" type="button" class="btn s" @click="q = ''"><Ico k="x" />Clear the search</button>
+        <button v-if="active" type="button" class="btn s" @click="clearFilters"><Ico k="x" />Clear filters</button>
+        <a class="btn g nores-sh" :href="SUBMIT_FORM" rel="noopener"><Ico k="plus" />Share a recipe</a>
+      </div>
+    </div>
     <article ref="detailEl" class="detail" aria-live="polite">
       <RecipeView v-if="current" :key="current.id" :item="current" :likes-live="likesLive" @back="back" />
     </article>
@@ -353,13 +373,13 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
           <div class="meth" role="group" aria-label="Recipe type"><button v-for="c in CAT_ORDER" :key="c" type="button" :aria-pressed="cat === c" @click="setCat(c)"><Ico :k="c === 'espresso' ? 'cup' : c === 'immersion' ? 'steep' : 'pour'" /><span>{{ CATEGORY_LABELS[c] }}</span><b :class="{ none: !qCounts[c] }">{{ qCounts[c] }}</b></button></div>
         </div>
         <div v-if="brewerCounts.length" class="fg"><div class="fl">Brewer</div>
-          <div class="blist" role="group" aria-label="Brewer"><button v-for="b in brewerCounts" :key="b.k" type="button" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><span class="ck" /><BrewerPhoto :item="b.item" class="xs" /><span>{{ b.label }}</span><b>{{ b.n }}</b></button></div>
+          <div class="blist" role="group" aria-label="Brewer"><button v-for="b in brewerCounts" :key="b.k" type="button" :class="{ zero: !b.n }" :aria-pressed="brewers.includes(b.k)" @click="toggleBrewer(b.k)"><span class="ck" /><BrewerPhoto :item="b.item" class="xs" /><span>{{ b.label }}</span><b>{{ b.n }}</b></button></div>
         </div>
         <div v-for="g in ranges" :key="g.key" class="fg">
-          <div class="rg">
-            <div class="rg-h"><span>{{ g.label }}</span><b>{{ g.head }}</b></div>
+          <div class="rg" :class="{ none: g.none }">
+            <div class="rg-h"><span>{{ g.label }}</span><b :class="{ none: g.none }">{{ g.head }}</b></div>
             <div class="rg-dots" aria-hidden="true"><i v-for="(d, i) in g.dots" :key="i" :class="{ on: d.on }" :style="{ left: d.left + '%', bottom: d.bottom + 'px' }" /></div>
-            <div class="rg-t"><span class="rg-fill" :style="{ left: g.from + '%', right: 100 - g.to + '%' }" />
+            <div class="rg-t"><span v-if="g.band" class="rg-band" :style="{ left: onTrack(g.band.from), right: onTrack(100 - g.band.to) }" /><span class="rg-fill" :style="{ left: onTrack(g.from), right: onTrack(100 - g.to) }" />
               <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[0]" :aria-label="`${g.label}, lowest`" :aria-valuetext="fmt(g.key, g.cur[0])" @input="setRange(g.key, 0, $event.target.value)">
               <input type="range" :min="g.lo" :max="g.hi" :step="g.step" :value="g.cur[1]" :aria-label="`${g.label}, highest`" :aria-valuetext="fmt(g.key, g.cur[1])" @input="setRange(g.key, 1, $event.target.value)"></div>
             <div class="rg-s" aria-hidden="true"><span>{{ fmt(g.key, g.lo) }}</span><span>{{ fmt(g.key, g.hi) }}</span></div>

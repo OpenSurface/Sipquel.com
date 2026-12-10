@@ -118,15 +118,11 @@ const onAt = s => cur.value && cur.value.at === s.at
     <div v-for="ln in lanes" :key="ln.name" class="lane trk" aria-hidden="true">
       <div class="lab">{{ ln.name }}<small v-if="ln.L.bare">grams</small></div>
       <div class="body" data-scrub :style="{ height: ln.L.h + 'px', '--mid': ln.L.mid + 'px' }">
-        <template v-if="ln.pours">
-          <span v-for="(gp, i) in L.gaps" :key="'g' + i" class="gap" :style="{ left: gp.x + 'px', width: gp.w + 'px' }"><span>{{ gp.text }}</span></span>
-          <span v-if="L.drawdown" class="gap dd" :style="{ left: L.drawdown.x + 'px', width: L.drawdown.w + 'px' }"><span>{{ L.drawdown.text }}</span></span>
-        </template>
+        <span v-if="ln.pours && L.drawdown" class="gap dd" :style="{ left: L.drawdown.x + 'px', width: L.drawdown.w + 'px' }"><span>{{ L.drawdown.text }}</span></span>
         <div v-for="c in ln.L.clips" :key="c.n" class="clip" :class="[c.f, { mark: c.mark, tiny: c.tiny, cramped: c.cramped, on: on(c) }]" :style="{ '--c': `var(--k-${c.f})`, left: c.x + 'px', width: c.w + 'px', top: c.top + 'px' }" :title="c.title">
           <svg class="i" viewBox="0 0 24 24"><path :d="iconFor(c.k)" /></svg><span class="cn">{{ c.n }}</span>
           <div class="cx"><div class="cl"><span class="cn">{{ c.n }}</span>{{ c.label }}</div><div v-if="c.sub" class="cs">{{ c.sub }}</div></div>
         </div>
-        <span v-for="(sd, i) in ln.L.side" :key="'s' + i" class="side" :style="{ left: sd.x + 'px', top: sd.y + 'px', maxWidth: sd.max + 'px' }"><template v-for="(p, j) in sd.parts" :key="j"><template v-if="j"> · </template>{{ p.t }}<template v-if="p.g">{{ p.t ? ' ' : '' }}<b>{{ p.g }}</b></template></template></span>
         <span v-for="(u, i) in ln.L.under" :key="'u' + i" class="under" :style="{ left: u.x + 'px', top: u.y + 'px' }">{{ u.t }}</span>
       </div>
     </div>

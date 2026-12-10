@@ -59,12 +59,12 @@ const more = computed(() => {
       <article class="detail page"><RecipeView :item="item" page :likes-live="likesLive" /></article>
       <section v-if="more" class="morerec" aria-labelledby="more-h">
         <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span v-if="more.rows.length > 1" class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="back" @click="toList">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
-        <div class="cmpl">
-          <div class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
+        <div class="cmpl" :class="{ solo: more.rows.length === 1 }">
+          <div v-if="more.rows.length > 1" class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
           <a v-for="(r, i) in more.rows" :key="r.id" class="cmpl-row" :class="{ me: more.self && i === 0 }" :href="pageUrl(r)" :aria-current="more.self && i === 0 ? 'page' : undefined">
             <BrewerPhoto :item="r" class="sm" />
             <span class="rw-t"><b class="rw-n">{{ r.r.name }}</b><span class="rw-c">{{ more.self && i === 0 ? 'This recipe' : credit(r.r) }}</span><span class="rw-f"><span>{{ r.s.amounts }}</span><span>{{ r.s.ratio }}</span><span>{{ r.s.time }}</span></span></span>
-            <span class="cmpl-plan"><MiniPlan :item="r" :w="720" :h="46" :t-max="more.tMax" /></span>
+            <span class="cmpl-plan"><MiniPlan v-if="more.rows.length > 1" :item="r" :w="720" :h="46" :t-max="more.tMax" /><MiniPlan v-else :item="r" :w="120" :h="40" /></span>
           </a>
         </div>
         <p v-if="more.over.length" class="cmp-note">{{ more.over.join(' and ') }} {{ more.over.length > 1 ? 'run' : 'runs' }} off the right edge; the scale follows the others.</p>

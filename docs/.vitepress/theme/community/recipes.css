@@ -10,6 +10,11 @@ html:has(.Layout.rx-page) { --vp-c-bg: #0b0c0f; color-scheme: dark; background: 
 /* The footer's columns line up with the page's own edge. */
 .Layout:has(.rx) .sq-foot-in { max-width: 1440px; --fp: 32px; }
 @media (max-width: 760px) { .Layout:has(.rx) .sq-foot-in { --fp: 16px; } }
+/* On a phone the navigation's search button is a plain icon here, not a
+   lighter tile against the night bar. */
+@media (max-width: 767px) {
+  html:has(.Layout.rx-page) :is(.VPNavBarSearch .DocSearch-Button, .VPNavBarSearchButton) { background: transparent !important; border-color: transparent !important; }
+}
 /* The navigation marks the page it is on in the studio's sky blue. */
 html.sq-nav-dark .VPNavBarMenuLink.active { color: #78a0f8 !important; }
 
@@ -60,16 +65,20 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .seg { display: flex; padding: 3px; gap: 2px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 10px; }
 .rx .seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .rx .seg button:hover { color: var(--ink); }
+.rx .seg button:disabled { cursor: default; color: var(--ink-4); }
+.rx .seg button[aria-pressed=true]:disabled { background: none; box-shadow: none; color: var(--ink-4); }
 .rx .seg button[aria-pressed=true] { background: var(--p4); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .06); }
 .rx .seg svg.i { width: 13px; height: 13px; }
 
 /* page head */
-.rx .phead { display: flex; align-items: flex-end; gap: 32px; padding: 34px 0 22px; }
-.rx .phead > div:first-child { flex: 1; min-width: 0; }
-.rx .phead h1 { margin: 0; font-size: 38px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
-.rx .phead p { margin: 10px 0 0; max-width: 780px; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
-.rx .phead p b { color: var(--ink); font-weight: 600; }
-.rx .head-acts { display: flex; gap: 10px; flex: none; }
+/* The title and its actions share one row, the intro sits under them: the
+   browser starts high enough that a laptop shows the chosen recipe's plan. */
+.rx .phead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 32px; padding: 26px 0 20px; }
+.rx .phead > div:first-child { display: contents; }
+.rx .phead h1 { grid-area: 1 / 1; margin: 0; font-size: 38px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
+.rx .phead p { grid-area: 2 / 1 / 3 / 3; margin: 8px 0 0; max-width: 980px; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
+.rx .phead p b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.rx .head-acts { grid-area: 1 / 2; display: flex; gap: 10px; flex: none; }
 
 /* the browser: filters | list | detail */
 .rx .app { display: grid; grid-template-columns: 236px 368px minmax(0, 1fr); background: var(--p1); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 40px 100px rgba(0, 0, 0, .45); align-items: start; }
@@ -100,6 +109,8 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .blist button b { font-size: 12px; font-weight: 600; color: var(--ink-4); font-variant-numeric: tabular-nums; }
 .rx .blist .ck { width: 15px; height: 15px; border-radius: 4px; border: 1.4px solid var(--line-3); flex: none; display: grid; place-items: center; }
 .rx .blist button[aria-pressed=true] { color: #fff; }
+.rx .blist button.zero:not([aria-pressed=true]), .rx .chip.zero:not([aria-pressed=true]) { color: var(--ink-4); }
+.rx .blist button.zero:not([aria-pressed=true]) .ph, .rx .chip.zero:not([aria-pressed=true]) .ph { opacity: .45; }
 .rx .blist button[aria-pressed=true] .ck { background: var(--sky); border-color: var(--sky); box-shadow: 0 0 8px rgba(120, 160, 248, .6); }
 .rx .blist button[aria-pressed=true] .ck::after { content: ''; width: 7px; height: 4px; border: 2px solid #0b0c0f; border-top: 0; border-right: 0; transform: translate(0, -1px) rotate(-45deg); }
 .rx .blist button[aria-pressed=true] b { color: var(--sky-2); }
@@ -111,7 +122,10 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .rg-dots i.on { background: var(--sky); box-shadow: 0 0 5px rgba(120, 160, 248, .55); }
 .rx .rg-t { position: relative; height: 22px; }
 .rx .rg-t::before { content: ''; position: absolute; left: 8px; right: 8px; top: 10px; height: 3px; border-radius: 2px; background: var(--p4); }
-.rx .rg-fill { position: absolute; top: 10px; height: 3px; border-radius: 2px; background: var(--sky); margin: 0 8px; }
+.rx .rg-fill { position: absolute; top: 10px; height: 3px; border-radius: 2px; background: var(--sky); }
+.rx .rg-band { position: absolute; top: 5px; height: 13px; border-radius: 7px; background: rgba(120, 160, 248, .2); box-shadow: inset 0 0 0 1px rgba(120, 160, 248, .35); }
+.rx .rg-h b.none { color: var(--ink-4); font-weight: 500; }
+.rx .rg.none .rg-t, .rx .rg.none .rg-s { opacity: .45; }
 .rx .rg-t input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; height: 22px; }
 .rx .rg-t input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--sky); cursor: ew-resize; }
 .rx .rg-t input::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--sky); }
@@ -151,25 +165,28 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .row.share { grid-template-columns: 52px minmax(0, 1fr); margin-top: 6px; border: 1px dashed var(--line-2); }
 .rx .row.share:hover { border-color: rgba(120, 160, 248, .5); }
 .rx .row.share .rw-n { color: var(--sky-2); }
-.rx .empty { padding: 18px 10px 14px; color: var(--ink-2); }
-.rx .empty p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
-.rx .empty-a { display: flex; flex-wrap: wrap; gap: 8px; }
-.rx .empty-a .btn.s { color: var(--sky-2); }
-.rx .empty-a svg.i { width: 14px; height: 14px; }
-/* Nothing to show: the list takes the detail's place, so the one message
-   about it is not repeated beside an empty pane. */
-.rx .app.is-empty .list { grid-column: 2 / 4; }
+/* Nothing to show: the one message takes the chosen recipe's place, so
+   the list, its search box and the filters keep their places. */
+.rx .empty { padding: 18px 10px; color: var(--ink-2); }
+.rx .app > .nores { grid-area: 1 / 3 / 2 / 4; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 88px 40px 48px; text-align: center; }
 .rx .app.is-empty > .detail { display: none; }
-.rx .app.is-empty::after { display: none; }
-.rx .app.is-empty .empty { max-width: 640px; padding: 22px 12px 18px; }
-.rx .empty .none-g:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.rx .nores-i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--sky-soft); box-shadow: inset 0 0 0 1px rgba(120, 160, 248, .3), 0 0 32px rgba(120, 160, 248, .18); color: var(--sky-2); }
+.rx .nores-i svg.i { width: 24px; height: 24px; }
+.rx .nores h2 { margin: 18px 0 0; max-width: 520px; font-size: 21px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.rx .nores p { margin: 8px 0 0; max-width: 540px; color: var(--ink-3); font-size: 14px; line-height: 1.5; }
+.rx .nores-g { display: grid; gap: 8px; width: 100%; max-width: 440px; margin-top: 16px; }
+.rx .nores-g button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--p2); border: 1px solid var(--line-2); text-align: left; }
+.rx .nores-g button:hover { border-color: rgba(120, 160, 248, .5); background: var(--p3); }
+.rx .nores-g b { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.rx .nores-g b i { font-style: normal; font-size: 12px; color: var(--sky-2); }
+.rx .nores-g span { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rx .nores-g svg.i { color: var(--ink-3); }
+.rx .nores-a { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.rx .nores-a svg.i { width: 14px; height: 14px; }
+/* Beside the list, its own Share a recipe row is the way to share; on a
+   phone that row steps aside and the message offers it. */
+.rx .nores-sh { display: none; }
 .rx .moved { margin: 0 16px 10px 18px; padding: 8px 12px; border-radius: 10px; background: var(--sky-soft); color: var(--sky-2); font-size: 12.5px; line-height: 1.45; }
-.rx .none { padding: 8px 4px; color: var(--ink-2); font-size: 14px; }
-.rx .none p { margin: 0 0 14px; }
-.rx .none a { color: var(--sky-2); }
-.rx .none-g { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
-.rx .none-g .btn b { color: var(--sky-2); font-weight: 600; }
-.rx .none-g span { color: var(--ink-3); font-size: 13px; }
 
 /* compare: the list on one time scale */
 .rx .app.is-compare .list { grid-column: 2 / 4; }
@@ -213,7 +230,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .chip[aria-pressed=true] b { color: var(--sky-2); }
 
 /* detail */
-.rx .app > .detail { min-width: 0; padding: 24px 28px 28px; }
+.rx .app > .detail { min-width: 0; padding: 22px 28px 28px; }
 .rx .rv { container: det / inline-size; }
 .rx .dback { display: none; }
 .rx .dh { display: flex; align-items: center; gap: 20px; }
@@ -226,7 +243,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
    gap before it. When the second part wraps, its dot falls left of the line
    and is clipped, so a byline never ends or starts on a dot. */
 .rx .by2 { display: flex; flex-wrap: wrap; column-gap: 15px; overflow: hidden; }
-.rx .by2 > span { position: relative; white-space: nowrap; }
+.rx .by2 > span { position: relative; }
 .rx .by2 > span + span::before { content: ''; position: absolute; left: -9px; top: 50%; width: 3px; height: 3px; margin-top: -1px; border-radius: 50%; background: var(--ink-4); }
 .rx .dacts { display: flex; gap: 8px; align-items: center; align-self: flex-start; margin-top: 2px; }
 .rx .like svg.i { color: var(--sky); }
@@ -240,6 +257,11 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .facts dt { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
 .rx .facts dd { margin: 2px 0 0; font-size: 21px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 .rx .facts dd.sub { white-space: normal; line-height: 1.3; margin: 1px 0 0; font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
+/* In a wide figure its notes share a line ("1000 rpm · BOOKOO Motto80"). */
+@container det (max-width: 700px) {
+  .rx .facts div.wide dd.sub { display: inline; }
+  .rx .facts div.wide dd.sub + dd.sub::before { content: ' · '; }
+}
 .rx .facts dd small { font-size: 12px; color: var(--ink-3); font-weight: 500; margin-left: 3px; letter-spacing: 0; }
 /* The actions stay top right while the title keeps room beside them: in a
    middling pane the picture and the title get smaller instead. Only a narrow
@@ -248,15 +270,32 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 @container det (max-width: 700px) {
   .rx .dh { gap: 16px; }
   .rx .dh .ph.lg, .rx .is-page .dh .ph.lg { width: 84px; height: 84px; border-radius: 19px; }
+  /* A middling pane is a laptop's: the header, words and figures tighten
+     so the plan starts higher. */
+  .rx .desc { margin-top: 14px; font-size: 14.5px; }
+  .rx .facts { margin-top: 14px; }
+  .rx .facts div { padding: 9px 14px 10px; }
+  .rx .tlc { margin-top: 14px; }
+  .rx .tlh { padding-top: 10px; padding-bottom: 10px; }
   .rx .dn, .rx .is-page .dn { font-size: 27px; }
   .rx .kick { flex-wrap: wrap; row-gap: 4px; }
-  .rx .dacts:has(.btn.p) .btn.s.like span:not(.sq-sr) { display: none; }
+  .rx .dh:not(.many) .dacts:has(.btn.p) .btn.s.like span:not(.sq-sr) { display: none; }
+  /* A like count beside Open in Studio would squeeze the title: the
+     actions take their own row under it, the expand button at its end. */
+  .rx .dh.many { flex-wrap: wrap; align-items: flex-start; }
+  .rx .dh.many .dacts { order: 3; width: 100%; margin: 0; }
+  .rx .dh.many .dacts .xp { margin-left: auto; }
 }
 @container det (max-width: 520px) {
   .rx .dh { flex-wrap: wrap; align-items: flex-start; }
   .rx .dacts { order: 3; width: 100%; margin: 0; }
   .rx .dacts.solo { order: 0; width: auto; }
   .rx .tlh .meta { display: none; }
+  .rx .dh .ph.lg, .rx .is-page .dh .ph.lg { width: 72px; height: 72px; border-radius: 17px; }
+}
+/* On your panel and the links stack in a narrow pane. */
+@container det (max-width: 540px) {
+  .rx .cr { display: block !important; }
 }
 /* Figures that do not fit one row sit in balanced rows on a twelve-column
    grid, the 1 px gaps drawing the rules. RecipeView gives each figure its
@@ -356,8 +395,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .clip .cl { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rx .tl .clip .cs { font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .rx .tl .clip > .cn { display: none; }
-.rx .tl .clip .cl .cn, .rx .tl .side .sn { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 3px; margin-right: 5px; border-radius: 8px; background: color-mix(in srgb, var(--c, var(--k-wait)) 30%, #0b0c0f); color: color-mix(in srgb, var(--c, var(--k-wait)) 70%, white); font: 700 9.5px/1 var(--sq-font); font-style: normal; vertical-align: 1px; font-variant-numeric: tabular-nums; }
-.rx .tl .side .sn { background: var(--p3); color: var(--ink-2); margin-right: 4px; }
+.rx .tl .clip .cl .cn { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 3px; margin-right: 5px; border-radius: 8px; background: color-mix(in srgb, var(--c, var(--k-wait)) 30%, #0b0c0f); color: color-mix(in srgb, var(--c, var(--k-wait)) 70%, white); font: 700 9.5px/1 var(--sq-font); font-style: normal; vertical-align: 1px; font-variant-numeric: tabular-nums; }
 .rx .tl .clip.cramped { gap: 5px; padding: 0 6px 0 8px; }
 .rx .tl .clip.cramped:not(.tiny):not(.mark) > svg.i { display: none; }
 .rx .tl .clip.tiny { z-index: 1; }
@@ -365,8 +403,6 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .clip.tiny::before, .rx .tl .clip.tiny .cx, .rx .tl .clip.mark::before, .rx .tl .clip.mark .cx { display: none; }
 .rx .tl .clip.tiny > .cn, .rx .tl .clip.mark > .cn { display: block; font-size: 9.5px; font-weight: 700; line-height: 1; color: color-mix(in srgb, var(--c) 75%, white); font-variant-numeric: tabular-nums; }
 .rx .tl .clip.mark { width: 22px !important; margin-left: -11px; border-radius: 11px; z-index: 1; }
-.rx .tl .side { position: absolute; top: var(--mid, 50%); transform: translateY(-50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rx .tl .side b { color: var(--ink); font-weight: 600; }
 .rx .tl .gap { position: absolute; top: var(--mid, 50%); height: 0; border-top: 1px dashed rgba(255, 255, 255, .14); display: flex; justify-content: center; }
 .rx .tl .gap span { transform: translateY(-50%); padding: 0 6px; background: #101115; font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rx .tl .gap.dd { top: calc(var(--mid, 27px) - 9px); height: 18px; border: 1px dashed rgba(255, 255, 255, .13); border-radius: 7px; align-items: center; overflow: hidden; }
@@ -380,6 +416,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .tl .flab.two { line-height: 1.2; font-size: 11px; }
 .rx .tl .flab.two b { display: block; font-size: 11.5px; }
 .rx .tl .under { position: absolute; transform: translateX(-50%); font-size: 10.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+.rx .tl .trk + .trk .under { font-weight: 500; }
 .rx .tl .phd { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; z-index: 5; }
 .rx .tl .phd::before { content: ''; position: absolute; top: 28px; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, .35); }
 .rx .tl .phd .knob { position: absolute; top: 3px; left: 0; transform: translateX(-50%); padding: 1px 7px; border-radius: 6px; background: #fff; color: #0b0c0f; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -479,15 +516,15 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .hw-s .hw-a { margin-top: 6px; }
 .rx .flow { list-style: none; margin: 0; padding: 0; counter-reset: f; }
 .rx .flow li { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0 0 16px 38px; counter-increment: f; }
-.rx .flow li::before { content: counter(f); position: absolute; left: 2px; top: 1px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-3); color: var(--ink-2); font-size: 11px; font-weight: 700; background: var(--bg); }
-.rx .flow li:last-child::before { border-color: var(--sky); color: #0b0c0f; background: var(--sky); box-shadow: 0 0 10px rgba(120, 160, 248, .6); }
+.rx .flow li::before { content: counter(f); position: absolute; left: 2px; top: 1px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(168, 192, 251, .5); color: var(--sky-2); font-size: 11px; font-weight: 700; background: var(--bg); }
 .rx .flow li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 26px; bottom: 2px; border-left: 1px dashed var(--line-3); }
 .rx .flow b { font-size: 14.5px; font-weight: 600; }
 .rx .flow span { color: var(--ink-3); font-size: 13.5px; line-height: 1.45; }
 .rx .json { margin: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); overflow: hidden; }
 .rx .json figcaption { padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
-.rx .json pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px 14px 14px; font: 12px/1.55 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--sky-2); background: none; }
-.rx .json pre code { white-space: inherit; }
+.rx .json pre { white-space: normal; margin: 0; padding: 12px 14px 14px; font: 12px/1.55 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--sky-2); background: none; }
+.rx .json pre code { display: block; white-space: normal; }
+.rx .json .ln { display: block; padding-left: calc((var(--i, 0) + 4) * 1ch); text-indent: -4ch; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rx .hw-a { display: flex; flex-wrap: wrap; gap: 8px; }
 .rx .fine { margin: 26px 0 0; max-width: 900px; font-size: 12.5px; color: var(--ink-4); line-height: 1.55; }
 
@@ -512,6 +549,8 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .cmpl-row.me .rw-c { color: var(--sky-2); }
 .rx .cmpl-row.me .mini { filter: drop-shadow(0 0 7px rgba(120, 160, 248, .6)); }
 .rx .cmpl-plan .mini { width: 100%; height: 46px; }
+.rx .cmpl.solo { padding-top: 0; }
+.rx .cmpl.solo .cmpl-plan .mini { width: 120px; height: 40px; margin-left: auto; }
 
 /* sheet: the filters on narrower screens */
 .rx .mtabs { display: none; }
@@ -535,7 +574,8 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .app::before { display: none; } .rx .app::after { grid-area: 1 / 1 / 2 / 2; }
   .rx .rail { display: none; }
   .rx .list { grid-area: 1 / 1 / 2 / 2; } .rx .app > .detail { grid-area: 1 / 2 / 2 / 3; }
-  .rx .app.is-compare .list, .rx .app.is-empty .list { grid-column: 1 / 3; }
+  .rx .app.is-compare .list { grid-column: 1 / 3; }
+  .rx .app > .nores { grid-area: 1 / 2 / 2 / 3; padding: 72px 28px 40px; }
   .rx .fbtn { display: grid; }
   .rx .mtabs { display: block; padding: 16px 16px 0; }
   .rx .mchips { display: none; }
@@ -549,7 +589,6 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .cmpl { --pl: 280px; }
 }
 @media (max-width: 960px) {
-  .rx .phead { flex-wrap: wrap; align-items: flex-start; gap: 16px; }
   .rx .hw-row, .rx .hw-row.flip, .rx .hw-s { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .rx .hw-row.flip .hw-f { order: 0; }
   .rx .hw-t { max-width: none; }
@@ -561,6 +600,7 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 @media (max-width: 760px) {
   .rx { padding: 0 14px 40px; }
   .rx .phead { display: block; padding: 20px 2px 14px; }
+  .rx .phead p { margin-top: 8px; }
   .rx .phead h1 { font-size: 29px; }
   .rx .phead p { font-size: 14.5px; }
   .rx .head-acts { margin-top: 14px; } .rx .head-acts .btn.lg { height: 36px; padding: 0 12px; font-size: 13px; }
@@ -569,10 +609,15 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
   .rx .list { position: static; max-height: none; overflow: visible; }
   .rx .mtabs { padding: 4px 0 0; } .rx .mchips { display: flex; margin: 10px -14px 0; padding: 0 28px 2px 14px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 84px), transparent calc(100% - 6px)); mask-image: linear-gradient(90deg, #000 calc(100% - 84px), transparent calc(100% - 6px)); }
   .rx .lh { position: sticky; top: 0; margin: 0 -14px; padding: 10px 14px; background: var(--bg); z-index: 5; box-shadow: 0 1px 0 var(--line), 0 10px 16px -10px rgba(0, 0, 0, .8); }
-  .rx .lmeta { padding: 0 4px 8px; }
+  .rx .lmeta { padding: 12px 4px 8px; }
   .rx .rows { padding: 0; }
   .rx .row { padding: 10px 8px; border-bottom: 1px solid var(--line); border-radius: 12px; }
-  .rx .row.on { background: none; box-shadow: none; } .rx .row.on::before { display: none; }
+  .rx .row.on { background: linear-gradient(90deg, rgba(120, 160, 248, .12), rgba(120, 160, 248, .03)); box-shadow: inset 3px 0 0 var(--sky); border-bottom-color: transparent; }
+  .rx .row.on::before { display: none; }
+  .rx .app.is-empty .row.share { display: none; }
+  .rx .nores-sh { display: inline-flex; }
+  .rx .app > .nores { padding: 36px 8px 24px; }
+  .rx .app[data-view=detail] > .nores { display: none; }
   .rx .cmp { --cp: 0px; } .rx .cmp-ruler { top: 58px; background: var(--bg); }
   .rx .app > .detail { display: none; padding: 0; }
   .rx .app[data-view=detail] .list { display: none; }
@@ -610,10 +655,10 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 
 /* /recipes/submit: the two ways in, what happens next, the rules and a real
    recipe file, in the recipe browser's style */
-.rx.rx-sub { max-width: 1180px; padding-bottom: 72px; }
+.rx.rx-sub { padding-bottom: 72px; }
 .rx .sub-h { padding: 6px 0 26px; }
 .rx .sub-h h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
-.rx .sub-h p { margin: 12px 0 0; max-width: 680px; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+.rx .sub-h p { margin: 12px 0 0; max-width: 820px; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
 .rx .sub-h a, .rx .way a:not(.btn), .rx .steps-h a, .rx .rules a, .rx .sub-note a { color: var(--sky-2); }
 .rx .sub-h a:hover, .rx .way a:not(.btn):hover, .rx .steps-h a:hover, .rx .rules a:hover, .rx .sub-note a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rx .ways { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
@@ -629,9 +674,8 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 .rx .sub-sec { margin-top: 48px; }
 .rx .steps-h { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
 .rx .steps-h li { position: relative; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 44px 18px 18px; border-radius: 16px; background: var(--p1); border: 1px solid var(--line); counter-increment: s; }
-.rx .steps-h li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-3); color: var(--ink-2); font-size: 11px; font-weight: 700; background: var(--bg); }
+.rx .steps-h li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(168, 192, 251, .5); color: var(--sky-2); font-size: 11px; font-weight: 700; background: var(--bg); }
 .rx .steps-h li:not(:last-child)::after { content: ''; position: absolute; left: 48px; right: -10px; top: 25px; border-top: 1px dashed var(--line-3); }
-.rx .steps-h li:last-child::before { background: var(--sky); border-color: var(--sky); color: #0b0c0f; box-shadow: 0 0 10px rgba(120, 160, 248, .6); }
 .rx .steps-h b { font-size: 14.5px; font-weight: 600; color: var(--ink); }
 .rx .steps-h span { font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
 .rx .steps-h span b { font-size: inherit; }
@@ -667,6 +711,5 @@ html.rx-wait .rx .app > * { visibility: hidden; animation: rx-show 0s 3s forward
 @media (max-width: 600px) {
   .rx .bez.rate > img, .rx .bez.rate > .qr-note, .rx .cap-wide { display: none; }
   .rx .rate-live, .rx .cap-narrow { display: block; }
-  /* The Community screen bleeds to the card's edges, so its words read. */
   .rx .bez.comm { margin: 0 -12px; padding: 4px; }
 }

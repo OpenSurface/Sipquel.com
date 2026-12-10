@@ -145,7 +145,7 @@ const mon = computed(() => {
 <template>
   <div class="rv" :class="{ 'is-page': page, 'is-esp': esp }">
     <div v-if="!page" class="dback"><button type="button" class="btn g" @click="emit('back')"><Ico k="chevl" />{{ cat }}</button></div>
-    <header class="dh">
+    <header class="dh" :class="{ many: liked && studio }">
       <BrewerPhoto :item="item" class="lg" />
       <div class="dt">
         <div class="kick"><span class="pill">{{ cat }}</span><span>{{ kicker }}</span></div>
@@ -164,7 +164,7 @@ const mon = computed(() => {
     </header>
     <p v-if="r.description" class="desc">{{ r.description }}</p>
     <dl class="facts">
-      <div v-for="(f, i) in facts" :key="f.k" :style="spans[i]"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
+      <div v-for="(f, i) in facts" :key="f.k" :class="{ wide: spans[i]['--s4'] >= 6 }" :style="spans[i]"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
     </dl>
 
     <section v-if="esp && m.s" class="tlc" aria-label="The aim">
@@ -179,7 +179,7 @@ const mon = computed(() => {
         <div class="transport"><button type="button" class="play" :aria-label="playing ? 'Pause' : 'Play the plan'" @click="play"><Ico :k="playing ? 'pause' : 'play'" /></button><span class="tc"><b>{{ clock(t) }}</b> / {{ clock(endT) }}</span></div>
       </div>
       <div v-if="page" class="mon" aria-live="off">
-        <div class="mon-g"><b>{{ mon.g }}</b><small>g</small><span>of {{ trim(m.total) }} g · {{ mon.left }} g to go</span></div>
+        <div class="mon-g"><b>{{ mon.g }}</b><small>g</small><span>of {{ trim(m.total) }} g<template v-if="t > 0"> · {{ mon.left }} g to go</template></span></div>
         <div class="mon-s"><span>Now</span><b>{{ mon.now }}</b></div>
         <div class="mon-s"><span>Next</span><b>{{ mon.next }}</b></div>
       </div>
