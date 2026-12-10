@@ -21,12 +21,14 @@ test('/studio sits on the home page night canvas and carries the site header Git
   assert.match(html, /<a class="gh" href="https:\/\/github\.com\/OpenSurface"[^>]*aria-label="OpenSurface on GitHub[^"]*"><svg /)
 })
 
-test('/studio fades the phone link row while more links lie beyond it', () => {
+test('/studio puts the phone links behind a menu button that opens them as a list', () => {
+  assert.match(html, /<button class="menu" type="button" aria-expanded="false" aria-controls="sq-nav" aria-label="Menu">/)
+  assert.match(html, /<nav class="nav" id="sq-nav" aria-label="Site">/)
   const phone = css.slice(css.indexOf('@media (max-width:900px)'))
-  assert.match(phone, /\.nav\{-webkit-mask-image:linear-gradient\(90deg,#000 calc\(100% - 64px\),transparent\);mask-image:/)
-  assert.match(phone, /\.nav\[data-end\]\{-webkit-mask-image:none;mask-image:none\}/)
-  assert.match(js, /toggleAttribute\('data-end', nav\.scrollLeft \+ nav\.clientWidth >= nav\.scrollWidth - 2\)/)
-  assert.match(js, /addEventListener\('scroll', edge/)
+  assert.match(phone, /\.nav\{display:none;position:absolute;top:100%/)
+  assert.match(phone, /\.top\[data-open\] \.nav\{display:flex\}/)
+  assert.match(js, /menu\.setAttribute\('aria-expanded', String\(open\)\)/)
+  assert.match(js, /e\.key === 'Escape'/)
 })
 
 test('the home replay draws no best-shot line while brewing and names the stop beside its tick', () => {

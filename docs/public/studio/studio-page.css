@@ -61,19 +61,20 @@ main{min-height:60vh}
 .kofi::before{content:"\2665";content:"\2665" / "";margin-right:7px;color:#e8534f}
 .foot-low{margin-top:44px;padding-top:22px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07)) center top/calc(100% - 2 * var(--fp)) 1px no-repeat;font-size:13.5px;color:#8d919b;gap:8px 32px}
 .foot-low p{margin:0}
-/* A phone: the mark and name on one line, the links on a row of their own that
-   scrolls sideways rather than wrapping under one another. */
+.menu{display:none;place-items:center;width:42px;height:42px;margin-right:-6px;border:0;border-radius:var(--r-s);background:none;color:#e8e9ec;cursor:pointer}
+.menu:hover{background:rgba(255,255,255,.06)}
+/* A phone: the mark, GitHub and a menu button on one line; the links open
+   under the bar as a list (studio-page.js sets data-open on the header). The
+   bar scrolls away with the page so the studio keeps the whole screen. */
 @media (max-width:900px){
-  .top-in{flex-wrap:wrap;gap:0;padding:0 14px}
-  .brand{min-height:56px}
-  .gh{margin-left:auto;border-left:0;width:40px}
-  .nav{order:3;flex:1 0 100%;margin:0 -14px;padding:0 8px 8px;overflow-x:auto;scrollbar-width:none}
-  .nav::-webkit-scrollbar{display:none}
-  /* The row fades at its right edge while more links lie beyond it;
-     studio-page.js marks the end (data-end) once the last link is in view. */
-  .nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
-  .nav[data-end]{-webkit-mask-image:none;mask-image:none}
-  .nav a{padding:10px 9px}
+  .top{position:relative}
+  .top-in{gap:4px;padding:0 14px;min-height:56px}
+  .gh{margin-left:auto;border-left:0;width:42px}
+  .menu{display:inline-grid}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:41;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:8px 14px 16px;background:#0b0c0f;border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 24px 40px rgba(0,0,0,.5)}
+  .top[data-open] .nav{display:flex}
+  .nav a{padding:12px 10px;font-size:16px}
+  .nav a.beta{margin:10px 0 0;text-align:center}
   .topanel{grid-template-columns:1fr;gap:28px;margin:48px 14px 0;padding:22px 18px}
   .bezel img{border-width:6px;border-radius:10px}
   .steps h2{font-size:22px}
