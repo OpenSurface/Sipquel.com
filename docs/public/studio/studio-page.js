@@ -2,7 +2,7 @@
 // (Sipquel docs/web/STUDIO.md section 7, site mode). The private repository's
 // tools/studio_publish.py rewrites the two literals below with each module it
 // publishes under /companion/<TAG>/; the module itself is never changed there.
-const SH = 'sha384-eSM6oUVuGxmT3rJ6HggsCGIXgZqzS6zCtnZkOu0BZDBqoVSqJDtCVbfZz5yZjOTT', SU = '/companion/79233aa1456e1b19/studio.js';
+const SH = 'sha384-2UkB6OP1PBe/87AbHcdGWDf3qa3sZRk6MuqedAHvz9Xb5Pg3amJuV0oPYvNE/6S0', SU = '/companion/d94901e8e3f53c17/studio.js';
 const mount = document.getElementById('sq-studio');
 const fail = () => {
   if (mount.dataset.studio !== 'loading') return;
@@ -17,7 +17,8 @@ document.head.append(Object.assign(document.createElement('script'), {type: 'mod
 // The page's own section about opening a draft on the panel belongs to the
 // library, not to the editor below the header.
 const topanel = document.getElementById('sq-topanel');
-const route = () => { if (topanel) topanel.hidden = !/^#?\/?(drafts)?$/.test(location.hash) };
+// (read after the studio's own hashchange handler, which can put a draft's address back)
+const route = () => setTimeout(() => { if (topanel) topanel.hidden = !/^#?\/?(drafts)?$/.test(location.hash) });
 addEventListener('hashchange', route);
 route();
 const year = document.getElementById('sq-year');
@@ -30,4 +31,5 @@ if (nav) {
   nav.addEventListener('scroll', edge, {passive: true});
   addEventListener('resize', edge);
   edge();
+  document.fonts?.ready.then(edge);
 }

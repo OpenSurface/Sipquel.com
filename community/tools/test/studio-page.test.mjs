@@ -23,7 +23,7 @@ test('/studio sits on the home page night canvas and carries the site header Git
 
 test('/studio fades the phone link row while more links lie beyond it', () => {
   const phone = css.slice(css.indexOf('@media (max-width:900px)'))
-  assert.match(phone, /\.nav\{-webkit-mask-image:linear-gradient\(90deg,#000 calc\(100% - 32px\),transparent\);mask-image:/)
+  assert.match(phone, /\.nav\{-webkit-mask-image:linear-gradient\(90deg,#000 calc\(100% - 64px\),transparent\);mask-image:/)
   assert.match(phone, /\.nav\[data-end\]\{-webkit-mask-image:none;mask-image:none\}/)
   assert.match(js, /toggleAttribute\('data-end', nav\.scrollLeft \+ nav\.clientWidth >= nav\.scrollWidth - 2\)/)
   assert.match(js, /addEventListener\('scroll', edge/)
