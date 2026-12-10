@@ -31,6 +31,10 @@ a{color:var(--acci)}
 .nav a[aria-current=page]{color:#78a0f8;font-weight:600}
 .nav a.beta{margin-left:8px;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font-weight:600}
 .nav a.beta:hover{border-color:rgba(255,255,255,.4);background:none}
+/* keyboard focus on the night bar: a clear ring in the site's blue, never only a shade of the hover */
+.brand:focus-visible,.nav a:focus-visible,.gh:focus-visible,.menu:focus-visible,.foot a:focus-visible,.skip:focus-visible{outline:2px solid #78a0f8;outline-offset:2px;border-radius:var(--r-s)}
+.nav a:focus-visible{color:#fff;background:rgba(120,160,248,.12)}
+.nav a.beta:focus-visible{border-color:#78a0f8;border-radius:999px;background:rgba(120,160,248,.14)}
 /* The site's GitHub link, the icon VitePress puts after the navigation. */
 .gh{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:36px;border-left:1px solid rgba(255,255,255,.12);margin-left:8px;color:#e8e9ec}
 .gh:hover{color:#fff}
@@ -38,7 +42,7 @@ main{min-height:60vh}
 .wait{max-width:1280px;margin:0 auto;padding:60px 32px;color:var(--ink3)}
 .fail{max-width:1280px;margin:24px auto;background:var(--crits);border-radius:var(--r-m);padding:12px 16px}
 /* From this page to your panel: the real pour screen beside three steps. */
-.topanel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center;max-width:1216px;margin:72px auto 0;padding:44px 48px;border:1px solid rgba(255,255,255,.08);border-radius:24px;background:radial-gradient(800px 360px at 15% 0%,rgba(62,106,225,.13),transparent 60%),#101115}
+.topanel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center;max-width:1216px;margin:72px max(clamp(32px,4.5vw,64px),calc((100% - 1216px) / 2)) 0;padding:44px 48px;border:1px solid rgba(255,255,255,.08);border-radius:24px;background:radial-gradient(800px 360px at 15% 0%,rgba(62,106,225,.13),transparent 60%),#101115}
 .topanel[hidden],#sq-studio[data-view=editor]~.topanel{display:none}
 .bezel{margin:0}
 .bezel img{display:block;width:100%;height:auto;border-radius:14px;border:10px solid #050507;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 70px rgba(0,0,0,.55)}
