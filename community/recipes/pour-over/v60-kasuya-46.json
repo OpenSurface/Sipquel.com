@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "v60-kasuya-46",
-  "version": 1,
+  "version": 2,
   "type": "pour-over",
   "name": "4:6 method",
   "author": "Tetsu Kasuya",
@@ -9,7 +9,7 @@
   "submittedById": 0,
   "licence": "CC0-1.0",
   "added": "2026-12-05",
-  "description": "The panel's built-in copy adds the taste and strength tuner.",
+  "description": "Five equal pours, 45 s apart. The first two (40% of the water) set the balance of sweetness and acidity; the last three set the strength.",
   "brewer": "v60-02",
   "dose": 20,
   "water": 300,
