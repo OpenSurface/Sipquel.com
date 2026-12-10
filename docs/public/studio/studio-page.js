@@ -2,7 +2,7 @@
 // (Sipquel docs/web/STUDIO.md section 7, site mode). The private repository's
 // tools/studio_publish.py rewrites the two literals below with each module it
 // publishes under /companion/<TAG>/; the module itself is never changed there.
-const SH = 'sha384-1dcP43QwHxtJ+A658Ldm63xQJBbUwFa7ClXbWiobx2UaquiV5REi6M6k+4nW4f7x', SU = '/companion/d5d70fe374301f1b/studio.js';
+const SH = 'sha384-eSM6oUVuGxmT3rJ6HggsCGIXgZqzS6zCtnZkOu0BZDBqoVSqJDtCVbfZz5yZjOTT', SU = '/companion/79233aa1456e1b19/studio.js';
 const mount = document.getElementById('sq-studio');
 const fail = () => {
   if (mount.dataset.studio !== 'loading') return;
@@ -14,6 +14,12 @@ mount.dataset.studio = 'loading';
 const timer = setTimeout(fail, 10000);
 const done = () => { clearTimeout(timer); fail() };   // a module that ran leaves the mount 'ready'
 document.head.append(Object.assign(document.createElement('script'), {type: 'module', crossOrigin: 'anonymous', integrity: SH, src: SU, onerror: done, onload: done}));
+// The page's own section about opening a draft on the panel belongs to the
+// library, not to the editor below the header.
+const topanel = document.getElementById('sq-topanel');
+const route = () => { if (topanel) topanel.hidden = !/^#?\/?(drafts)?$/.test(location.hash) };
+addEventListener('hashchange', route);
+route();
 const year = document.getElementById('sq-year');
 if (year) year.textContent = String(new Date().getFullYear());
 // On a phone the links scroll sideways under a fade; the fade goes once the

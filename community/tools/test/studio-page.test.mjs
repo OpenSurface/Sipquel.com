@@ -14,10 +14,10 @@ test('/studio says it writes pour-over and immersion recipes', () => {
   assert.match(read('docs/guide/how-it-works.md'), /Pour-over and immersion recipes open in the recipe studio/)
 })
 
-test('/studio sits on the site canvas and carries the site header GitHub link', () => {
-  // The site's background (--sq-bg in the VitePress theme), not the module's tint.
-  assert.match(read('docs/.vitepress/theme/custom.css'), /--sq-bg: #f6f6f7;/)
-  assert.match(css, /\bbody\{margin:0;background:#f6f6f7;/)
+test('/studio sits on the home page night canvas and carries the site header GitHub link', () => {
+  // The night stage of the home page and its dark nav (#0b0c0f), not the module's tint.
+  assert.match(read('docs/.vitepress/theme/custom.css'), /html\.sq-nav-dark \{ --vp-nav-bg-color: #0b0c0f;/)
+  assert.match(css, /\bbody\{margin:0;background:#0b0c0f;/)
   assert.match(html, /<a class="gh" href="https:\/\/github\.com\/OpenSurface"[^>]*aria-label="OpenSurface on GitHub[^"]*"><svg /)
 })
 

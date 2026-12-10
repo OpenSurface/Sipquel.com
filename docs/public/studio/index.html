@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Write a pour-over or immersion recipe for the Sipquel panel in the browser, then open it on your panel.">
 <title>Recipe studio · Sipquel</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#f6f6f7">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="preload" href="/studio/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/studio/fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/studio/studio-page.css">
 <script type="module" src="/studio/studio-page.js"></script>
+<style>#sq-studio .sqs .bph{display:inline-block;background-image:url(/screens/brewers.webp)}</style>
 </head>
 <body>
 <a class="skip" href="#sq-studio">Skip to the recipe studio</a>
@@ -32,10 +35,24 @@
   </div>
 </header>
 <main>
-  <section id="sq-studio" data-mode="site" data-api="1" tabindex="-1"><p class="wait">Loading the recipe studio…</p></section>
+  <section id="sq-studio" data-mode="site" data-api="1" data-theme="night" tabindex="-1"><p class="wait">Loading the recipe studio…</p></section>
   <p id="sq-fail" class="fail" role="alert" hidden>The recipe studio could not load. Reload the page. On your panel's own page (sipquel.local), Recipes still has the basic editor.</p>
   <noscript><p class="fail">The recipe studio needs JavaScript. On your panel's own page (sipquel.local), Recipes has the basic editor.</p></noscript>
-  <p class="note">Drafts stay in this browser. Nothing is sent anywhere until you open a draft on your panel and save it there.</p>
+  <section class="topanel" id="sq-topanel" aria-labelledby="sq-tp-h">
+    <figure class="bezel">
+      <img src="/screens/pour.webp" width="1024" height="600" alt="The panel's pour screen brewing Better 1-Cup: 185 g poured at 1:37 of 3:00, 15 g to go, step 5 Pour to 200 g, and the plan chart." loading="lazy" decoding="async">
+      <figcaption>The panel's pour screen brewing Better 1-Cup, rendered by the firmware with sample data.</figcaption>
+    </figure>
+    <div class="steps">
+      <h2 id="sq-tp-h">From this page to your panel</h2>
+      <ol>
+        <li><b>Write or copy a recipe.</b> Drafts are kept in this browser, up to 20. Nothing is uploaded.</li>
+        <li><b>Open on my panel.</b> The studio sends the recipe to your panel's address (sipquel.local) in a link. Anyone with the link can read the recipe.</li>
+        <li><b>Save it on the panel.</b> The link only fills in a draft there. The panel checks it with the same rules this page uses.</li>
+      </ol>
+      <p class="note">On the panel's own page, Recipes opens this studio too, or the basic form editor when sipquel.com cannot be reached.</p>
+    </div>
+  </section>
 </main>
 <footer class="foot">
   <div class="foot-in">
