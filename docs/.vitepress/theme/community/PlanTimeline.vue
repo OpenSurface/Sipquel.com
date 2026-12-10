@@ -68,8 +68,7 @@ function key(ev) {
   if (go === undefined) return
   ev.preventDefault(); emit('scrub'); emit('update:t', Math.max(0, Math.min(L.value.tMax, go)))
 }
-// A marker near the right edge would sit on the total's label: it moves under the line.
-const totLow = computed(() => L.value.markers.some(mk => mk.x > L.value.pw - 70 && mk.top + 20 > L.value.totalY - 22))
+
 const lanes = computed(() => [{ name: 'Pours', L: L.value.pours, pours: true }, ...(L.value.moves.clips.length ? [{ name: 'Moves', L: L.value.moves }] : [])])
 const on = s => cur.value && cur.value.at === s.at && cur.value.n === s.n
 const onAt = s => cur.value && cur.value.at === s.at
@@ -110,7 +109,7 @@ const onAt = s => cur.value && cur.value.at === s.at
           <span v-for="mk in L.markers" :key="mk.n" class="mk" :class="{ w: mk.water, on: onAt(mk) }" :style="{ '--c': `var(--k-${mk.f})`, left: mk.x + 'px', top: mk.top + 'px' }">{{ mk.n }}</span>
         </div>
         <span v-for="y in L.ylabels" :key="y.g" class="ylab" :style="{ top: y.y + 'px' }">{{ y.g }}</span>
-        <span class="tot" :class="{ lo: totLow }" :style="{ top: L.totalY + 'px' }">{{ trim(m.total) }} g</span>
+        <span class="tot" :style="{ top: L.totalY + 'px' }">{{ trim(m.total) }} g</span>
         <span v-for="n in L.nodes" :key="'n' + n.n" class="node" :style="{ left: n.x + 'px', top: n.y + 'px' }" />
         <span v-if="readout" class="wl" :class="readout.cls" :style="{ left: px + 'px', top: L.yv(g) + 'px' }">{{ readout.g }} g<small>{{ readout.s }}</small></span>
       </div>

@@ -63,31 +63,34 @@ const facts = computed(() => {
   ]
 })
 
-// In a narrow pane the figures sit in rows on a twelve-column grid. A figure
-// with a line of words under it (grind, how it ends, a profile) counts
-// double. The rows are balanced (five figures are three and two, never four
-// and one) and each row's figures share its width by what they count.
-// --s4 is for a pane that fits four single figures a row, --s3 for three.
-function spread(list, cap) {
-  const u = list.map(x => (x.k === 'Grind' || x.k === 'Ends' || x.k === 'Profile' ? 2 : 1))
-  const total = u.reduce((a, b) => a + b, 0)
-  let rows = Math.ceil(total / cap)
-  const out = []
-  let row = [], used = 0, left = total
-  const close = () => {
-    const n = row.reduce((a, i) => a + u[i], 0)
-    let given = 0
-    row.forEach((i, k) => { const w = k === row.length - 1 ? 12 - given : Math.round((12 * u[i]) / n); out[i] = w; given += w })
-    left -= n; rows--; row = []; used = 0
-  }
-  u.forEach((w, i) => {
-    if (row.length && (used + w > cap || used >= left / rows - 1e-9)) close()
-    row.push(i); used += w
-  })
-  if (row.length) close()
-  return out
+// The figures sit on a grid of equal columns. The column count follows the
+// pane (four widths, set in recipes.css), and a short last row stretches its
+// cells across the leftover columns, so no figure stands alone beside empty
+// cells and every column lines up with the one above.
+//   xl  over 900 px: all in one row (up to six)
+//   l   701-900 px:  one row up to five, else rows of three
+//   m   471-700 px:  one row up to four, else rows of three (four for 7 or 8)
+//   s   470 px down: rows of three (two for four or six figures)
+const TIERS = {
+  xl: n => (n <= 6 ? n : Math.ceil(n / 2)),
+  l: n => (n <= 5 ? n : n <= 6 ? 3 : 4),
+  m: n => (n <= 4 ? n : n <= 6 ? 3 : 4),
+  s: n => (n <= 3 ? n : n === 4 || n === 6 ? 2 : 3),
 }
-const spans = computed(() => { const a = spread(facts.value, 4), b = spread(facts.value, 3); return a.map((x, i) => ({ '--s4': x, '--s3': b[i] })) })
+function fill(n, c) {
+  const sp = Array(n).fill(1), r = n % c
+  if (r) for (let k = 0; k < c - r; k++) sp[n - 1 - (k % r)]++
+  return sp
+}
+const grid = computed(() => {
+  const n = facts.value.length, style = {}, cells = facts.value.map(() => ({ style: {}, cls: [] }))
+  for (const [t, f] of Object.entries(TIERS)) {
+    const c = f(n), sp = fill(n, c)
+    style[`--c-${t}`] = c
+    sp.forEach((w, i) => { cells[i].style[`--a-${t}`] = w; if (w > 1) cells[i].cls.push(`w-${t}`) })
+  }
+  return { style, cells }
+})
 
 // The legend names only the kinds of step this plan has.
 const legend = computed(() => {
@@ -157,14 +160,14 @@ const mon = computed(() => {
         </div>
       </div>
       <div class="dacts" :class="{ solo: !liked && !studio }">
-        <a v-if="liked" class="btn s like" :href="issueUrl(item.issue)" rel="noopener" :title="`Like it with a thumbs-up on its GitHub issue`"><Ico k="heart" /><b>{{ count(item.likes) }}</b><span>Like</span><span class="sq-sr"> on GitHub</span></a>
+        <a v-if="liked" class="btn s like" :href="issueUrl(item.issue)" rel="noopener" title="Like it with a thumbs-up on its GitHub issue" :aria-label="`Like on GitHub, ${count(item.likes)} ${item.likes === 1 ? 'like' : 'likes'}`"><Ico k="heart" /><span class="lk-v">Like</span><b class="lk-n">{{ count(item.likes) }}</b></a>
         <a v-if="studio" class="btn p" :href="studio" target="_self"><Ico k="studio" />Open in Studio</a>
         <a v-if="!page" class="ib xp" :href="pageUrl(item)" title="Open the recipe’s own page" aria-label="Open the recipe’s own page"><Ico k="expand" /></a>
       </div>
     </header>
     <p v-if="r.description" class="desc">{{ r.description }}</p>
-    <dl class="facts">
-      <div v-for="(f, i) in facts" :key="f.k" :class="{ wide: spans[i]['--s4'] >= 6 }" :style="spans[i]"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
+    <dl class="facts" :style="grid.style">
+      <div v-for="(f, i) in facts" :key="f.k" :class="grid.cells[i].cls" :style="grid.cells[i].style"><dt>{{ f.k }}</dt><dd>{{ f.v }}<small v-if="f.u">{{ f.u }}</small></dd><dd v-for="(l, i) in f.sub || []" :key="i" class="sub">{{ l }}</dd></div>
     </dl>
 
     <section v-if="esp && m.s" class="tlc" aria-label="The aim">
@@ -205,7 +208,7 @@ const mon = computed(() => {
               <button type="button" class="st-t" :aria-label="`Move the playhead to step ${s.n}, ${clock(s.at)}`" @click="seek(s)">{{ clock(s.at) }}</button>
               <span class="st-i" aria-hidden="true"><Ico :k="s.k" /><i>{{ s.n }}</i></span>
               <span class="st-m"><b><span class="sq-sr">Step {{ s.n }}: </span>{{ stepLabel(s) }}</b><span v-if="stepWhat(s)" class="st-w">{{ stepWhat(s) }}</span><span v-if="s.text" class="st-x">{{ s.text }}</span></span>
-              <span v-if="isWater(s.k) && s.k !== 'bypass'" class="st-g">+{{ trim(s.add) }} g</span>
+              <span v-if="isWater(s.k)" class="st-g">+{{ trim(s.add) }} g</span>
             </li>
           </ol>
         </template>

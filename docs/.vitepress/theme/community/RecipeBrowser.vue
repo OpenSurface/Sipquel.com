@@ -157,12 +157,18 @@ watch(words, w => {
 })
 const detailEl = ref(null)
 let listY = 0
+// On a phone's list, the recipe last opened keeps a quiet mark after Back,
+// so the list shows where you were. It is kept for the tab's session: Back
+// may hand the page to VitePress's router, which draws it afresh.
+const lastId = ref(null)
+watch(lastId, v => { try { v && sessionStorage.setItem('rx-last', v) } catch {} })
 function pick(ev, it) {
   // target="_self" keeps VitePress's router out; modified clicks still open the page.
   if (ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
   ev.preventDefault()
   if (phone.value) listY = window.scrollY
   sel.value = it.id
+  lastId.value = it.id
   view.value = 'detail'
   mode.value = 'list' // a recipe picked from the comparison opens beside the list
   writeHash(true)
@@ -176,7 +182,11 @@ function readHash() {
   const c = CATEGORY_LABELS[h[0]] ? h[0] : CAT_ORDER[0]
   if (c !== cat.value) { useCat(c); moved.value = '' }
   const id = h[1] && ITEMS.some(i => i.id === h[1] && i.category === c) ? h[1] : null
+  // An address that names a recipe shows it: a search or filter left over
+  // from before that would hide it is cleared.
+  if (id && !shown.value.some(i => i.id === id)) { q.value = ''; clearFilters(); moved.value = '' }
   sel.value = id
+  if (id) lastId.value = id
   const was = view.value
   view.value = id ? 'detail' : 'list'
   return was
@@ -211,7 +221,8 @@ function back() {
 let mq = null
 const onMq = () => { phone.value = mq.matches }
 onMounted(() => {
-  mq = matchMedia('(max-width: 760px)'); onMq(); mq.addEventListener('change', onMq)
+  mq = matchMedia('(max-width: 900px)'); onMq(); mq.addEventListener('change', onMq)
+  try { lastId.value = sessionStorage.getItem('rx-last') } catch {}
   readHash(); seen = location.hash
   // From a recipe's page ("All 3 immersion recipes"): that recipe stays
   // chosen, and a phone shows the list with its row in view, not the recipe again.
@@ -237,8 +248,16 @@ onBeforeUnmount(() => { mq && mq.removeEventListener('change', onMq); removeEven
 // brews (AeroPress) stay readable.
 const cmpBox = ref(null)
 const cmpW = ref(320)
+// A wide comparison gives each row a column for its name and figures, left
+// of a taller curve, so the figures sit by the name and the curves keep a shape.
+const cmpWide = ref(false)
 let ro = null
-watch(cmpBox, el => { ro && ro.disconnect(); if (el) { const set = () => { const r = el.querySelector('.cmp-ruler'); cmpW.value = Math.max(200, r ? r.clientWidth : el.clientWidth - 32) }; set(); ro = new ResizeObserver(set); ro.observe(el) } })
+watch(cmpBox, el => {
+  ro && ro.disconnect()
+  if (!el) return
+  const set = () => { cmpWide.value = el.clientWidth >= 640; nextTick(() => { const r = el.querySelector('.cmp-ruler'); cmpW.value = Math.max(200, r ? r.clientWidth : el.clientWidth - 32) }) }
+  set(); ro = new ResizeObserver(set); ro.observe(el)
+})
 onBeforeUnmount(() => ro && ro.disconnect())
 const scale = computed(() => {
   const ts = shown.value.map(i => (i.m.espresso ? i.m.s + i.m.tol : i.m.end)).sort((a, b) => b - a)
@@ -321,21 +340,21 @@ const atCursor = it => (cursor.value === null || it.m.espresso ? '' : `${Math.ro
         <span>{{ shown.length === inCat.length ? `${inCat.length} ${CATEGORY_LABELS[cat].toLowerCase()} recipes` : `${shown.length} of ${inCat.length}` }}</span>
         <div class="seg vsw" role="group" aria-label="View"><button type="button" :disabled="!shown.length" :aria-pressed="mode === 'list'" @click="mode = 'list'"><Ico k="list" />List</button><button type="button" :disabled="!shown.length" :aria-pressed="mode === 'compare'" @click="mode = 'compare'"><Ico k="compare" />Compare</button></div>
       </div>
-      <div v-if="mode === 'compare' && shown.length" ref="cmpBox" class="cmp" tabindex="0" aria-label="The recipes on one time scale. Move the pointer, or use the arrow keys, to read each one's water at that time."
+      <div v-if="mode === 'compare' && shown.length" ref="cmpBox" class="cmp" :class="{ wide: cmpWide }" tabindex="0" aria-label="The recipes on one time scale. Move the pointer, or use the arrow keys, to read each one's water at that time."
         @pointermove="cmpMove" @pointerdown="cmpMove" @pointerleave="cursor = null" @keydown="cmpKey">
         <div class="cmp-bar"><span>Water against time, every recipe on one scale</span><div class="seg vsw" role="group" aria-label="Water scale"><button type="button" :aria-pressed="!same" @click="same = false">Own water</button><button type="button" :aria-pressed="same" @click="same = true">Same grams</button></div></div>
         <div class="cmp-ruler" aria-hidden="true"><span v-for="k in scale.ticks" :key="k.t" :class="{ e: k.x > cmpW - 24, off: cursor !== null && Math.abs(k.x - (cursor / scale.tMax) * cmpW) < 34 }" :style="{ left: k.x + 'px' }">{{ k.label }}</span><b v-if="cursor !== null" class="cmp-knob" :style="{ left: (cursor / scale.tMax) * 100 + '%' }">{{ cat === 'espresso' ? trim(cursor) + ' s' : clock(cursor) }}</b></div>
         <div class="cmp-rows">
           <a v-for="it in shown" :key="it.id" class="crow" :class="{ on: current && current.id === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
-            <span class="crow-h"><BrewerPhoto :item="it" class="xs" /><b>{{ it.r.name }}</b><span class="crow-f">{{ it.s.amounts }} · {{ it.s.ratio }} · {{ it.s.time }}</span><span v-if="atCursor(it)" class="crow-g">{{ atCursor(it) }}</span></span>
-            <MiniPlan :item="it" :w="cmpW" :h="40" :t-max="scale.tMax" :g-max="scale.gMax" />
+            <span class="crow-h"><BrewerPhoto :item="it" :class="cmpWide ? 'sm' : 'xs'" /><span class="crow-t"><b>{{ it.r.name }}</b><span class="crow-f">{{ it.s.amounts }} · {{ it.s.ratio }} · {{ it.s.time }}</span></span><span v-if="atCursor(it)" class="crow-g">{{ atCursor(it) }}</span></span>
+            <MiniPlan :item="it" :w="cmpW" :h="cmpWide ? 60 : 40" :t-max="scale.tMax" :g-max="scale.gMax" />
           </a>
-          <span v-if="cursor !== null" class="cmp-cur" :style="{ left: `calc(var(--cp) + ${(cursor / scale.tMax) * cmpW}px)` }" aria-hidden="true" />
+          <span v-if="cursor !== null" class="cmp-cur" :style="{ left: `calc(var(--cp) + var(--ci) + ${(cursor / scale.tMax) * cmpW}px)` }" aria-hidden="true" />
         </div>
         <p class="cmp-note">{{ same ? `Every recipe on one water scale, 0 to ${trim(scale.gMax)} g,` : 'Each recipe drawn to its own water,' }} on one time scale<template v-if="over.length">; {{ over.join(' and ') }} {{ over.length > 1 ? 'run' : 'runs' }} off its right edge</template>.</p>
       </div>
       <div v-else class="rows">
-        <a v-for="it in shown" :key="it.id" class="row" :class="{ on: current && current.id === it.id && (!phone || sel === it.id) }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
+        <a v-for="it in shown" :key="it.id" class="row" :class="{ on: current && current.id === it.id && (!phone || sel === it.id), seen: phone && !sel && lastId === it.id }" target="_self" :href="pageUrl(it)" :aria-current="current && current.id === it.id ? 'true' : undefined" @click="pick($event, it)">
           <BrewerPhoto :item="it" class="sm" />
           <span class="rw-t"><b class="rw-n">{{ it.r.name }}</b><span class="rw-c">{{ credit(it.r) }}</span>
             <span class="rw-f"><span>{{ it.s.amounts }}</span><span>{{ it.s.ratio }}</span><span>{{ it.s.time }}</span></span></span>

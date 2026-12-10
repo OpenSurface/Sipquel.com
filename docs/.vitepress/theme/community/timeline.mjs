@@ -31,18 +31,24 @@ export function layoutPlan(m, W, opt = {}) {
   // The ruler's step: the smallest that keeps its labels 54 px apart. The
   // plot ends a little past the plan, not at the next whole step: a 3:30
   // plan on a 2:00 ruler must not run to 6:00 with half the plot empty.
+  // A 9-minute press on a narrow plot steps by 3 minutes, not 5, and its
+  // plot ends just past 9:00, not at 11:00.
   let step = 15, tMax = 0
-  for (const c of [15, 30, 60, 120, 300]) { step = c; tMax = m.end + Math.max(c * 0.3, m.end * 0.04, 6); if (pw / (tMax / c) >= 54) break }
+  for (const c of [15, 30, 60, 120, 180, 300]) { step = c; tMax = m.end + Math.max(Math.min(c * 0.3, m.end * 0.08), m.end * 0.04, 6); if (pw / (tMax / c) >= 54) break }
   const pps = pw / tMax
   const x = t => t * pps
   const xs = m.steps.map(s => x(s.at))
   const packed = pack(xs, pw)
   const rowsExtra = (packed.rows - 1) * 24
-  const CH = (opt.ch ?? 210) + rowsExtra, TOP = 46 + rowsExtra, BOT = 10
+  // The total's tag sits above the level line at the right edge; markers
+  // there (WAC's 6 and 7 stacked) push the plot down so the tag clears them.
+  const rightLow = Math.max(0, ...packed.x.map((v, i) => (v > pw - 70 ? 30 + packed.row[i] * 24 : 0)))
+  const TOP = Math.max(46 + rowsExtra, rightLow + 26), BOT = 10
+  const CH = (opt.ch ?? 210) + TOP - 46
   const total = m.total || 1
   const yv = g => TOP + (1 - g / total) * (CH - TOP - BOT)
   const gstep = total <= 150 ? 25 : total <= 320 ? 50 : total <= 700 ? 100 : 200
-  const minor = step / (step >= 60 ? 4 : 3)
+  const minor = { 15: 5, 30: 10, 60: 15, 120: 30, 180: 60, 300: 60 }[step]
   const ticks = []
   for (let t = 0; t <= tMax + 0.01; t += minor) {
     const maj = Math.abs(t / step - Math.round(t / step)) < 1e-6
@@ -96,7 +102,7 @@ export function layoutPlan(m, W, opt = {}) {
     return Math.max(1, ends.length)
   }
   // Captions under the blocks, one rule for the whole lane. Pours: every
-  // pour's grams, under its block, whatever its width ("150 g"; the bare
+  // pour's water level, under its block, whatever its width ("150 g"; the bare
   // number when the units do not fit, and the lane's name then carries
   // them). Moves: every block too short to name itself is named under it.
   // A caption that would touch the one before takes the next line down.
@@ -122,7 +128,10 @@ export function layoutPlan(m, W, opt = {}) {
     const rows = stack(cs)
     let under = [], bare = false
     if (water) {
-      const g = c => (c.k === 'bypass' ? '+' + trim(c.add) : trim(c.to))
+      // One meaning in the lane: the water there once the step is done, as
+      // the curve and the total read (a dilute too). The steps list gives
+      // what each step adds.
+      const g = c => trim(c.to)
       under = caps(cs.map(c => ({ cx: centre(c), t: `${g(c)} g` })), 5.9)
       if (!under) { bare = true; under = caps(cs.map(c => ({ cx: centre(c), t: g(c) })), 5.9) || [] }
     } else {

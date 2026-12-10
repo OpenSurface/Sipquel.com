@@ -33,7 +33,7 @@ const sample = sampleFile()
       </article>
       <article class="way">
         <div class="way-k"><Ico k="code" />With a pull request</div>
-        <p>Add the recipe file under <code>community/recipes/</code>, in its type’s folder (<code>espresso</code>, <code>pour-over</code> or <code>immersion</code>), named after its id: <code>&lt;id&gt;.json</code>. Tick the licence box in the pull request description. The format and the limits are in <a :href="GUIDE" rel="noopener">CONTRIBUTING-RECIPES.md</a>.</p>
+        <p>Add one file to the pull request: <code>community/recipes/&lt;type&gt;/&lt;id&gt;.json</code> where the type is espresso, pour-over or immersion and the id is the recipe’s own. Tick the licence box in the pull request description. The format and the limits are in <a class="fn" :href="GUIDE" rel="noopener">CONTRIBUTING-RECIPES.md</a>.</p>
         <div class="way-a"><a class="btn s lg" :href="GUIDE" rel="noopener">Read the format</a></div>
       </article>
     </div>
@@ -59,7 +59,7 @@ const sample = sampleFile()
         </ul>
         <p class="sub-note">Found a problem with a recipe? Use <b>Report a problem</b> on its page. Questions: <a :href="BETA_URL" target="_blank" rel="noopener">ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a>.</p>
       </div>
-      <figure v-if="sample" class="json"><figcaption><template v-for="(p, i) in sample.path.split('/')" :key="i"><template v-if="i">/<wbr></template>{{ p }}</template></figcaption><pre><code><span v-for="(l, i) in sample.text.split('\n')" :key="i" class="ln" :style="{ '--i': l.length - l.trimStart().length }">{{ l.trimStart() }}</span></code></pre></figure>
+      <figure v-if="sample" class="json"><figcaption><template v-for="(p, i) in sample.path.split('/')" :key="i"><template v-if="i">/<wbr></template><span class="pth">{{ p }}</span></template></figcaption><pre><code><span v-for="(l, i) in sample.text.split('\n')" :key="i" class="ln" :style="{ '--i': l.length - l.trimStart().length }">{{ l.trimStart() }}</span></code></pre></figure>
     </section>
   </main>
 </template>

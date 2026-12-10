@@ -27,9 +27,13 @@ const sample = sampleFile()
           </ol>
           <p class="hw-2">Or start from a copy: <b>Open in Studio</b> makes a draft of a pour-over or immersion recipe in the <a href="/studio/" target="_self">recipe studio</a>. It runs in your browser, keeps drafts there, and opens a finished draft on your panel.</p>
         </div>
-        <figure class="hw-f">
-          <div class="bez comm"><img :src="COMMUNITY" width="524" height="524" loading="lazy" decoding="async" alt="The panel’s Community recipes screen on the Pour-over tab: a recipe open with its coffee, water, ratio and time, its plan, Rate and Save to my recipes."></div>
-          <figcaption class="fine-c">The panel’s Community screen, a firmware render. The recipe open in it is test data, so it differs from the library’s Two pours + Rao spin.</figcaption>
+        <figure class="hw-f comm-f">
+          <!-- Two crops of one capture: the top, where the recipe's figures are,
+               and the bottom, with its actions. The plan between them is left
+               out: at this size its axis reads as a stack of numbers. -->
+          <div class="bez comm"><img class="cut top" :src="COMMUNITY" width="524" height="214" loading="lazy" decoding="async" alt="The top of the panel’s Community recipes screen: the Pour-over tab chosen, a recipe’s name and author, then its coffee, water, ratio and time."></div>
+          <div class="bez comm"><img class="cut bot" :src="COMMUNITY" width="524" height="112" loading="lazy" decoding="async" alt="The bottom of the same screen: Saves a new recipe, without a coffee or grinder preset, then Rate and Save to my recipes."></div>
+          <figcaption class="fine-c">The panel’s Community screen, a firmware render: the top, with the recipe’s figures, and the bottom, with its actions.</figcaption>
         </figure>
       </article>
       <article class="hw hw-row flip">
@@ -65,10 +69,10 @@ const sample = sampleFile()
           <div class="hw-a">
             <a class="btn p" :href="SUBMIT_FORM" rel="noopener"><Ico k="plus" />Open the form</a>
             <a class="btn s" href="/studio/" target="_self"><Ico k="studio" />Write it in the studio</a>
-            <a class="btn g" :href="BETA_URL" target="_blank" rel="noopener">Ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a>
           </div>
+          <p class="hw-q">Questions? <a :href="BETA_URL" target="_blank" rel="noopener">Ask on Discord<span class="sq-sr"> (opens in a new tab)</span></a></p>
         </div>
-        <figure v-if="sample" class="json"><figcaption><template v-for="(p, i) in sample.path.split('/')" :key="i"><template v-if="i">/<wbr></template>{{ p }}</template></figcaption><pre><code><span v-for="(l, i) in sample.text.split('\n')" :key="i" class="ln" :style="{ '--i': l.length - l.trimStart().length }">{{ l.trimStart() }}</span></code></pre></figure>
+        <figure v-if="sample" class="json"><figcaption><template v-for="(p, i) in sample.path.split('/')" :key="i"><template v-if="i">/<wbr></template><span class="pth">{{ p }}</span></template></figcaption><pre><code><span v-for="(l, i) in sample.text.split('\n')" :key="i" class="ln" :style="{ '--i': l.length - l.trimStart().length }">{{ l.trimStart() }}</span></code></pre></figure>
       </article>
     </div>
   </section>

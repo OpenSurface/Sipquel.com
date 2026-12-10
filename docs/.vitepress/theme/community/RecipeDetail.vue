@@ -3,7 +3,7 @@
 // GitHub" fallback and every recipe row link here, so the address stays the
 // same for a recipe's lifetime. Below the recipe, more of its kind on one
 // time scale, so they compare directly.
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { data } from './recipes.data.mjs'
 import { BREWER_LABELS, CATEGORY_LABELS, clock, enrich, pageUrl } from './model.mjs'
 import { credit } from './credit.mjs'
@@ -25,6 +25,13 @@ const cat = computed(() => item.value && CATEGORY_LABELS[item.value.category])
 // again: the click leaves a one-time note for it (RecipeBrowser).
 const back = computed(() => item.value && `/recipes/#/${item.value.category}/${item.value.id}`)
 function toList() { try { sessionStorage.setItem('rx-list', props.id) } catch {} }
+// The shared ruler's width, measured, so its step suits it: on a phone a
+// 9-minute scale steps by 3 minutes, not 1.
+const rulerEl = ref(null)
+const rulerW = ref(720)
+let ro = null
+watch(rulerEl, el => { ro && ro.disconnect(); if (el) { const set = () => { rulerW.value = el.clientWidth || 720 }; set(); ro = new ResizeObserver(set); ro.observe(el) } })
+onBeforeUnmount(() => ro && ro.disconnect())
 const inCat = computed(() => (item.value ? ITEMS.filter(i => i.category === item.value.category) : []))
 // Up to four of its kind, the same brewer first. A pour-over or immersion
 // recipe heads the list as "This recipe", so its plan compares with theirs;
@@ -43,8 +50,10 @@ const more = computed(() => {
   const len = i => (i.m.espresso ? i.m.s + i.m.tol + 6 : i.m.end)
   const ts = rows.map(len).sort((a, b) => b - a)
   const top = Math.max(ts.length > 1 && ts[0] > ts[1] * 2 ? ts[1] * 1.15 : ts[0], self ? len(it) : 0)
-  const step = it.m.espresso ? 10 : top > 600 ? 120 : top > 240 ? 60 : 30
   const tMax = top * 1.04
+  // The smallest step that keeps the labels 56 px apart.
+  const steps = it.m.espresso ? [10, 20] : [30, 60, 120, 180, 300]
+  const step = steps.find(c => rulerW.value / (tMax / c) >= 56) || steps[steps.length - 1]
   const ticks = []
   for (let t = 0; t <= tMax; t += step) ticks.push({ t, f: t / tMax, label: it.m.espresso ? `${t} s` : clock(t) })
   const over = rows.filter(i => !i.m.espresso && i.m.end > tMax).map(i => i.r.name)
@@ -60,11 +69,11 @@ const more = computed(() => {
       <section v-if="more" class="morerec" aria-labelledby="more-h">
         <div class="sec-h"><h2 id="more-h">{{ more.title }}</h2><span v-if="more.rows.length > 1" class="meta">on the same time scale</span><span class="sp" /><a class="meta all" :href="back" @click="toList">All {{ inCat.length }} {{ cat.toLowerCase() }} recipes <Ico k="chev" /></a></div>
         <div class="cmpl" :class="{ solo: more.rows.length === 1 }">
-          <div v-if="more.rows.length > 1" class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
+          <div v-if="more.rows.length > 1" ref="rulerEl" class="cmpl-ruler" aria-hidden="true"><span v-for="k in more.ticks" :key="k.t" :class="{ e: k.f > .95 }" :style="{ left: k.f * 100 + '%' }">{{ k.label }}</span></div>
           <a v-for="(r, i) in more.rows" :key="r.id" class="cmpl-row" :class="{ me: more.self && i === 0 }" :href="pageUrl(r)" :aria-current="more.self && i === 0 ? 'page' : undefined">
             <BrewerPhoto :item="r" class="sm" />
             <span class="rw-t"><b class="rw-n">{{ r.r.name }}</b><span class="rw-c">{{ more.self && i === 0 ? 'This recipe' : credit(r.r) }}</span><span class="rw-f"><span>{{ r.s.amounts }}</span><span>{{ r.s.ratio }}</span><span>{{ r.s.time }}</span></span></span>
-            <span class="cmpl-plan"><MiniPlan v-if="more.rows.length > 1" :item="r" :w="720" :h="46" :t-max="more.tMax" /><MiniPlan v-else :item="r" :w="120" :h="40" /></span>
+            <span class="cmpl-plan"><MiniPlan v-if="more.rows.length > 1" :item="r" :w="rulerW" :h="46" :t-max="more.tMax" /><MiniPlan v-else :item="r" :w="120" :h="40" /></span>
           </a>
         </div>
         <p v-if="more.over.length" class="cmp-note">{{ more.over.join(' and ') }} {{ more.over.length > 1 ? 'run' : 'runs' }} off the right edge; the scale follows the others.</p>
